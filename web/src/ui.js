@@ -5,9 +5,18 @@ function say(lines, done) {
   done = typeof noteAfter === 'function' ? noteAfter(lines, done) : done;
   G.talk = { paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
   if (G.talk.back !== 'play' && G.talk.back !== 'cutscene') G.talk.back = 'play';
+  G.talk.queue = G.talk.queue.flatMap(l => fitTalk(l, G.talk.paper));
   G.state = 'talk';
   nextLine();
 }
+// The box holds four rows. A longer line used to lose its last words; now it carries on in a second box.
+function fitTalk(line, paper) {
+  const [who, msg] = line, rows = wrap(String(msg), talkWidth(who, paper));
+  if (rows.length <= 4) return [line];
+  const out = []; for (let i = 0; i < rows.length; i += 4) out.push([who, rows.slice(i, i + 4).join(' ')]);
+  return out;
+}
+const talkWidth = (who, paper) => 244 - (paper ? 30 : who && HAS_PORTRAIT(who) ? 56 : 20);
 function nextLine() {
   const tk = G.talk;
   if (!tk.queue.length) {
@@ -111,6 +120,24 @@ function objective() {
   return 'Chapter 4: Walter\'s Forge, east on the volcano road. Read Owen\'s pages at the forge door.';
 }
 const MENU_TABS = ['GEAR', 'JON', 'MAP', 'MUSIC', 'SPELLS', 'BAG'];
+// a finger on the gear menu: a tab opens that page, a row picks it. Anywhere else still closes the menu.
+function tapMenu() {
+  const x = (G.tapX || 0) * VW, y = (G.tapY || 0) * VH, page = G.menuPage || 0;
+  if (y < 34) {
+    const gap = 7, ws = MENU_TABS.map(t => textWidth(t)); let at = 128 - (ws.reduce((a, b) => a + b, 0) + gap * (MENU_TABS.length - 1)) / 2, hit = -1;
+    if (x < 22) hit = (page + 6) % 7; else if (x > 234) hit = (page + 1) % 7;
+    else ws.forEach((w, i) => { if (x >= at - gap / 2 && x < at + w + gap / 2) hit = i; at += w + gap; });
+    if (hit < 0) return true;
+    G.menuPage = hit; Sound.play('menu'); return true;
+  }
+  if (page === 0 && x > 170 && y > 131 && y < 156) { if (y < 144) openOptions(); else toggleDifficulty(); return true; }
+  const pickRow = (y0, h, n) => { const i = Math.floor((y - y0) / h); return x > 14 && x < 242 && i >= 0 && i < n ? i : -1; };
+  if (page === 3) { const i = pickRow(49, 10, jukeList().length); if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
+  if (page === 4) { const i = pickRow(75, 24, SPELL_ORDER.length); if (i < 0) return false; const k = knownSpells().indexOf(SPELL_ORDER[i]); if (k >= 0) { G.spellSel = k; edge.a = true; updateSpellsPage(); edge.a = false; } return true; }
+  if (page === 5) { const i = pickRow(55, 24, bagEntries().length); if (i < 0) return false; G.bagSel = i; edge.a = true; updateBagPage(); edge.a = false; return true; }
+  if (page === 6 && y > 52 && y < 180) { const rows = Math.ceil(TROPHIES.length / 2), i = pickRow(53, 11, rows); if (i >= 0) { const t = i + (x > 130 ? rows : 0); if (t < TROPHIES.length) G.wallSel = t; } return true; }
+  return false;
+}
 function drawMenuTabs(active) {
   R(11, 11, 234, 22, '#14163a'); R(11, 11, 234, 10, '#1e2250'); R(14, 32, 228, 1, '#3a3f80');
   const gap = 7, ws = MENU_TABS.map(t => textWidth(t)), total = ws.reduce((a, b) => a + b, 0) + gap * (MENU_TABS.length - 1);
@@ -207,7 +234,7 @@ function drawTitle() {
     if (sel) text('▶', VW / 2 - 52, y, '#ffd84a', 'left', false);
     text(o.label, VW / 2 - 42, y, o.disabled ? '#55577a' : sel ? '#ffd84a' : '#f6f0dc', 'left', true);
   });
-  if (G.confirmErase) text('Press Z again to erase your save', VW / 2, 220, '#ff8a8a', 'center', 'outline');
+  if (G.confirmErase) text('Pick NEW GAME again to erase your save', VW / 2, 220, '#ff8a8a', 'center', 'outline');
   else { const best = G.titleBest || 0; if (best) text('Arena best: wave ' + best, VW - 6, 220, '#a79fc4', 'right', true); }
 }
 function titleOptions() {

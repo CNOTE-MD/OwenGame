@@ -491,7 +491,7 @@ function killEnemy(e) {
   if (e.boss) { JT.queued = 'boss'; bossDefeated(e); }
   if (!e.boss) maybeDrop(e.x, e.y, 0.65);
   if (e.type === 'giant') { giantOnKill(e); return; }
-  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, checkRoomClear); return; }
+  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, () => { setFlag('d1done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'hank') { G.shake = 0.6; HK.axes = []; for (const w of G.ents.filter(o => o.type === 'wisp')) killEnemy(w); say(STORY.hank_down, () => { setFlag('d2done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'attendant') { G.shake = 0.6; RE.shots = []; say(STORY.attendant_down, () => { setFlag('redeye_done'); checkRoomClear(); }); return; }
   checkRoomClear();

@@ -11,7 +11,7 @@ function newGame() {
 }
 function continueGame(fromCheckpoint) {
   G.mode = 'story'; resetJon();
-  G.save = readSave() || newSave(); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
+  G.save = palaceDone(readSave() || newSave()); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
   G.player = makePlayer(); G.jon = makeJon();
   G.player.hp = G.save.maxHp;
   G.state = 'play';
@@ -20,6 +20,8 @@ function continueGame(fromCheckpoint) {
   if (fromCheckpoint && G.save.cp) { G.save.voodoo = true; G.save.voodoo2 = jonHas('bff'); loadMap(G.save.cp.map, G.save.cp.x, G.save.cp.y); writeSave(); return; }
   loadMap(G.save.map, G.save.x, G.save.y);
 }
+// saves from before this was recorded: the king's room is clear, or his Thunder Rune is in the pack, so the palace is done
+function palaceDone(s) { if (s && s.flags && !s.flags.d1done && (s.flags['clear:cavern:1,0'] || s.flags['chest:cv_thunder'])) s.flags.d1done = true; return s; }
 
 function startWarp(to, dest) {
   const M = MAPS[to] || {};
@@ -74,15 +76,17 @@ function update(dt) {
       if (just('up')) { G.menuSel = (G.menuSel + opts.length - 1) % opts.length; G.confirmErase = false; Sound.play('menu'); }
       if (just('down')) { G.menuSel = (G.menuSel + 1) % opts.length; G.confirmErase = false; Sound.play('menu'); }
       G.menuSel = clamp(G.menuSel, 0, opts.length - 1);
-      if (just('a') || just('menu') || just('tap')) {
+      const tapped = tappedRow(222 - (14 + opts.length * 13) - 12 + 5, 13, opts.length);
+      if (tapped >= 0 && tapped !== G.menuSel) { G.menuSel = tapped; G.confirmErase = false; }
+      if (just('a') || just('menu') || tapped >= 0) {
         G.titleOpts = null;
         const o = opts[G.menuSel];
-        if (o.disabled) { Sound.play('clank'); break; }
-        if (o.id === 'arena') { startArena(); break; }
-        if (o.id === 'mode') { setDifficulty(defaultDiff() === 'easy' ? 'normal' : 'easy'); G.titleOpts = null; break; }
+        if (o.disabled) { Sound.play('clank'); return; }
+        if (o.id === 'arena') { startArena(); return; }
+        if (o.id === 'mode') { setDifficulty(defaultDiff() === 'easy' ? 'normal' : 'easy'); G.titleOpts = null; return; }   // return, not break: nothing below may run on the title screen
         if (o.id === 'continue') continueGame();
         else if (o.id === 'new') {
-          if (readSave() && !G.confirmErase) { G.confirmErase = true; break; }
+          if (readSave() && !G.confirmErase) { G.confirmErase = true; return; }
           try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
           newGame();
         }
@@ -101,6 +105,7 @@ function update(dt) {
     case 'warp': updateWarp(dt); return;
     case 'menu':
       if (G.opt) { updateOptions(); return; }
+      if (just('tap') && tapMenu()) return;
       if (just('right')) { G.menuPage = ((G.menuPage || 0) + 1) % 7; Sound.play('menu'); }
       if (just('left')) { G.menuPage = ((G.menuPage || 0) + 6) % 7; Sound.play('menu'); }
       if (G.menuPage >= 3) { if (G.menuPage === 3) updateJukebox(); else if (G.menuPage === 4) updateSpellsPage(); else if (G.menuPage === 5) updateBagPage(); else updateWall(); if (just('menu') || just('tap')) { G.state = 'play'; G.jukebox = null; Sound.play('menu'); } return; }

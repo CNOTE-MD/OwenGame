@@ -43,8 +43,14 @@ const WEB = path.resolve(__dirname, '../web');
   await pg.screenshot({ path: SHOTS + '/ipad_title.png' });
 
   // tap the screen to begin, then play with the touch controls
-  await pg.touchscreen.tap(scr.x + scr.w / 2, scr.y + scr.h / 2); await wait(250);
-  check('a tap on the title screen starts the game', await ev(() => G.state !== 'title'), await ev(() => G.state));
+  const tapAt = (vx, vy) => pg.touchscreen.tap(scr.x + scr.w * vx / 256, scr.y + scr.h * vy / 224);
+  await tapAt(128, 60); await wait(200);
+  check('a stray tap on the title art does not start anything', await ev(() => G.state === 'title'));
+  await tapAt(128, 196); await wait(200);
+  check('tapping MODE changes the mode and stays on the title screen', await ev(() => G.state === 'title' && defaultDiff() === 'easy'));
+  await tapAt(128, 196); await wait(200);
+  await tapAt(128, 168); await wait(300);
+  check('tapping NEW GAME starts the game', await ev(() => G.state !== 'title'), await ev(() => G.state));
   await ev(() => { try { localStorage.clear(); } catch (e) {} G.mode = 'story'; G.save = newSave(); applyJonPerks(); G.player = makePlayer(); G.jon = makeJon(); for (const f of ['hint:move', 'hint:look', 'hint:chop', 'hint:gear', 'chapter_card:1', 'jonarea:home']) setFlag(f); G.state = 'play'; G.talk = null; loadMap('home', 3 * 16 + 8, 4 * 16 + 8); G.talk = null; G.state = 'play'; });
   await wait(100);
   const cdp = await ctx.newCDPSession(pg);

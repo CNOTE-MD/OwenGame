@@ -163,7 +163,8 @@ function updateJonLevel() {
   const n = G.jonChoices.length;
   if (just('up')) { G.menuSel = (G.menuSel + n - 1) % n; Sound.play('menu'); }
   if (just('down')) { G.menuSel = (G.menuSel + 1) % n; Sound.play('menu'); }
-  if (just('a') || just('tap')) {
+  const tapped = tappedRow(72 + (G.jonMilestone ? 28 : 0) + 8, 26, n); if (tapped >= 0) G.menuSel = tapped;
+  if (just('a') || tapped >= 0) {
     const pk = G.jonChoices[G.menuSel], d = jonData();
     d.perks[pk.id] = (d.perks[pk.id] || 0) + 1;
     applyJonPerks(); Sound.play('secret');

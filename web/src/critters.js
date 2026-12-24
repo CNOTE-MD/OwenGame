@@ -386,6 +386,11 @@ function updateChoice(dt) {
   G.choice = null; G.state = 'play'; Sound.play('menu');
   c.cb(pickI);
 }
+// which row of a list a finger landed on: rows start at y0, h apart; -1 when it missed them all
+function tappedRow(y0, h, n) {
+  if (!just('tap') || G.tapY === undefined) return -1;
+  const i = Math.floor((G.tapY * VH - y0) / h); return i >= 0 && i < n && G.tapX * VW > 14 && G.tapX * VW < 242 ? i : -1;
+}
 // long answers wrap onto a second line, so each option is one or more rows of text
 const CHOICE_Y0 = 104;
 function choiceRows(c) {

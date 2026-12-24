@@ -240,7 +240,8 @@ function updateArenaMenus() {
   if (G.state === 'levelup') {
     if (just('up')) { A.sel = (A.sel + 3) % 4; Sound.play('menu'); }
     if (just('down')) { A.sel = (A.sel + 1) % 4; Sound.play('menu'); }
-    if (just('a') || just('tap')) {
+    const tapped = tappedRow(34, 26, A.choices.length); if (tapped >= 0) A.sel = tapped;
+    if (just('a') || tapped >= 0) {
       A.choices[A.sel].apply(); A.pendingLv--; Sound.play('item');
       if (A.pendingLv > 0) openLevelUp(); else openShop();
     }
@@ -254,7 +255,8 @@ function updateArenaMenus() {
       if (G.save.kr >= rerollCost()) { G.save.kr -= rerollCost(); A.rerolls++; rollCards(); A.sel = 0; Sound.play('coin'); } else Sound.play('clank');
     }
     if (just('menu')) return nextWave();
-    if (just('a') || just('tap')) {
+    const tapped = tappedRow(30, 30, n); if (tapped >= 0) A.sel = tapped;
+    if (just('a') || tapped >= 0) {
       if (A.sel === A.cards.length) return nextWave();
       const c = A.cards[A.sel];
       if (!c || c.sold) return;

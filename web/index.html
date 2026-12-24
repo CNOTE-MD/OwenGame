@@ -4371,7 +4371,7 @@ function killEnemy(e) {
   if (e.boss) { JT.queued = 'boss'; bossDefeated(e); }
   if (!e.boss) maybeDrop(e.x, e.y, 0.65);
   if (e.type === 'giant') { giantOnKill(e); return; }
-  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, checkRoomClear); return; }
+  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, () => { setFlag('d1done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'hank') { G.shake = 0.6; HK.axes = []; for (const w of G.ents.filter(o => o.type === 'wisp')) killEnemy(w); say(STORY.hank_down, () => { setFlag('d2done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'attendant') { G.shake = 0.6; RE.shots = []; say(STORY.attendant_down, () => { setFlag('redeye_done'); checkRoomClear(); }); return; }
   checkRoomClear();
@@ -6293,7 +6293,8 @@ function updateJonLevel() {
   const n = G.jonChoices.length;
   if (just('up')) { G.menuSel = (G.menuSel + n - 1) % n; Sound.play('menu'); }
   if (just('down')) { G.menuSel = (G.menuSel + 1) % n; Sound.play('menu'); }
-  if (just('a') || just('tap')) {
+  const tapped = tappedRow(72 + (G.jonMilestone ? 28 : 0) + 8, 26, n); if (tapped >= 0) G.menuSel = tapped;
+  if (just('a') || tapped >= 0) {
     const pk = G.jonChoices[G.menuSel], d = jonData();
     d.perks[pk.id] = (d.perks[pk.id] || 0) + 1;
     applyJonPerks(); Sound.play('secret');
@@ -7982,7 +7983,8 @@ function updateArenaMenus() {
   if (G.state === 'levelup') {
     if (just('up')) { A.sel = (A.sel + 3) % 4; Sound.play('menu'); }
     if (just('down')) { A.sel = (A.sel + 1) % 4; Sound.play('menu'); }
-    if (just('a') || just('tap')) {
+    const tapped = tappedRow(34, 26, A.choices.length); if (tapped >= 0) A.sel = tapped;
+    if (just('a') || tapped >= 0) {
       A.choices[A.sel].apply(); A.pendingLv--; Sound.play('item');
       if (A.pendingLv > 0) openLevelUp(); else openShop();
     }
@@ -7996,7 +7998,8 @@ function updateArenaMenus() {
       if (G.save.kr >= rerollCost()) { G.save.kr -= rerollCost(); A.rerolls++; rollCards(); A.sel = 0; Sound.play('coin'); } else Sound.play('clank');
     }
     if (just('menu')) return nextWave();
-    if (just('a') || just('tap')) {
+    const tapped = tappedRow(30, 30, n); if (tapped >= 0) A.sel = tapped;
+    if (just('a') || tapped >= 0) {
       if (A.sel === A.cards.length) return nextWave();
       const c = A.cards[A.sel];
       if (!c || c.sold) return;
@@ -8136,9 +8139,18 @@ function say(lines, done) {
   done = typeof noteAfter === 'function' ? noteAfter(lines, done) : done;
   G.talk = { paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
   if (G.talk.back !== 'play' && G.talk.back !== 'cutscene') G.talk.back = 'play';
+  G.talk.queue = G.talk.queue.flatMap(l => fitTalk(l, G.talk.paper));
   G.state = 'talk';
   nextLine();
 }
+// The box holds four rows. A longer line used to lose its last words; now it carries on in a second box.
+function fitTalk(line, paper) {
+  const [who, msg] = line, rows = wrap(String(msg), talkWidth(who, paper));
+  if (rows.length <= 4) return [line];
+  const out = []; for (let i = 0; i < rows.length; i += 4) out.push([who, rows.slice(i, i + 4).join(' ')]);
+  return out;
+}
+const talkWidth = (who, paper) => 244 - (paper ? 30 : who && HAS_PORTRAIT(who) ? 56 : 20);
 function nextLine() {
   const tk = G.talk;
   if (!tk.queue.length) {
@@ -8242,6 +8254,24 @@ function objective() {
   return 'Chapter 4: Walter\'s Forge, east on the volcano road. Read Owen\'s pages at the forge door.';
 }
 const MENU_TABS = ['GEAR', 'JON', 'MAP', 'MUSIC', 'SPELLS', 'BAG'];
+// a finger on the gear menu: a tab opens that page, a row picks it. Anywhere else still closes the menu.
+function tapMenu() {
+  const x = (G.tapX || 0) * VW, y = (G.tapY || 0) * VH, page = G.menuPage || 0;
+  if (y < 34) {
+    const gap = 7, ws = MENU_TABS.map(t => textWidth(t)); let at = 128 - (ws.reduce((a, b) => a + b, 0) + gap * (MENU_TABS.length - 1)) / 2, hit = -1;
+    if (x < 22) hit = (page + 6) % 7; else if (x > 234) hit = (page + 1) % 7;
+    else ws.forEach((w, i) => { if (x >= at - gap / 2 && x < at + w + gap / 2) hit = i; at += w + gap; });
+    if (hit < 0) return true;
+    G.menuPage = hit; Sound.play('menu'); return true;
+  }
+  if (page === 0 && x > 170 && y > 131 && y < 156) { if (y < 144) openOptions(); else toggleDifficulty(); return true; }
+  const pickRow = (y0, h, n) => { const i = Math.floor((y - y0) / h); return x > 14 && x < 242 && i >= 0 && i < n ? i : -1; };
+  if (page === 3) { const i = pickRow(49, 10, jukeList().length); if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
+  if (page === 4) { const i = pickRow(75, 24, SPELL_ORDER.length); if (i < 0) return false; const k = knownSpells().indexOf(SPELL_ORDER[i]); if (k >= 0) { G.spellSel = k; edge.a = true; updateSpellsPage(); edge.a = false; } return true; }
+  if (page === 5) { const i = pickRow(55, 24, bagEntries().length); if (i < 0) return false; G.bagSel = i; edge.a = true; updateBagPage(); edge.a = false; return true; }
+  if (page === 6 && y > 52 && y < 180) { const rows = Math.ceil(TROPHIES.length / 2), i = pickRow(53, 11, rows); if (i >= 0) { const t = i + (x > 130 ? rows : 0); if (t < TROPHIES.length) G.wallSel = t; } return true; }
+  return false;
+}
 function drawMenuTabs(active) {
   R(11, 11, 234, 22, '#14163a'); R(11, 11, 234, 10, '#1e2250'); R(14, 32, 228, 1, '#3a3f80');
   const gap = 7, ws = MENU_TABS.map(t => textWidth(t)), total = ws.reduce((a, b) => a + b, 0) + gap * (MENU_TABS.length - 1);
@@ -8338,7 +8368,7 @@ function drawTitle() {
     if (sel) text('▶', VW / 2 - 52, y, '#ffd84a', 'left', false);
     text(o.label, VW / 2 - 42, y, o.disabled ? '#55577a' : sel ? '#ffd84a' : '#f6f0dc', 'left', true);
   });
-  if (G.confirmErase) text('Press Z again to erase your save', VW / 2, 220, '#ff8a8a', 'center', 'outline');
+  if (G.confirmErase) text('Pick NEW GAME again to erase your save', VW / 2, 220, '#ff8a8a', 'center', 'outline');
   else { const best = G.titleBest || 0; if (best) text('Arena best: wave ' + best, VW - 6, 220, '#a79fc4', 'right', true); }
 }
 function titleOptions() {
@@ -9892,6 +9922,11 @@ function updateChoice(dt) {
   G.choice = null; G.state = 'play'; Sound.play('menu');
   c.cb(pickI);
 }
+// which row of a list a finger landed on: rows start at y0, h apart; -1 when it missed them all
+function tappedRow(y0, h, n) {
+  if (!just('tap') || G.tapY === undefined) return -1;
+  const i = Math.floor((G.tapY * VH - y0) / h); return i >= 0 && i < n && G.tapX * VW > 14 && G.tapX * VW < 242 ? i : -1;
+}
 // long answers wrap onto a second line, so each option is one or more rows of text
 const CHOICE_Y0 = 104;
 function choiceRows(c) {
@@ -11088,7 +11123,7 @@ function newGame() {
 }
 function continueGame(fromCheckpoint) {
   G.mode = 'story'; resetJon();
-  G.save = readSave() || newSave(); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
+  G.save = palaceDone(readSave() || newSave()); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
   G.player = makePlayer(); G.jon = makeJon();
   G.player.hp = G.save.maxHp;
   G.state = 'play';
@@ -11097,6 +11132,8 @@ function continueGame(fromCheckpoint) {
   if (fromCheckpoint && G.save.cp) { G.save.voodoo = true; G.save.voodoo2 = jonHas('bff'); loadMap(G.save.cp.map, G.save.cp.x, G.save.cp.y); writeSave(); return; }
   loadMap(G.save.map, G.save.x, G.save.y);
 }
+// saves from before this was recorded: the king's room is clear, or his Thunder Rune is in the pack, so the palace is done
+function palaceDone(s) { if (s && s.flags && !s.flags.d1done && (s.flags['clear:cavern:1,0'] || s.flags['chest:cv_thunder'])) s.flags.d1done = true; return s; }
 
 function startWarp(to, dest) {
   const M = MAPS[to] || {};
@@ -11151,15 +11188,17 @@ function update(dt) {
       if (just('up')) { G.menuSel = (G.menuSel + opts.length - 1) % opts.length; G.confirmErase = false; Sound.play('menu'); }
       if (just('down')) { G.menuSel = (G.menuSel + 1) % opts.length; G.confirmErase = false; Sound.play('menu'); }
       G.menuSel = clamp(G.menuSel, 0, opts.length - 1);
-      if (just('a') || just('menu') || just('tap')) {
+      const tapped = tappedRow(222 - (14 + opts.length * 13) - 12 + 5, 13, opts.length);
+      if (tapped >= 0 && tapped !== G.menuSel) { G.menuSel = tapped; G.confirmErase = false; }
+      if (just('a') || just('menu') || tapped >= 0) {
         G.titleOpts = null;
         const o = opts[G.menuSel];
-        if (o.disabled) { Sound.play('clank'); break; }
-        if (o.id === 'arena') { startArena(); break; }
-        if (o.id === 'mode') { setDifficulty(defaultDiff() === 'easy' ? 'normal' : 'easy'); G.titleOpts = null; break; }
+        if (o.disabled) { Sound.play('clank'); return; }
+        if (o.id === 'arena') { startArena(); return; }
+        if (o.id === 'mode') { setDifficulty(defaultDiff() === 'easy' ? 'normal' : 'easy'); G.titleOpts = null; return; }   // return, not break: nothing below may run on the title screen
         if (o.id === 'continue') continueGame();
         else if (o.id === 'new') {
-          if (readSave() && !G.confirmErase) { G.confirmErase = true; break; }
+          if (readSave() && !G.confirmErase) { G.confirmErase = true; return; }
           try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
           newGame();
         }
@@ -11178,6 +11217,7 @@ function update(dt) {
     case 'warp': updateWarp(dt); return;
     case 'menu':
       if (G.opt) { updateOptions(); return; }
+      if (just('tap') && tapMenu()) return;
       if (just('right')) { G.menuPage = ((G.menuPage || 0) + 1) % 7; Sound.play('menu'); }
       if (just('left')) { G.menuPage = ((G.menuPage || 0) + 6) % 7; Sound.play('menu'); }
       if (G.menuPage >= 3) { if (G.menuPage === 3) updateJukebox(); else if (G.menuPage === 4) updateSpellsPage(); else if (G.menuPage === 5) updateBagPage(); else updateWall(); if (just('menu') || just('tap')) { G.state = 'play'; G.jukebox = null; Sound.play('menu'); } return; }
