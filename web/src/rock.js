@@ -45,7 +45,7 @@ function beatHit(e) {
   floatText(e.x, e.y - 22, 'ON BEAT!', '#ffd84a');
   G.beatFlash = 0.12;
   Sound.tone([[1320, 0.04, 'square'], [1760, 0.06, 'square']], 0.035);
-  if (G.save.items.thunder) G.save.rune = Math.min(RUNE_MAX, G.save.rune + 1);
+  if (anySpell()) G.save.rune = Math.min(RUNE_MAX, G.save.rune + 1);
 }
 // the HUD's beat marker: a note that pops on every beat once Jon knows a song
 function drawBeatMarker() {

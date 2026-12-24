@@ -251,10 +251,15 @@ function useExchange() {
   setFlag('exchanged'); G.save.kr += 200; Sound.play('coin'); Sound.play('coin');
   say([['', 'One of those exchangy doohickeys. You feed it your U.S. dollars. It thinks about it. KA-CHUNK.'], ['', 'A couple hundred kroner! (200 kr)'], ['Jon', 'Exchangy doohickey. That is the technical term. I checked.'], ['Owen', 'Some of this is for an uber. Or a taxicab. Whatever Norway has.']], writeSave);
 }
+// Has Owen ever been to the Muck Forest? Any sign of it counts, so a save from before the muck (he could
+// walk in then) never finds the road shut behind him.
+const FOREST_SIGNS = ['forest_arrival', 'seen:1,0', 'log_scene', 'giant_woke', 'giant_done', 'log_chopped', 'd1done'];
+function reachedForest(flags = G.save.flags) { return FOREST_SIGNS.some(k => flags[k]); }
 function useTaxi(e) {
   const to = e.def.to, fare = 20;
-  if (G.save.kr < fare) return say([['Driver', `Forest? Twenty kroner. You have ${G.save.kr}. There\'s an exchange machine in the station.`]]);
-  const go = () => { G.save.kr -= fare; Sound.play('coin'); startRide(to); };
+  const broke = to === 'forest' && flag('exchanged') && !reachedForest();   // the first ride is the only road on: he takes whatever Owen has left
+  if (G.save.kr < fare && !broke) return say([['Driver', `Forest? Twenty kroner. You have ${G.save.kr}. There\'s an exchange machine in the station.`]]);
+  const go = () => { G.save.kr = Math.max(0, G.save.kr - fare); Sound.play('coin'); startRide(to); };
   if (to === 'forest') return say([['Driver', 'Where to? ...The forest? With the penguins? Twenty kroner. Hop in.'], ['Jon', 'Shotgun! ...I\'ll ride in the bag. Fine.']], go);
   return say([['Driver', 'Back to the airport? Twenty kroner.'], ['Jon', 'Can we get the window seat this time?']], go);
 }
@@ -264,8 +269,9 @@ function startRide(to) {
   G.cut = { i: 0 }; G.rideT0 = G.t;
   G.cutDone = () => {
     if (to === 'forest') { loadMap('overworld', 23 * T + 8, 13 * T + 8); } else { loadMap('overworld', 20 * T + 8, 37 * T + 8); }
-    G.state = 'play'; writeSave();
-    if (to === 'forest' && !flag('forest_arrival')) { setFlag('forest_arrival'); say(STORY.forest_arrival); }
+    G.state = 'play';
+    if (to === 'forest' && !flag('forest_arrival')) { setFlag('forest_arrival'); say(STORY.forest_arrival); }   // before the save, so the ride is never forgotten
+    writeSave();
     JT.queued = 'taxi';
   };
   Sound.play('door');

@@ -158,6 +158,41 @@ const MAPS = {
 ]
 },
 {
+"t": "roadblock",
+"at": [
+15,
+9
+]
+},
+{
+"t": "roadblock",
+"at": [
+22,
+14
+]
+},
+{
+"t": "roadblock",
+"at": [
+23,
+14
+]
+},
+{
+"t": "roadblock",
+"at": [
+24,
+14
+]
+},
+{
+"t": "roadblock",
+"at": [
+25,
+14
+]
+},
+{
 "t": "sign",
 "at": [
 60,

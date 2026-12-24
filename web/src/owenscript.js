@@ -5,7 +5,7 @@
 // Easy: hits cost half as much, boss openings last 40% longer, Jon's compliments come faster.
 const DIFF_KEY = 'jontuka-difficulty';
 function defaultDiff() { try { return localStorage.getItem(DIFF_KEY) === 'easy' ? 'easy' : 'normal'; } catch (e) { return 'normal'; } }
-function isEasy() { return G.mode !== 'arena' && !!G.save && G.save.diff === 'easy'; }
+function isEasy() { return !!G.save && G.save.diff === 'easy'; }
 function dmgScale() { return isEasy() ? 0.5 : 1; }
 function bossWindow() { return isEasy() ? 1.4 : 1; }
 function setDifficulty(d, silent) {

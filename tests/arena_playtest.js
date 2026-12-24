@@ -35,10 +35,12 @@ const SHOTS = process.env.SHOTS || '/tmp';
   await wait(200);
   check('level-up screen after wave', await ev(() => G.state === 'levelup'));
   const dmg0 = await ev(() => G.st.dmg + G.st.speed + G.st.atk + G.save.maxHp + G.st.regen + G.st.crit + G.st.pickup + G.st.armor + G.st.range);
+  await wait(900);   // the menus ignore a mashing thumb for the first moment
   await pg.keyboard.press('KeyZ'); await wait(100);
   check('level-up applied a stat', await ev(() => G.st.dmg + G.st.speed + G.st.atk + G.save.maxHp + G.st.regen + G.st.crit + G.st.pickup + G.st.armor + G.st.range) !== dmg0);
   check('shop opens', await ev(() => G.state === 'shop' && A.cards.length === 4));
   await pg.screenshot({ path: SHOTS + '/a2_shop.png' });
+  await wait(900);
   const kr0 = await ev(() => G.save.kr);
   await pg.keyboard.press('KeyZ'); await wait(80);
   check('bought a card', await ev(() => A.cards[0].sold) && (await ev(() => G.save.kr)) < kr0);
@@ -56,7 +58,7 @@ const SHOTS = process.env.SHOTS || '/tmp';
   // boss wave
   await ev(() => { A.wave = 4; A.t = A.len; });
   await wait(150);
-  for (let i = 0; i < 6 && (await ev(() => G.state)) !== 'play'; i++) { await pg.keyboard.press('Enter'); await pg.keyboard.press('KeyZ'); await wait(80); }
+  for (let i = 0; i < 6 && (await ev(() => G.state)) !== 'play'; i++) { await wait(900); await pg.keyboard.press('Enter'); await pg.keyboard.press('KeyZ'); await wait(80); }
   check('wave 5 has the Penguin King', await ev(() => A.wave === 5 && G.ents.some(e => e.type === 'king')));
   await ev(() => { G.save.rune = RUNE_MAX; G.player.cd = 0; });
   await pg.keyboard.press('KeyC'); await wait(1600);
@@ -70,6 +72,7 @@ const SHOTS = process.env.SHOTS || '/tmp';
   await wait(100);
   await pg.screenshot({ path: SHOTS + '/a4_over.png' });
   check('defeat screen + best saved', await ev(() => G.state === 'arenaover' && arenaBest() >= 5));
+  await wait(900);
   await pg.keyboard.press('KeyZ'); await wait(100);
   check('back to title, story stats reset', await ev(() => G.state === 'title' && G.mode === 'story' && G.st.dmg === 1));
   console.log('errors:', JSON.stringify(errs));

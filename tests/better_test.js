@@ -23,6 +23,8 @@ const path = require('path');
   await ev(() => setFlag('met_astrid'));
   await check('...then the subway', await ev(() => objectiveTarget().label === 'Subway'));
   await ev(() => setFlag('exchanged'));
+  await check('...and stays there for the taxi', await ev(() => objectiveTarget().label === 'Subway'));
+  await ev(() => setFlag('forest_arrival'));
   await check('...then the log', await ev(() => objectiveTarget().label === 'The log'));
   await ev(() => setFlag('log_chopped'));
   await check('...then the Penguin Palace', await ev(() => objectiveTarget().label === 'Jjorvic Palace'));

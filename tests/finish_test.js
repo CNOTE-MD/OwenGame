@@ -90,7 +90,7 @@ const path = require('path');
   await check('Owen can never stay wedged in a wall: he slides free and walks on', await ev(() => G.player.y > 540 && !blocked(G.player.x, G.player.y, 5, 'player', G.player)));
   await ev(() => { loadMap('overworld', 13 * 16 + 8, 6 * 16 + 8); G.talk = null; G.state = 'play'; G.ents = G.ents.filter(e => !e.enemy); });
   await wait(100);
-  await check('before the taxi ride, deep muck blocks the walk from the Foothills to the forest', await ev(() => G.ents.filter(e => e.kind === 'roadblock').length === 4 && [5, 6, 7, 8].every(ty => blocked(15 * 16 + 8, ty * 16 + 8, 5, 'player', G.player))));
+  await check('before the taxi ride, deep muck blocks the walk from the Foothills to the forest', await ev(() => G.ents.filter(e => e.kind === 'roadblock').length === 5 && [5, 6, 7, 8, 9].every(ty => blocked(15 * 16 + 8, ty * 16 + 8, 5, 'player', G.player))));
   await pg.screenshot({ path: SHOTS + '/finish_roadblock.png' });
   await ev(() => interact(G.ents.find(e => e.kind === 'roadblock')));
   await check('...and Jon says to take the T-bane and a taxi', await ev(() => G.state === 'talk' && /T-bane/.test(JSON.stringify([G.talk.cur, ...G.talk.queue]))));

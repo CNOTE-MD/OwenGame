@@ -43,7 +43,7 @@ const ENEMY = {
   imp: { hp: 2, r: 5, touch: 1, speed: 0 },
   attendant: { hp: 12, r: 8, touch: 2, speed: 0, boss: true },
   captain: { hp: 8, r: 10, touch: 2, speed: 30, shield: true, boss: true },
-  hank: { hp: 12, r: 14, touch: 2, speed: 0, boss: true, fly: true },
+  hank: { hp: 18, r: 14, touch: 2, speed: 0, boss: true, fly: true },
   spore: { hp: 2, r: 6, touch: 1, speed: 0 },
   snowpeng: { hp: 2, r: 6, touch: 1, speed: 66 },
   guard: { hp: 4, r: 7, touch: 1, speed: 30, shield: true },
@@ -379,6 +379,8 @@ function updateJon(dt) {
     cutAt(j.x, j.y);
     if (k >= 1) j.mode = 'follow';
   } else if (j.mode === 'out') {
+    // Homing: he has hit what he locked on to, so he comes home. (A ricochet picks a new target first.)
+    if (j.target && j.hit.includes(j.target)) { j.mode = 'back'; j.hit = [j.target]; j.target = null; return; }
     if (j.target && (j.target.alive || j.target.hittable) && G.ents.includes(j.target)) {
       const dx = j.target.x - j.x, dy = j.target.y - j.y, d = Math.hypot(dx, dy) || 1, sp = 210 * G.st.atk;
       const k = Math.min(1, 9 * dt); j.vx += (dx / d * sp - j.vx) * k; j.vy += (dy / d * sp - j.vy) * k;
@@ -485,7 +487,7 @@ function killEnemy(e) {
   snesOnKill(e); awesomeOnKill(e); critterOnKill(e);
   if (G.mode !== 'arena') { hitStop(e.boss ? 0.28 : 0.05); deed('kills'); rumble(e.boss ? 400 : 60, e.boss ? 1 : 0.3, e.boss ? 0.6 : 0.2); }
   const s = G.save;
-  if (s.items.thunder) s.rune = Math.min(RUNE_MAX, s.rune + G.st.runeKill);
+  if (anySpell()) s.rune = Math.min(RUNE_MAX, s.rune + G.st.runeKill);
   if (G.mode === 'arena') return arenaKill(e);
   jonXP(e.boss ? 25 : e.shield ? 3 : 2); jonOnKill(e);
   if (e.boss) { JT.queued = 'boss'; bossDefeated(e); }

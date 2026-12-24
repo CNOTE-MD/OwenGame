@@ -259,7 +259,7 @@ tryMove = function (n, mx, my, r, who) {
   return _tryMoveF(n, mx, my, r, who);
 };
 // 2. Owen's page 5 is how you first reach the forest: subway, exchange machine, taxi. Until
-//    that ride, the walk from the Foothills is too deep in muck. Afterwards it is a shortcut.
+//    that ride, the walks from the Foothills and the Market are too deep in muck. Afterwards it is a shortcut.
 function drawRoadblock(e) {
   const x = Math.round(e.x - G.cam.x), y = Math.round(e.y - G.cam.y);
   R(x - 8, y - 8, 16, 16, '#4a3a22'); R(x - 8, y - 8, 16, 2, '#5e4a2c');
@@ -268,7 +268,7 @@ function drawRoadblock(e) {
 }
 const _makeEntF = makeEnt;
 makeEnt = function (d, x, y) {
-  if (d.t === 'roadblock') return G.save.flags.forest_arrival ? null : { x, y, def: d, kind: 'roadblock', solid: true, talk: true };
+  if (d.t === 'roadblock') return reachedForest() ? null : { x, y, def: d, kind: 'roadblock', solid: true, talk: true };
   return _makeEntF(d, x, y);
 };
 const _interactF2 = interact;

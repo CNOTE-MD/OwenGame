@@ -266,6 +266,9 @@ OW_ENT = [
     {"t": "elf", "at": P(2, 0, 6, 4)},   # Owen's page 10: "Come on, over here"
     # the walk from the Foothills into the Muck Forest opens after Owen's taxi ride (page 5)
     {"t": "roadblock", "at": P(0, 0, 15, 5)}, {"t": "roadblock", "at": P(0, 0, 15, 6)}, {"t": "roadblock", "at": P(0, 0, 15, 7)}, {"t": "roadblock", "at": P(0, 0, 15, 8)},
+    {"t": "roadblock", "at": P(0, 0, 15, 9)},   # behind the treetop: Owen can walk behind canopies, and used to slip past the muck here
+    # ...and so does the road north out of the Market
+    {"t": "roadblock", "at": P(1, 1, 6, 0)}, {"t": "roadblock", "at": P(1, 1, 7, 0)}, {"t": "roadblock", "at": P(1, 1, 8, 0)}, {"t": "roadblock", "at": P(1, 1, 9, 0)},
     {"t": "sign", "at": P(3, 1, 12, 11), "text": "sign_nopeng"},
     {"t": "runestone", "at": P(1, 2, 4, 8)},
     {"t": "sign", "at": P(1, 2, 12, 8), "text": "sign_airstrip"},
@@ -714,6 +717,16 @@ no_log = reachable(ow, OW_ENT[0]["at"])
 assert tuple(P(2, 0, 7, 4)) not in no_log, "the Deep Forest must need the giant to let you pass"
 assert tuple(P(3, 0, 7, 3)) not in no_log, "Storm Peak must need the log chopped"
 assert tuple(P(1, 0, 14, 6)) in no_log, "you must be able to walk up to the log"
+# page 5 comes first: with the muck in the way the forest can't be walked to, and everything the taxi ride needs still can
+muck = [list(r) for r in ow]
+for e in OW_ENT:
+    if e["t"] == "roadblock": muck[e["at"][1]][e["at"][0]] = "T"
+dry = reachable(muck, OW_ENT[0]["at"], extra={"o"})
+assert not any(16 <= x < 64 and y < 14 for x, y in dry), "the Muck Forest must need the taxi the first time"
+for e in OW_ENT:
+    x, y = e["at"]
+    if (x < 16 or y >= 14) and e["t"] != "roadblock":   # the subway, Astrid, Lars, Sven, Ingrid, the beach: all still open
+        assert any((x + dx, y + dy) in dry for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))), ("cut off by the muck", e)
 cav_seen = reachable(cav, P(1, 3, 7, 12))
 for e in CAV_ENT:
     x, y = e["at"]

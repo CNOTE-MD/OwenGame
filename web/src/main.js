@@ -11,7 +11,7 @@ function newGame() {
 }
 function continueGame(fromCheckpoint) {
   G.mode = 'story'; resetJon();
-  G.save = palaceDone(readSave() || newSave()); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
+  G.save = forestReached(palaceDone(readSave() || newSave())); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
   G.player = makePlayer(); G.jon = makeJon();
   G.player.hp = G.save.maxHp;
   G.state = 'play';
@@ -22,6 +22,9 @@ function continueGame(fromCheckpoint) {
 }
 // saves from before this was recorded: the king's room is clear, or his Thunder Rune is in the pack, so the palace is done
 function palaceDone(s) { if (s && s.flags && !s.flags.d1done && (s.flags['clear:cavern:1,0'] || s.flags['chest:cv_thunder'])) s.flags.d1done = true; return s; }
+
+// saves that walked into the forest before the muck was there: count it as arrived, so the arrow and the quest line move on
+function forestReached(s) { if (!s.flags.forest_arrival && reachedForest(s.flags)) s.flags.forest_arrival = true; return s; }
 
 function startWarp(to, dest) {
   const M = MAPS[to] || {};

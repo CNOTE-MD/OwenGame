@@ -4,7 +4,7 @@
 const ARENA_WAVES = 20;
 const ARENA_BEST_KEY = 'jontuka-arena-best';
 const A = { wave: 0, t: 0, len: 0, spawnT: 0, kills: 0, xp: 0, lvl: 1, pendingLv: 0, owned: {}, cards: [], sel: 0,
-  rerolls: 0, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], regenT: 0, frostT: 0, marks: [], won: false, choices: [] };
+  rerolls: 0, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], regenT: 0, frostT: 0, marks: [], won: false, choices: [], guard: 0, guardT: 0 };
 
 const ARENA_CARDS = [
   { id: 'orbit', name: 'Ghost Jon', desc: 'A ghost axe circles you', price: 30, max: 4, apply: () => { A.orbit++; } },
@@ -18,7 +18,7 @@ const ARENA_CARDS = [
   { id: 'juice', name: 'Lingonberry Juice', desc: 'Auto-revive once', price: 20, max: 3, apply: () => { G.save.potions++; } },
   { id: 'helmet', name: "Hank's Helmet", desc: '+1 armor (10% block)', price: 25, max: 5, apply: () => { G.st.armor++; } },
   { id: 'boots', name: 'Fjord Boots', desc: '+12% move speed', price: 20, max: 4, apply: () => { G.st.speed += 0.12; } },
-  { id: 'magnet', name: 'Magnet Rune', desc: 'Grab kroner from farther', price: 15, max: 3, apply: () => { G.st.pickup += 14; } },
+  { id: 'magnet', name: 'Magnet Rune', desc: 'Foes drop more hearts', price: 15, max: 3, apply: () => { G.st.pickup += 14; } },
   { id: 'blood', name: 'Viking Blood', desc: '+25% damage', price: 30, max: 5, apply: () => { G.st.dmg += 0.25; } },
   { id: 'rushe', name: 'Rush E Sheet Music', desc: '+20% attack speed', price: 30, max: 4, apply: () => { G.st.atk += 0.2; } },
   { id: 'hammer', name: "Walter's Hammer", desc: '+10% crit, more knockback', price: 35, max: 3, apply: () => { G.st.crit += 0.1; G.st.knock += 0.25; } },
@@ -33,7 +33,6 @@ const LEVEL_UPS = [
   { name: '+15% Attack Speed', apply: () => { G.st.atk += 0.15; } },
   { name: '+1 Regen', apply: () => { G.st.regen++; } },
   { name: '+5% Crit', apply: () => { G.st.crit += 0.05; } },
-  { name: '+30% Pickup Range', apply: () => { G.st.pickup *= 1.3; } },
   { name: '+1 Armor', apply: () => { G.st.armor++; } },
   { name: '+15% Throw Range', apply: () => { G.st.range += 0.15; } },
 ];
@@ -51,7 +50,7 @@ function waveSpec(w) {
     every: Math.max(0.22, 1.2 - w * 0.055),
     batch: 1 + Math.floor(w / 6),
     pool,
-    knightChance: w >= 6 ? 0.03 + w * 0.004 : 0,
+    knightChance: w >= 8 ? 0.01 + w * 0.003 : 0,
     hpMul: 1 + 0.2 * (w - 1),
     touchAdd: Math.floor(w / 8),
     bosses: w === 20 ? 2 : (w % 5 === 0 ? 1 : 0),
@@ -63,7 +62,8 @@ function startArena() {
   G.save = newSave(); G.save.voodoo = false; G.save.map = 'arena';
   G.st = baseStats();
   G.player = makePlayer(); G.jon = makeJon(); G.player.hp = G.save.maxHp;
-  Object.assign(A, { wave: 0, kills: 0, xp: 0, lvl: 1, pendingLv: 0, owned: {}, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], marks: [], won: false, rerolls: 0 });
+  Object.assign(A, { wave: 0, kills: 0, xp: 0, lvl: 1, pendingLv: 0, owned: {}, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], marks: [], won: false, rerolls: 0,
+    guard: 0, frostT: 0, regenT: 0, infinity: 0, infT: 0, helheim: 0, helT: 0, rshield: 0, rsT: 0 });   // Owen's three cards too: every run starts with nothing
   G.state = 'play';
   loadMap('arena', 16 * T, 14 * T + 8);
   G.cam = { x: 16 * T - VW / 2, y: 14 * T + 8 - VH / 2 };
@@ -117,7 +117,7 @@ function arenaKill(e) {
   const val = { penguin: 1, bat: 1, wisp: 1, draugr: 2, knight: 5, king: 25 }[e.type] || 1;
   const n = Math.min(val, 5);
   for (let i = 0; i < n; i++) G.ents.push({ kind: 'pickup', what: 'krn', value: Math.ceil(val / n), x: e.x + rnd(-6, 6), y: e.y + rnd(-6, 6), life: 30 });
-  if (Math.random() < 0.04) G.ents.push({ kind: 'pickup', what: 'heart', x: e.x, y: e.y, life: 10 });
+  if (Math.random() < 0.04 + 0.03 * (A.owned.magnet || 0)) G.ents.push({ kind: 'pickup', what: 'heart', x: e.x, y: e.y, life: 10 });
   A.xp += e.type === 'king' ? 15 : e.type === 'knight' ? 4 : e.type === 'draugr' ? 2 : 1;
   while (A.xp >= xpNeed()) { A.xp -= xpNeed(); A.lvl++; A.pendingLv++; floatText(G.player.x, G.player.y - 24, 'LEVEL UP!', '#9be08a'); Sound.play('heart'); }
 }
@@ -218,15 +218,25 @@ function endWave() {
   A.marks = []; A.shots = [];
   G.jon.mode = 'follow';
   Sound.play('secret');
+  G.player.hp = G.save.maxHp;   // every wave starts with full hearts
   if (A.wave >= ARENA_WAVES) return arenaOver(true);
   if (A.pendingLv > 0) openLevelUp(); else openShop();
 }
+// A screen that opens in the middle of a fight ignores the buttons until the thumb has stopped mashing SWING:
+// at least 0.75 s, and a moment longer after each press (never more than 2 s).
+function guardMenu() { A.guard = 0.75; A.guardT = 0; }
+function menuGuarded() {
+  if (!(A.guard > 0)) return false;
+  A.guard -= 1 / 60; A.guardT += 1 / 60;
+  if (['a', 'b', 'menu', 'tap'].some(just)) A.guard = Math.max(A.guard, Math.min(0.3, 2 - A.guardT));
+  return true;
+}
 function openLevelUp() {
-  G.state = 'levelup'; A.sel = 0;
+  G.state = 'levelup'; A.sel = 0; guardMenu();
   A.choices = [...LEVEL_UPS].sort(() => Math.random() - 0.5).slice(0, 4);
 }
 function openShop() {
-  G.state = 'shop'; A.sel = 0; A.rerolls = 0;
+  G.state = 'shop'; A.sel = 0; A.rerolls = 0; guardMenu();
   rollCards();
 }
 function cardPrice(c) { return Math.round(c.price * (1 + 0.12 * (A.wave - 1))); }
@@ -236,7 +246,12 @@ function rollCards() {
 }
 const rerollCost = () => 3 + A.wave + A.rerolls * 2;
 
+function leaveArena() {
+  G.mode = 'story'; G.st = baseStats(); G.state = 'title'; G.titleOpts = null;
+  G.menuSel = titleOptions().findIndex(o => o.id === 'arena');   // ready for another go
+}
 function updateArenaMenus() {
+  if (menuGuarded()) return;
   if (G.state === 'levelup') {
     if (just('up')) { A.sel = (A.sel + 3) % 4; Sound.play('menu'); }
     if (just('down')) { A.sel = (A.sel + 1) % 4; Sound.play('menu'); }
@@ -267,17 +282,17 @@ function updateArenaMenus() {
   }
   if (G.state === 'arenapause') {
     if (just('menu') || just('a')) G.state = 'play';
-    if (just('b')) { G.mode = 'story'; G.st = baseStats(); G.state = 'title'; G.menuSel = 0; G.titleOpts = null; }
+    if (just('b')) leaveArena();
     return;
   }
   if (G.state === 'arenaover') {
-    if (just('a') || just('menu') || just('tap')) { G.mode = 'story'; G.st = baseStats(); G.state = 'title'; G.menuSel = 0; G.titleOpts = null; }
+    if (just('a') || just('menu') || just('tap')) leaveArena();
   }
 }
 
 function arenaOver(won) {
   A.won = won;
-  G.state = 'arenaover';
+  G.state = 'arenaover'; guardMenu();
   const reached = won ? ARENA_WAVES : A.wave;
   try { if (reached > arenaBest()) localStorage.setItem(ARENA_BEST_KEY, String(reached)); } catch (e) {}
   Sound.play(won ? 'secret' : 'hurt');
