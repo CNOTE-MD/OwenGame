@@ -11,7 +11,7 @@ const { chromium } = require('playwright'); const path = require('path');
     step('met Astrid', () => setFlag('met_astrid')); step('exchanged money', () => setFlag('exchanged')); step('took the taxi', () => setFlag('forest_arrival'));
     step('giant awake', () => setFlag('giant_woke')); step('past the giant', () => { setFlag('log_chopped'); setFlag('giant_done'); });
     step('at the palace', () => { setFlag('page9'); setFlag('page10'); });
-    step('palace beaten', () => setFlag('d1done')); step('told about the Barrow', () => { setFlag('astrid_barrow'); setFlag('astrid_3'); });
+    step('palace beaten', () => setFlag('d1done')); step('has the healing rune', () => { G.save.items.mend = true; });
     step('Hank freed', () => setFlag('d2done')); step('credits seen', () => setFlag('credits_seen'));
     fresh(); step('skipped Astrid, took the taxi', () => { setFlag('exchanged'); setFlag('forest_arrival'); });
     step('...and beat the palace without ever meeting them', () => { setFlag('log_chopped'); setFlag('giant_done'); setFlag('d1done'); });

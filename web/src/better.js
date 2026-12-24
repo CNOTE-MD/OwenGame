@@ -11,6 +11,7 @@ function objectiveTarget() {
   if (!flag('forest_arrival') && !flag('giant_woke') && !flag('log_chopped') && !flag('d1done')) return { x: 19, y: 38, label: 'Subway' };   // the exchange machine, then the taxi beside it
   if (!flag('log_chopped') && !flag('d1done')) return { x: 31, y: 6, label: 'The log' };
   if (!flag('d1done')) return { x: 39, y: 3, label: 'Jjorvic Palace' };
+  if (!flag('d2done') && !s.items.mend && !s.items.dash) return { x: 4, y: 19, label: 'Astrid' };   // the healing rune in Astrid's house
   if (!flag('d2done')) return { x: 7, y: 2, label: 'Drowned Barrow' };
   if (flag('credits_seen') && !SCRIPT.ch4.length) return null;   // Owen hasn't written the next page yet: nowhere to send you
   if (!flag('ch4_read')) return { x: 61, y: 18, label: "Walter's Forge" };

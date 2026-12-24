@@ -2716,7 +2716,7 @@ const MAPS = {
 const STORY = {
   intro: [
     ['Jon', 'Get up, you oaf!'],
-    ['Owen', 'Oh yeah. Jon is a flying axe that can talk. If you think that\'s weird, he can also recite Rush E note for note, from memory.'],
+    ['Owen', 'Jon is a flying axe that can talk. If you think that\'s weird, just know that he can recite Rush E note for note, from memory.'],
     ['Jon', 'Come look at the table! I carved you something!'],
   ],
   plaque: [
@@ -2729,7 +2729,8 @@ const STORY = {
     ['Jon', 'Well, I think we should get going.'],
     ['Owen', 'Get going to where exactly?'],
     ['Jon', 'TO... (dramatic pause...) Norway!'],
-    ['Owen', 'What?!? Norway was where I got you, but also where I was killed and brought back to life.'],
+    ['Owen', 'What?!?'],
+    ['', 'Norway was where I got Jon, but also where I was killed and brought back to life.'],
     ['Jon', 'Exactly. Unfinished business. Grab your stuff. Door\'s at the bottom.'],
   ],
   poster: [['', 'A poster of a Viking longship. Under it, in marker: "OWEN\'S ROOM. NO PENGUINS."']],
@@ -2737,8 +2738,8 @@ const STORY = {
     { art: 'plane', lines: [['', 'Flight 364. New York to Norway. Jon is in a checked bag down below.'], ['Owen', 'I tried not to think about my last time in Norway.'], ['Announcer', '"Flight 364, New York to Norway, now ending boarding."'], ['Owen', 'I almost puked.']] },
     { art: 'cabin', lines: [['Owen', '(The flight attendant gave me an odd look.)'], ['Attendant', 'Refreshments will come around once we reach a steady flying level.'], ['', 'Then she came by my seat.']] },
     { art: 'demon', lines: [['Owen', '"DEMON!!" my mind screamed.'], ['Attendant', 'Is everything alright, sir?'], ['Owen', 'Yep...']] },
-    { art: 'cabin', lines: [['', 'I fell asleep once she left. My dreams were incredibly weird. One was that I turned into a cow.'], ['', 'And the other one was...']] },
-    { art: 'demon', lines: [['Owen', '"DEMON!?" my mind screamed again.'], ['Owen', 'Eh'], ['Attendant', 'Any refreshments, sir?'], ['Owen', 'Nah, I\'m good.'], ['', 'We conversed. Then her nails grew into talons. Her teeth into fangs.'], ['', '"Wonderful," she hissed.'], ['Owen', 'I tried to call Jon.']] },
+    { art: 'cabin', lines: [['', 'I fell asleep once she left. My dreams were incredibly weird.'], ['', 'One was that I turned into a cow, and the other was...']] },
+    { art: 'demon', lines: [['Owen', '"DEMON!?" my mind screamed again.'], ['Owen', 'Eh'], ['Attendant', 'Any refreshments, sir?'], ['Owen', 'Nah, I\'m good.'], ['', 'We conversed. Then, her nails grew into talons, her teeth into fangs.'], ['', '"Wonderful," she hissed.'], ['Owen', 'I tried to call Jon.']] },
     { art: 'land', lines: [['', '...and then the wheels hit the runway. Fjordvik, Norway.'], ['Owen', 'Was that a dream? It had to be a dream.']] },
   ],
   arrival: [
@@ -2827,8 +2828,8 @@ const STORY = {
     ['Jon', 'The meanest and second sharpest axe-making material in the nine realms.'],
     ['Owen', 'Ohh...'],
     ['Owen', '(I pretended to get it.) To cheer him up, I asked: What\'s the sharpest?'],
-    ['Jon', 'Obviously ME. I can cut anything Jotuns, Gods, and Humans throw at me.'],
-    ['Owen', 'So is that why you\'re so bad at catch? Because you normally cut, and don\'t catch, MLB baseballs?'],
+    ['Jon', 'Obviously me, I can cut anything Jotuns, Gods, and Humans throw at me.'],
+    ['Owen', 'So is that why you\'re so bad at catch, because you normally cut and don\'t catch MLB baseballs?'],
     ['Jon', 'No... I just choose to purposefully look bad, so that I don\'t destroy you at it every time we play.'],
     ['', 'A new voice said:'],
     ['???', 'How can I be of service?'],
@@ -2841,7 +2842,7 @@ const STORY = {
     ['', 'he (or she) repeated.'],
     ['Owen', 'Uhhh...'],
     ['Jon', 'We\'ve come to slay Chilly (and the ice penguins) due to their fondness of the east\'s giant\'s apartment home getaway!'],
-    ['Elf', 'Oh, well wouldn\'t you be lucky. He\'s already been slain, by a mighty warrior whose name I can not even begin to pronounce correctly.'],
+    ['Elf', 'Oh, well wouldn\'t you be lucky, he\'s already been slain by a mighty warrior whose name I can not even begin to pronounce correctly.'],
     ['Elf', 'Something like: The warrior of the north eastern village of Hüngrruk Alkāmö.'],
     ['Owen', 'Uhh... What?'],
     ['', 'I said, still confused from the quick change of events.'],
@@ -7333,6 +7334,7 @@ function objectiveTarget() {
   if (!flag('forest_arrival') && !flag('giant_woke') && !flag('log_chopped') && !flag('d1done')) return { x: 19, y: 38, label: 'Subway' };   // the exchange machine, then the taxi beside it
   if (!flag('log_chopped') && !flag('d1done')) return { x: 31, y: 6, label: 'The log' };
   if (!flag('d1done')) return { x: 39, y: 3, label: 'Jjorvic Palace' };
+  if (!flag('d2done') && !s.items.mend && !s.items.dash) return { x: 4, y: 19, label: 'Astrid' };   // the healing rune in Astrid's house
   if (!flag('d2done')) return { x: 7, y: 2, label: 'Drowned Barrow' };
   if (flag('credits_seen') && !SCRIPT.ch4.length) return null;   // Owen hasn't written the next page yet: nowhere to send you
   if (!flag('ch4_read')) return { x: 61, y: 18, label: "Walter's Forge" };
@@ -8537,7 +8539,7 @@ function whatIsLeft() {
     : !flag('riddle_done') ? 'look closer at the penguins\' throne.'
     : !flag('baron_met') ? 'a NO PENGUINS sign on the volcano road.'
     : tabletsFound() < TABLET_TOTAL ? 'more rune tablets. The MAP page counts them.' : null;
-  return next ? 'That\'s every page Owen has written so far! Next: ' + next : 'You did all of it. Valhalla Arena is on the title screen. Owen has the next page.';
+  return next ? 'That\'s every page Owen has written so far! Next: ' + next : 'That\'s every page and every quest! Valhalla Arena is on the title screen. Owen has the next page.';
 }
 function objective() {
   const s = G.save;
@@ -8549,7 +8551,7 @@ function objective() {
   if (!s.items.homing && !flag('d1done')) return 'Chapter 2: Jjorvic Palace is through the deep forest, east of the Muck Forest. Find the treasure behind the Penguin Knight.';
   if (!flag('d1done')) return 'Chapter 2: destroy Jjorvic Palace. Whatever rules it sits on the throne at the top.';
   if (!flag('d2done')) {
-    if (!s.items.dash) return 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. ' + (s.items.mend ? 'Find what the Draugr Captain guards.' : 'See Astrid first.');
+    if (!s.items.dash) return s.items.mend ? 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.' : 'Chapter 3: the Drowned Barrow has opened. First, get the healing rune in the chest in Astrid\'s house.';
     return 'Chapter 3: use the Voodoo Dash to cross the water and barriers. Find the big key and free Hank\'s ghost.';
   }
   if (flag(SCRIPT.ch4.length ? 'ch4_read' : 'credits_seen')) return whatIsLeft();
@@ -10488,7 +10490,7 @@ const OPTION_ROWS = [
   { name: 'Sound', get: () => (Sound.muted ? 'OFF' : 'ON'), set: () => { Sound.muted = !Sound.muted; }, help: 'Everything. (M)' },
   { name: 'Music', get: () => (Music.on ? 'ON' : 'OFF'), set: () => { Music.on = !Music.on; }, help: 'Just the music. (N)' },
   { name: 'Old TV look', get: () => (G.crt ? 'ON' : 'OFF'), set: () => { G.crt = !G.crt; try { localStorage.setItem('jontuka-crt', G.crt ? '1' : '0'); } catch (e) {} }, help: 'Scan lines, like a 90s TV. (Y)' },
-  { name: 'Save and quit', get: () => '', act: () => quitToTitle(), help: 'Saves, then back to the title and the Arena.' },
+  { name: 'Save and quit', get: () => '', act: () => quitToTitle(), help: 'Saves, then goes to the title screen.' },
 ];
 function quitToTitle() {
   if (G.mode === 'story' && G.save && G.save.x) writeSave();

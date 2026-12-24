@@ -156,7 +156,7 @@ Walter carved runes into Jon; Owen finds them one by one and casts them with C o
 | Thunder Strike | full meter | Lightning hits everything on screen | Penguin Palace (behind the King) |
 | Frost Rune | 4 | Freezes enemies near Owen; chopping the ice does double damage | Penguin Palace, the Royal Guard room |
 | Fire Rune | 3 | A fireball that burns bushes and tall grass, chops the log, hits for 2 | On the subway tracks |
-| Mend Rune | 6 | Heals two hearts | Astrid's house, after the palace falls (Hank's own; "he used it mostly on the dog") |
+| Mend Rune | 6 | Heals two hearts | Astrid's house, after the palace falls (Hank's own; "He used it on everything. Mostly stubbed toes.") |
 
 ## Items: the Bag and Charms
 

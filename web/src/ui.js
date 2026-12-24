@@ -133,7 +133,7 @@ function whatIsLeft() {
     : !flag('riddle_done') ? 'look closer at the penguins\' throne.'
     : !flag('baron_met') ? 'a NO PENGUINS sign on the volcano road.'
     : tabletsFound() < TABLET_TOTAL ? 'more rune tablets. The MAP page counts them.' : null;
-  return next ? 'That\'s every page Owen has written so far! Next: ' + next : 'You did all of it. Valhalla Arena is on the title screen. Owen has the next page.';
+  return next ? 'That\'s every page Owen has written so far! Next: ' + next : 'That\'s every page and every quest! Valhalla Arena is on the title screen. Owen has the next page.';
 }
 function objective() {
   const s = G.save;
@@ -145,7 +145,7 @@ function objective() {
   if (!s.items.homing && !flag('d1done')) return 'Chapter 2: Jjorvic Palace is through the deep forest, east of the Muck Forest. Find the treasure behind the Penguin Knight.';
   if (!flag('d1done')) return 'Chapter 2: destroy Jjorvic Palace. Whatever rules it sits on the throne at the top.';
   if (!flag('d2done')) {
-    if (!s.items.dash) return 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. ' + (s.items.mend ? 'Find what the Draugr Captain guards.' : 'See Astrid first.');
+    if (!s.items.dash) return s.items.mend ? 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.' : 'Chapter 3: the Drowned Barrow has opened. First, get the healing rune in the chest in Astrid\'s house.';
     return 'Chapter 3: use the Voodoo Dash to cross the water and barriers. Find the big key and free Hank\'s ghost.';
   }
   if (flag(SCRIPT.ch4.length ? 'ch4_read' : 'credits_seen')) return whatIsLeft();

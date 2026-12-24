@@ -19,7 +19,7 @@ const OPTION_ROWS = [
   { name: 'Sound', get: () => (Sound.muted ? 'OFF' : 'ON'), set: () => { Sound.muted = !Sound.muted; }, help: 'Everything. (M)' },
   { name: 'Music', get: () => (Music.on ? 'ON' : 'OFF'), set: () => { Music.on = !Music.on; }, help: 'Just the music. (N)' },
   { name: 'Old TV look', get: () => (G.crt ? 'ON' : 'OFF'), set: () => { G.crt = !G.crt; try { localStorage.setItem('jontuka-crt', G.crt ? '1' : '0'); } catch (e) {} }, help: 'Scan lines, like a 90s TV. (Y)' },
-  { name: 'Save and quit', get: () => '', act: () => quitToTitle(), help: 'Saves, then back to the title and the Arena.' },
+  { name: 'Save and quit', get: () => '', act: () => quitToTitle(), help: 'Saves, then goes to the title screen.' },
 ];
 function quitToTitle() {
   if (G.mode === 'story' && G.save && G.save.x) writeSave();
