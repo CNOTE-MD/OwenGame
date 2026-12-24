@@ -256,10 +256,18 @@ tryMove = function (n, mx, my, r, who) {
       if (!blocked(n.x + dx * d, n.y + dy * d, r, who, n)) { n.x += dx * d; n.y += dy * d; break search; }
     }
   }
-  return _tryMoveF(n, mx, my, r, who);
+  const hit = _tryMoveF(n, mx, my, r, who);
+  if (who === 'player' && (hit.hitX || hit.hitY) && n.moving && G.state === 'play') bumpMuck(n);
+  return hit;
 };
 // 2. Owen's page 5 is how you first reach the forest: subway, exchange machine, taxi. Until
 //    that ride, the walks from the Foothills and the Market are too deep in muck. Afterwards it is a shortcut.
+// Walk into the muck and Jon explains it, once per visit: at the top of the Market the SWING prompt would be off the screen.
+function bumpMuck(p) {
+  const e = G.ents.find(o => o.kind === 'roadblock' && Math.abs(o.x - p.x) < 16 && Math.abs(o.y - p.y) < 16);
+  if (!e || G.ents.some(o => o.told)) return;
+  e.told = true; interact(e);
+}
 function drawRoadblock(e) {
   const x = Math.round(e.x - G.cam.x), y = Math.round(e.y - G.cam.y);
   R(x - 8, y - 8, 16, 16, '#4a3a22'); R(x - 8, y - 8, 16, 2, '#5e4a2c');

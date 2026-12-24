@@ -47,12 +47,12 @@ function waveSpec(w) {
   if (w >= 7) pool.push('draugr', 'bat');
   return {
     len: Math.min(18 + (w - 1) * 3, 45),
-    every: Math.max(0.22, 1.2 - w * 0.055),
+    every: Math.max(0.22, 1.2 - w * 0.055) * (w % 5 === 0 ? 1.6 : 1),   // the King's waves bring fewer minions
     batch: 1 + Math.floor(w / 6),
     pool,
     knightChance: w >= 8 ? 0.01 + w * 0.003 : 0,
     hpMul: 1 + 0.2 * (w - 1),
-    touchAdd: Math.floor(w / 8),
+    touchAdd: w >= 10 ? 1 : 0,   // two waves after the knights arrive, not in the same one
     bosses: w === 20 ? 2 : (w % 5 === 0 ? 1 : 0),
   };
 }
@@ -98,7 +98,7 @@ function arenaSpawn(type, x, y, now) {
   const e = makeEnemy(type, x, y);
   e.aggro = true;
   if (e.st === 'intro') e.st = type === 'king' ? 'waddle' : 'chase';
-  const mul = type === 'king' ? (1 + 0.5 * Math.floor(A.wave / 5 - 1)) * 2 : sp.hpMul;
+  const mul = type === 'king' ? 1 + A.wave / 10 : sp.hpMul;
   e.hp = e.max = e.hp * mul; e.touch += sp.touchAdd;
   G.ents.push(e);
   puff(x, y, '#cfe8ff', 6);
