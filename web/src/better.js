@@ -90,7 +90,7 @@ const Ambience = {
       const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
       src.buffer = buf; src.loop = true; f.type = id === 'wind' ? 'bandpass' : 'lowpass'; f.frequency.value = id === 'wind' ? 500 : 110; f.Q.value = id === 'wind' ? 0.6 : 2;
       g.gain.value = id === 'wind' ? 0.05 : 0.07; lfo.frequency.value = id === 'wind' ? 0.18 : 0.5; lg.gain.value = id === 'wind' ? 300 : 30;
-      lfo.connect(lg); lg.connect(f.frequency); src.connect(f).connect(g).connect(ac.destination); src.start(); lfo.start();
+      lfo.connect(lg); lg.connect(f.frequency); src.connect(f).connect(g).connect(Sound.out()); src.start(); lfo.start();
       this.nodes = [src, lfo, g];
     }
   },
@@ -102,9 +102,9 @@ const Ambience = {
     this.timer -= dt;
     if (this.timer > 0) return;
     // one-shot sounds that recur at random
-    if (id === 'birds') { this.timer = rnd(2.5, 7); const base = pick([1800, 2200, 2600]); Sound.tone([[base, 0.06, 'sine', base * 1.3], [base * 1.2, 0.08, 'sine', base * 0.9], [base * 1.05, 0.05, 'sine', base * 1.4]], 0.025); }
-    else if (id === 'crickets') { this.timer = rnd(0.4, 1.2); Sound.tone([[4200, 0.03, 'square'], [4200, 0.03, 'square'], [4200, 0.03, 'square']], 0.008); }
-    else if (id === 'drips') { this.timer = rnd(2, 6); const f = pick([900, 1200, 1500]); Sound.tone([[f, 0.05, 'sine', f * 0.5]], 0.03); }
+    if (id === 'birds') { this.timer = rnd(2.5, 7); const base = pick([1800, 2200, 2600]); Sound.tone([[base, 0.06, 'sine', base * 1.3], [base * 1.2, 0.08, 'sine', base * 0.9], [base * 1.05, 0.05, 'sine', base * 1.4]], 0.014); }
+    else if (id === 'crickets') { this.timer = rnd(0.4, 1.2); Sound.tone([[4200, 0.03, 'square'], [4200, 0.03, 'square'], [4200, 0.03, 'square']], 0.004); }
+    else if (id === 'drips') { this.timer = rnd(2, 6); const f = pick([900, 1200, 1500]); Sound.tone([[f, 0.05, 'sine', f * 0.5]], 0.016); }
     else if (id === 'wind') { this.timer = rnd(4, 9); }
     else this.timer = 1;
   },

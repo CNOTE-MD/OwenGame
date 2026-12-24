@@ -94,8 +94,22 @@ function makePlayer() {
 }
 const facing4 = p => Math.abs(p.fx) > Math.abs(p.fy) ? { x: Math.sign(p.fx), y: 0 } : { x: 0, y: Math.sign(p.fy) || 1 };
 
+function swingJon(p) { p.swingBuf = 0; G.jon.swing(Math.atan2(p.fy, p.fx)); Sound.play('swing'); }
+// SWING while Jon is busy is never lost. Mid-swing, it is remembered for 0.15 s. Mid-throw, it calls him: he hurries
+// back and swings. (Not in his first moments of flight, and never off a crystal he is locked on to.)
+const SWING_BUFFER = 0.15;
+function swingLater(p) {
+  const j = G.jon;
+  p.swingBuf = SWING_BUFFER;
+  if (j.mode !== 'out' && j.mode !== 'back') return;
+  if (j.mode === 'out' && (j.trav < 40 || (j.target && j.target.hittable))) return;
+  if (j.mode === 'out') { j.mode = 'back'; j.hit = []; j.target = null; }
+  if (!j.called) { j.called = true; Sound.play('call'); puff(j.x, j.y, '#fff6c0', 4); }
+  p.swingBuf = 0.4;   // long enough for him to arrive
+}
 function updatePlayer(dt) {
   const p = G.player, s = G.save;
+  p.swingBuf = Math.max(0, (p.swingBuf || 0) - dt);
   p.inv = Math.max(0, p.inv - dt); p.cd = Math.max(0, p.cd - dt); p.bump = Math.max(0, p.bump - dt);
   if (p.falling > 0) {
     p.falling -= dt;
@@ -157,13 +171,15 @@ function updatePlayer(dt) {
 
   // actions
   updateSpinCharge(dt);
-  if (p.cd > 0) return;
+  if (p.cd > 0) { p.swingBuf = 0; return; }   // just talked, cast or picked: nothing is remembered
   if (just('a')) {
     const f = facing4(p), px = p.x + f.x * 13, py = p.y + f.y * 13;
     const target = G.ents.find(e => e.talk && Math.abs(e.x - px) < 11 && Math.abs(e.y - py) < 11);
     if (target) return interact(target);
     if (tileAt(px, py) === 'D' && G.mapId === 'overworld') return say(STORY.house);
-    if (G.jon.mode === 'follow') { G.jon.swing(Math.atan2(p.fy, p.fx)); Sound.play('swing'); }
+    if (G.jon.mode === 'follow') swingJon(p); else swingLater(p);
+  } else if (p.swingBuf > 0 && G.jon.mode === 'follow') {
+    swingJon(p);
   } else if (just('b') && G.jon.mode === 'follow') {
     G.jon.throw(p.x, p.y, p.fx, p.fy); Sound.play('throw');
   } else if (just('dash')) {
@@ -357,7 +373,7 @@ function makeJon() {
   const j = { x: 0, y: 0, mode: 'follow', vx: 0, vy: 0, trav: 0, hit: [], t: 0, st: 0, base: 0, spin: 0, quip: '', qt: 0, nq: 8 };
   j.swing = a => { j.mode = 'swing'; j.st = 0; j.base = a; j.hit = []; };
   j.throw = (x, y, fx, fy) => {
-    j.mode = 'out'; j.x = x; j.y = y; j.trav = 0; j.hit = []; j.rico = false;
+    j.mode = 'out'; j.x = x; j.y = y; j.trav = 0; j.hit = []; j.rico = false; j.called = false;
     if (Math.random() < 0.25) jonSay('thrown', { cooldown: 14 });
     const l = Math.hypot(fx, fy) || 1, sp = 200 * G.st.atk; j.vx = fx / l * sp; j.vy = fy / l * sp;
     j.target = G.save.items.homing ? findTarget(x, y, fx / l, fy / l) : null;
@@ -405,9 +421,9 @@ function updateJon(dt) {
     if (cutAt(j.x, j.y) || j.trav > range || solidAt(j.x, j.y, 'jon')) { j.mode = 'back'; j.hit = []; }
   } else if (j.mode === 'back') {
     const dx = p.x - j.x, dy = p.y - j.y, d = Math.hypot(dx, dy) || 1;
-    j.x += dx / d * 240 * G.st.atk * dt; j.y += dy / d * 240 * G.st.atk * dt; j.spin += dt * 22;
+    const sp = (j.called ? 480 : 240) * G.st.atk; j.x += dx / d * sp * dt; j.y += dy / d * sp * dt; j.spin += dt * 22;
     jonHits(1, 9, j, 'throw');
-    if (d < 9) j.mode = 'follow';
+    if (d < (j.called ? 12 : 9)) j.mode = 'follow';
   }
   if (j.mode === 'out' || j.mode === 'back') {
     j.trail = (j.trail || []).concat([{ x: j.x, y: j.y, spin: j.spin }]).slice(-4);

@@ -81,7 +81,7 @@ function update(dt) {
   updateBossCard(dt);
   if (G.hitstop > 0) { G.hitstop -= dt; return; }
   G.shake = Math.max(0, G.shake - dt); G.flash = Math.max(0, G.flash - dt); G.bannerT = Math.max(0, G.bannerT - dt);
-  if (G.state !== 'play') { JT.t = Math.max(0, JT.t - dt); JT.faceT = Math.max(0, JT.faceT - dt); }
+  if (G.state !== 'play') { JT.t = Math.max(0, JT.t - dt); JT.faceT = Math.max(0, JT.faceT - dt); if (G.player) G.player.swingBuf = 0; }
   if (just('mute')) Sound.muted = !Sound.muted;
   techKeys();
   if (just('music')) Music.on = !Music.on;

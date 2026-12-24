@@ -1,6 +1,7 @@
 // Music: plays music/score.json (inlined as SCORE) with a small Web Audio band.
 // Bass, distorted guitar, saw lead, pads, plucks, bells, flute, and a drum kit with toms.
 
+const MUSIC_LEVEL = 0.22;   // the band sits under the fighting (it was 0.32, level with it)
 const Music = {
   on: true, name: null, bus: null, ev: null, len: 0, start: 0, idx: 0, cache: {}, noise: null, dist: null,
 
@@ -49,8 +50,8 @@ const Music = {
     if (!id) return;
     const c = this.compile(id);
     this.ev = c.ev; this.len = c.len; this.idx = 0; this.start = now + 0.15;
-    this.bus = ac.createGain(); this.bus.gain.setValueAtTime(0, now); this.bus.gain.linearRampToValueAtTime(0.32 * c.gain, now + 0.8);
-    this.bus.connect(ac.destination); Echo.attach(this.bus);
+    this.bus = ac.createGain(); this.bus.gain.setValueAtTime(0, now); this.bus.gain.linearRampToValueAtTime(MUSIC_LEVEL * c.gain * layerLift(id), now + 0.8);
+    this.bus.connect(Sound.out()); Echo.attach(this.bus);
   },
 
   tick() {

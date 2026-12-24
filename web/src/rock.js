@@ -17,6 +17,9 @@ function songsKnown() { const s = G.save; return s && G.mode !== 'arena' ? Objec
 // 0 songs: bass and kick, Jon's humming over a quiet world. 1: the full drum kit. 2: rhythm guitar
 // and piano. 3: the lead melody. 4 and up: everything, choir and bells included.
 const LAYERED = new Set(['overworld', 'cold', 'journey']);
+// ...but one instrument alone is far quieter than the band, so the first songs start a little louder
+const LAYER_LIFT = { journey: [1.6, 1.4], cold: [1.3, 1.2] };
+function layerLift(id) { return LAYER_LIFT[id] && G.mode !== 'arena' && G.save && G.state !== 'title' ? LAYER_LIFT[id][songsKnown()] || 1 : 1; }
 function layerOn(e) {
   if (!LAYERED.has(Music.name) || G.mode === 'arena' || !G.save || G.state === 'title') return true;
   const n = songsKnown();
