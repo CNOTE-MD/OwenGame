@@ -119,11 +119,17 @@ const TRANSCRIPT = fs.readFileSync(path.resolve(__dirname, '../story/OWEN_STORY_
 
   // ---------------- an October save, and doing things in Owen's order ----------------
   const oct = await ev(() => {
-    fresh(); const s = newSave(); Object.assign(s, { map: 'overworld', x: 28 * 16 + 8, y: 6 * 16 + 8, hp: 6 }); Object.assign(s.flags, { met_astrid: true, exchanged: true, forest_arrival: true, log_chopped: true, 'tile:overworld:31,5:s': true, 'tile:overworld:31,6:s': true });
+    fresh(); const s = newSave(); Object.assign(s, { map: 'overworld', x: 28 * 16 + 8, y: 6 * 16 + 8, hp: 6 }); Object.assign(s.flags, { met_astrid: true, exchanged: true, forest_arrival: true, 'seen:2,0': true, log_chopped: true, 'tile:overworld:31,5:s': true, 'tile:overworld:31,6:s': true });
     localStorage.setItem(SAVE_KEY, JSON.stringify(s)); continueGame(); G.talk = null; at('overworld', 40, 9);
     const said = boxes().map(l => l[1]).concat(boxes().map(l => l[1])); G.state = 'play'; const elf = G.ents.some(e => e.kind === 'elf'); at('cavern', 23, 50);
     return { said, elf, page9: flag('page9'), page10: flag('page10'), lead: G.ents.some(e => e.kind === 'elf' && e.showing), chilly: G.ents.some(e => e.kind === 'deadchilly') };
   });
+  const back = await ev(() => {
+    fresh(); const s = newSave(); Object.assign(s, { map: 'overworld', x: 28 * 16 + 8, y: 6 * 16 + 8, hp: 6 }); Object.assign(s.flags, { met_astrid: true, exchanged: true, forest_arrival: true, log_chopped: true, 'tile:overworld:31,5:s': true, 'tile:overworld:31,6:s': true });
+    localStorage.setItem(SAVE_KEY, JSON.stringify(s)); continueGame(); G.talk = null; G.state = 'play'; at('overworld', 28, 6);
+    return { log: tile(31, 5), chopped: flag('log_chopped'), ent: G.ents.some(e => e.kind === 'log') };
+  });
+  check("an October save that never went past the log gets the log back, so Owen's giant pages can be played", back.log === 'o' && !back.chopped && back.ent, back);
   check('an October save (log chopped, no giant) gets page 9', oct.page9 && oct.said.some(s => /five star hotel and a cathedral/.test(s)), oct);
   check('...then page 10, the elf, and "dead Chilly" in the lobby', oct.page10 && oct.elf && oct.said.some(s => /lawn chair/.test(s)) && oct.lead && oct.chilly, oct);
   check('subway first, as on his page 5: the quest follows him, and Astrid still greets him after the palace', await ev(() => {

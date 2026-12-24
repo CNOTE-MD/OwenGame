@@ -21,8 +21,18 @@ function continueGame(fromCheckpoint) {
   loadMap(G.save.map, G.save.x, G.save.y);
 }
 // saves from before this was recorded: the king's room is clear, or his Thunder Rune is in the pack, so the palace is done.
-// A log chopped before the Forest Giant existed counts as the giant dealt with, or Owen's pages 9 and 10 would never play.
-function palaceDone(s) { if (s && s.flags && s.flags.log_chopped) s.flags.giant_done = true; if (s && s.flags && !s.flags.d1done && (s.flags['clear:cavern:1,0'] || s.flags['chest:cv_thunder'])) s.flags.d1done = true; return s; }
+function palaceDone(s) {
+  const f = s && s.flags; if (!f) return s;
+  if (!f.d1done && (f['clear:cavern:1,0'] || f['chest:cv_thunder'])) f.d1done = true;
+  // a save from before Owen's giant (pages 6 to 8): if it never went past the log, the log comes back so those
+  // pages can be played; if it did, the giant counts as met, so pages 9 and 10 still follow
+  if (f.log_chopped && !f.giant_done) {
+    const past = f.d1done || f['seen:2,0'] || f['seen:3,0'] || f['intro:cavern'] || (s.map || 'overworld') !== 'overworld' || s.x > 31 * T;
+    if (past) f.giant_done = true;
+    else { delete f.log_chopped; delete f['tile:overworld:31,5:s']; delete f['tile:overworld:31,6:s']; }
+  }
+  return s;
+}
 
 function startWarp(to, dest) {
   const M = MAPS[to] || {};
