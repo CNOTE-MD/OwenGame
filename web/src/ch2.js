@@ -88,8 +88,9 @@ function drawCh2Enemy(e, x, y) {
     const { d, flip } = dirOf(e.fx, e.fy);
     shadowAt(x, y + 10, 2);
     spr(SPR[`draugr_${d === 'up' ? 'down' : d}_${f}${flip ? '_f' : ''}`], x, y + 12, { scale: 2, white });
-    R(x - 9, y - 30, 18, 3, '#c9a227');   // gold helm band: the captain
+    R(x - 8, y - 12, 16, 3, '#c9a227'); R(x - 8, y - 12, 16, 1, '#ffe066'); R(x - 1, y - 13, 2, 4, '#e8dcb8');   // the gold band round his helmet: the captain
     drawShield(e, x, y - 6, 2);
+    bossBar(x, y - 30, e.hp / e.max);
     return true;
   }
   if (e.type === 'hank') {
@@ -99,7 +100,7 @@ function drawCh2Enemy(e, x, y) {
     spr(SPR[`draugr_down_${f}`], x, y + 18 + bob, { scale: 3, white });
     ctx.globalAlpha = 0.35; spr(whiteOf(SPR[`draugr_down_${f}`]), x, y + 18 + bob, { scale: 3 }); ctx.globalAlpha = 1;
     // horned helm and spectral axe
-    R(x - 16, y - 36 + bob, 4, 8, '#f2ebcc'); R(x + 12, y - 36 + bob, 4, 8, '#f2ebcc');
+    for (const s of [-1, 1]) { R(x + s * 13 - 2, y - 24 + bob, 4, 6, '#d8cfa8'); R(x + s * 15 - 2, y - 33 + bob, 4, 11, '#f2ebcc'); }
     if (e.frozen) {
       ctx.globalAlpha = qa(0.6 + 0.3 * Math.sin(G.t * 6)); pxEllipse(x, y - 6 + bob, 26, 30, '#a0e6ff', 2); ctx.globalAlpha = 1;
       for (let i = 0; i < 6; i++) { const a = G.t * 1.5 + i * 1.05; R(x + Math.cos(a) * 26 - 1, y - 6 + bob + Math.sin(a) * 30 - 1, 3, 3, '#e8f8ff'); }
@@ -124,7 +125,7 @@ function purpleOf(c) { let p = PURPLE.get(c); if (!p) { p = tinted(c, '#b070ff')
 // spirit barrier tile: shimmering purple wards
 function renderBarrier(frame) {
   return makeTile((P) => {
-    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#7888b8' : lx === 7 || ly === 7 ? '#48548a' : '#6070a0'); }
+    dungeonFloor(P, 0, 0);
     for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const w = Math.sin(x * 0.8 + y * 0.5 + frame * 0.8) + Math.sin(y * 0.9 - frame * 0.6); if (w > 0.4) P(x, y, w > 1.2 ? '#e8c8ff' : '#9a4dd9', w > 1.2 ? 230 : 170); }
     for (const y of [3, 8, 13]) for (let x = 0; x < T; x++) if ((x + frame) % 4 < 2) P(x, y, '#d8a8ff', 200);
   });

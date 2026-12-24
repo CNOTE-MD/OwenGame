@@ -68,8 +68,8 @@ function starPts(cx, cy, r) { const p = []; for (let i = 0; i < 10; i++) { const
 function palaceScene() {
   setFlag('page9');
   const done = () => { writeSave(); elfArrives(false); };
-  if (G.state === 'talk' && G.talk) { G.talk.queue.push(...STORY.palace_view); const d = G.talk.done; G.talk.done = () => { if (d) d(); done(); }; return; }
-  say(STORY.palace_view, done);
+  if (G.state === 'talk' && G.talk) { G.talk.queue.push(...STORY.palace_view); G.talk.about = 'palace'; G.talk.by = undefined; const d = G.talk.done; G.talk.done = () => { if (d) d(); done(); }; return; }
+  say(STORY.palace_view, done, 'palace');
 }
 const _onEnterScreen = onEnterScreen;
 onEnterScreen = function () {

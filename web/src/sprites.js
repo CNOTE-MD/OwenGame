@@ -108,7 +108,7 @@ function drawEnemy(e) {
       break; }
     case 'bat':
       shadowAt(x, y + 10, 0.6);
-      spr(SPR['bat_' + (Math.floor(G.t * 10 + e.wob) % 2)], x, y + 4, { white });
+      spr(SPR[(G.map.dungeon ? 'palebat_' : 'bat_') + (Math.floor(G.t * 10 + e.wob) % 2)], x, y + 4, { white });
       break;
   }
   if (e.boss && e.alive) {

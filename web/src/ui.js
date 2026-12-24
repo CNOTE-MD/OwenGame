@@ -1,9 +1,10 @@
 // Dialogue, HUD, gear menu, title screen, Flight 364 cutscene.
 
-function say(lines, done) {
+// about: what the scene shows (an entity's kind, or 'palace'), so the box keeps clear of it; see talkTop
+function say(lines, done, about) {
   if (!lines || !lines.length) { if (done) done(); return; }
   done = typeof noteAfter === 'function' ? noteAfter(lines, done) : done;
-  G.talk = { paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
+  G.talk = { about, paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
   if (G.talk.back !== 'play' && G.talk.back !== 'cutscene') G.talk.back = 'play';
   G.talk.queue = G.talk.queue.flatMap(l => fitTalk([l[0], forTouch(String(l[1]))], G.talk.paper));
   G.state = 'talk';
@@ -27,7 +28,12 @@ function nextLine() {
   tk.cur = tk.queue.shift(); tk.shown = 0;
 }
 function updateTalk(dt) {
-  const tk = G.talk, before = Math.floor(tk.shown);
+  const tk = G.talk, before = Math.floor(tk.shown), card = G.bossCard;
+  if (card && tk.back !== 'cutscene') {   // a boss's title card has the screen to itself, then the talk starts; a press moves on
+    card.life = Math.min(card.life, 2.2);
+    if (card.t > 0.4 && (just('a') || just('b') || just('tap'))) card.t = Math.max(card.t, card.life - 0.3);
+    return;
+  }
   if (talkSkip(dt)) return;
   tk.shown += dt * 55 * textRate();
   if (Math.floor(tk.shown) !== before && Math.floor(tk.shown) % 3 === 0 && tk.shown < tk.cur[1].length) Sound.play('blip');
@@ -49,13 +55,29 @@ function drawPortrait(who, x, y) {
   ctx.restore(); return true;
 }
 const HAS_PORTRAIT = who => who === 'Jon' || who === 'Owen' || who === 'Penguin King' || who === 'Forest Giant' || ['Hank', 'Draugr Captain', 'Fluffy', 'Driver', 'Announcer'].includes(who) || !!PORTRAIT_NPC[who];
+// How much room things take on screen, in pixels above and below where they stand (health bars included).
+const ROOM = { giant: [86, 12], king: [58, 20], hank: [66, 20], pblion: [54, 10], captain: [36, 14], knight: [44, 14], attendant: [44, 10], deadchilly: [28, 28] };
+const roomOf = e => ROOM[e.type || e.kind] || [20, 9];
+// Where the box goes. By habit the bottom, or the top when Owen is low; but it moves, even to a gap in the middle, rather than
+// cover Owen, a living boss, the people talking, or the thing the scene is about.
+function talkTop(tk) {
+  if (tk.by !== undefined) return tk.by;
+  const sy = e => e.y - G.cam.y, home = sy(G.player) > 140 ? 30 : 156, keep = [];
+  const add = (e, w) => { const [up, down] = roomOf(e); if (sy(e) > -8 && sy(e) < VH + 8) keep.push([sy(e) - up, sy(e) + down, w]); };
+  const who = new Set([tk.cur, ...tk.queue].map(l => String(l[0]).toLowerCase()));
+  add(G.player, 3);
+  for (const e of G.ents) if (e.kind === tk.about || (e.boss && e.alive && !e.hiding)) add(e, 5); else if (who.has(e.id || e.kind)) add(e, 2);
+  if (tk.about === 'palace') keep.push([0, 66, 2]);
+  const cost = by => keep.reduce((n, [a, b, w]) => n + w * Math.max(0, Math.min(b, by + 62) - Math.max(a, by - 9)), Math.abs(by - home) / 100);
+  tk.by = home; for (let by = 30; by <= 156; by += 2) if (cost(by) < cost(tk.by)) tk.by = by;
+  return tk.by;
+}
 function drawTalk() {
-  const tk = G.talk; if (!tk) return;
+  const tk = G.talk; if (!tk || (G.bossCard && tk.back !== 'cutscene')) return;
   const [who, msg] = tk.cur;
   const inCut = tk.back === 'cutscene';
   const ride = inCut && G.cutPages && G.cutPages[G.cut.i] && String(G.cutPages[G.cut.i].art).startsWith('taxi');
-  const top = ride || (!inCut && G.player && G.player.y - G.cam.y > 140);
-  const by = top ? 30 : 156, bx = 6, bw = 244, bh = 62, paper = tk.paper;
+  const by = ride ? 30 : inCut || !G.player ? 156 : talkTop(tk), bx = 6, bw = 244, bh = 62, paper = tk.paper;
   if (paper) drawPaper(bx, by, bw, bh); else drawPanel(bx, by, bw, bh);
   let tx = bx + 10, tw = bw - 20;
   if (paper) { tx = bx + 22; tw = bw - 30; }
@@ -92,8 +114,8 @@ function drawHud() {
   if (G.map && G.map.dungeon && !G.map.nokeys) { drawItemIcon('key', 46, 18); text('x' + (s.keys[G.mapId] || 0), 52, 22, '#ffffff', 'left', 'outline'); if (s.bigkeys[G.mapId]) drawItemIcon('bigkey', 74, 16); }
   if (s.potions) { drawItemIcon('juice', 86, 12); text('x' + s.potions, 92, 16, '#ffffff', 'left', 'outline'); }
   // life
-  text('- LIFE -', 191, 8, '#ff9a8a', 'center', 'outline');
   const n = s.maxHp / 2;
+  text('- LIFE -', 146 + Math.min(n, 10) * 9 / 2, 8, '#ff9a8a', 'center', 'outline');
   for (let i = 0; i < n; i++) {
     const v = clamp(p.hp - i * 2, 0, 2) / 2, row = Math.floor(i / 10), col = i % 10;
     const hx = 147 + col * 9, hy = 12 + row * 8;

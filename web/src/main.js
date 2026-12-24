@@ -110,7 +110,7 @@ function update(dt) {
       }
       return;
     }
-    case 'talk': updateTalk(dt); return;
+    case 'talk': { const world = !G.talk || G.talk.back !== 'cutscene'; updateTalk(dt); if (world) updateFx(dt); return; }   // floating words and sparks finish instead of freezing
     case 'rhythm': updateRhythm(dt); return;
     case 'choice': updateChoice(dt); return;
     case 'credits': updateCredits(dt); return;
@@ -182,7 +182,8 @@ function render() {
   drawIceGlints();
   const p = G.player;
   const list = G.ents.filter(e => e.kind !== 'warp' || e.portal).map(e => ({ y: e.y, f: () => drawThing(e) }));
-  list.push({ y: p.y, f: () => drawOwen(p.x - G.cam.x, p.y - G.cam.y) });
+  const inScene = G.state === 'talk' && !!bossUp();   // while they talk, Owen is never hidden behind the giant
+  list.push({ y: inScene ? 1e6 : p.y, f: () => drawOwen(p.x - G.cam.x, p.y - G.cam.y) });
   list.push(...bigDrawList(), ...decorSorted());
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   if (G.mode === 'arena') drawArenaWorld();
@@ -196,7 +197,7 @@ function render() {
   drawAtmosphere();
   drawRedeyeOverlay();
   if (G.flash > 0) { ctx.globalAlpha = Math.min(1, G.flash * 3) * flashAlpha(); R(0, 0, VW, VH, G.flashColor || '#fff'); ctx.globalAlpha = 1; }
-  if (G.mode === 'arena') drawArenaHud(); else { drawInteractPrompt(); drawHud(); drawCompass(); drawHints(); }
+  if (G.mode === 'arena') drawArenaHud(); else { drawInteractPrompt(); drawHud(); drawCompass(); drawHints(); drawJonStrip(); }
   if (G.state === 'warp' && G.warp.kind !== 'iris') { ctx.globalAlpha = 0.55 * clamp(1 - Math.abs(G.warp.t - 0.35) / 0.35, 0, 1); R(0, 0, VW, VH, '#000'); ctx.globalAlpha = 1; }
   if (G.bannerT > 0) { R(0, 92, VW, 34, 'rgba(0,0,0,.8)'); text(G.banner, VW / 2, 113, '#ffd84a', 'center'); }
   if (G.photoCard && G.state === 'talk') drawPhoto(G.photoCard, 128, 82, 104, 118, -0.04);
