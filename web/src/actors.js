@@ -9,7 +9,7 @@ function makeEnt(d, x, y) {
     case 'runestone': return { ...base, solid: true, talk: true };
     case 'sign': case 'plaque': return { ...base, solid: true, talk: true };
     case 'sealed': if (d.opensWith && s.flags[d.opensWith]) return null; return { ...base, talk: true };
-    case 'cargo': return { ...base, talk: true };
+    case 'cargo': return s.flags.d1done ? { ...base, talk: true } : null;   // no bench until the palace has fallen
     case 'npc': return { ...base, solid: true, talk: true, id: d.id, bob: Math.random() * 6 };
     case 'shop': return { ...base, talk: true, item: d.item, price: d.price };
     case 'chest': if (d.needs && !s.flags[d.needs]) return null; return { ...base, solid: true, talk: true, open: !!s.flags['chest:' + d.id] };
@@ -224,11 +224,14 @@ function finishDeath() {
   deed('deaths'); G.state = 'over'; G.menuSel = 0;
 }
 
+// Owen's page 3, how he died: told once, the first time he reads the sign on that beach
+function readBeachSign() { say(STORY.signs.sign_beach, () => say(STORY.beach_story, () => { setFlag('beach_story'); writeSave(); })); }
 function interact(e) {
   const s = G.save, p = G.player;
   p.cd = 0.2;
   switch (e.kind) {
-    case 'sign': return say(STORY.signs[e.def.text] || [['', '...']]);
+    case 'sign': if (e.def.text === 'sign_beach' && !flag('beach_story')) return readBeachSign();
+      return say(STORY.signs[e.def.text] || STORY[e.def.text] || [['', '...']]);
     case 'tablet': return readTablet(e);
     case 'owengrave': return owenGrave();
     case 'sleeplog': return say([['', 'The Forest Giant of the North, back to being a log. A snoring log.'], ['Jon', 'Shh. Let him sleep. He had a big boss fight scene.']]);
@@ -250,16 +253,14 @@ function interact(e) {
         Sound.play('secret'); G.shake = 0.3; puff(e.x, e.y, '#c8c8d8', 14); writeSave();
       });
     case 'cargo':
-      if (!flag('cargo')) { setFlag('cargo'); Sound.play('creep'); G.flash = 0.25; G.flashColor = '#5a0000'; return say(STORY.cargo); }
-      if (!flag('d1done')) return say(STORY.cargo_later);
       if (flag('redeye_done')) return say(STORY.cargo_done);
       Sound.play('creep');
       return say(STORY.cargo_open, () => startWarp('redeye', [2, 7]));
     case 'runestone':
-      if (G.lastRune === e && G.t - (G.lastRuneT || 0) < 6 && G.map.outdoor) { G.lastRune = null; return runestoneRest(); }
+      if (G.lastRune === e && G.t - (G.lastRuneT || 0) < 8 && G.map.outdoor) { G.lastRune = null; return runestoneRest(); }
       G.lastRune = e; G.lastRuneT = G.t;
       p.hp = s.maxHp; s.voodoo = true; s.voodoo2 = jonHas('bff'); s.cp = { map: G.mapId, x: p.x, y: p.y }; writeSave(); Sound.play('save'); puff(e.x, e.y - 6, '#7fd4ff', 12);
-      return say(G.map.outdoor ? [...STORY.saved, ['', isNight() ? 'Talk to it again to rest until morning.' : 'Talk to it again to rest until nightfall.']] : STORY.saved);
+      return say(G.map.outdoor ? [...STORY.saved, ['', isNight() ? 'Talk to it again to rest until morning.' : 'Talk to it again to rest until nightfall.']] : STORY.saved, () => { G.lastRuneT = G.t; });   // the wait starts when he has read it, however slowly
     case 'npc': { G.afterTalk = null; const lines = npcLines(e.id), after = G.afterTalk; G.afterTalk = null; return say(lines, after); }
     case 'shop': return buy(e);
     case 'chest':
@@ -269,20 +270,33 @@ function interact(e) {
   }
 }
 
+function astridAfterPalace() {
+  const has = G.save.items; let l = STORY.astrid_3;
+  if (!has.thunder) l = l.map(([w, t]) => [w, t.replace('The Thunder Rune!', 'I heard the thunder from here!')]);   // he left it in the chest
+  if (has.mend) l = l.filter(([, t]) => !/healing rune in the chest/.test(t));
+  return l;
+}
 function npcLines(id) {
   if (id === 'astrid') {
-    if (!flag('met_astrid')) { setFlag('met_astrid'); G.save.kr += 30; G.afterTalk = () => showChapter(2); return [...STORY.astrid_1, ['', 'Astrid gave you 30 kroner.']]; }
-    return flag('d2done') ? STORY.astrid_4 : flag('d1done') ? STORY.astrid_3 : STORY.astrid_2;
+    if (!flag('met_astrid')) {
+      setFlag('met_astrid'); G.save.kr += 30;
+      const gift = ['', 'Astrid gave you 30 kroner.'];
+      // Owen's page 5 goes straight to the subway, so he can beat the palace first; then she doesn't send him to find it
+      if (flag('d1done')) return [...STORY.astrid_late, ...STORY.astrid_1.filter(l => !/PALACE of ice|sits on a throne/.test(l[1])), gift];
+      G.afterTalk = () => showChapter(2); return [...STORY.astrid_1, gift];
+    }
+    return flag('d2done') ? STORY.astrid_4 : flag('d1done') ? astridAfterPalace() : STORY.astrid_2;
   }
   if (id === 'sven') {
-    if (!flag('met_astrid')) return flag('got:hp_forest') ? STORY.sven_2 : STORY.sven_1;
+    const sparkly = !flag('got:hp_forest') ? STORY.sven_1 : !flag('got:hp_grave') ? STORY.sven_2 : STORY.sven_3;
+    if (!flag('met_astrid')) return sparkly;
     if (!flag('quest_sven')) { setFlag('quest_sven'); return STORY.sven_quest; }
     if (flag('got:ship') && !flag('sven_done')) {
       setFlag('sven_done'); jonXP(20); G.save.kr += 30; G.save.potions = Math.min(3, G.save.potions + 1);
       return [...STORY.sven_thanks, ['', 'Sven gave you 30 kroner and a Lingonberry Juice!']];
     }
     if (!flag('sven_done')) return STORY.sven_waiting;
-    return flag('got:hp_forest') ? STORY.sven_2 : STORY.sven_1;
+    return sparkly;
   }
   if (id === 'fluffy') return flag('d2done') ? STORY.fluffy_after : flag('got:br_dash') || G.save.items.dash ? STORY.fluffy_2 : STORY.fluffy_1;
   if (id === 'bjarne') {

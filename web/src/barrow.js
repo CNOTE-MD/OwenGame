@@ -131,4 +131,4 @@ onEnterScreen = function () {
   if (inBellCrypt() && !flag('intro:bells') && G.state === 'play') { setFlag('intro:bells'); say(STORY.bells_intro); }
 };
 TROPHIES.splice(TROPHIES.findIndex(t => t.id === 'hank') + 1, 0,
-  { id: 'bells', name: 'Ding Dong', desc: 'Ring the spirit bells of the Drowned Barrow in order.', ok: () => flag('puzzle_barrow') });
+  { id: 'bells', name: 'Ding Dong', desc: 'Ring the three ghost bells in order.', ok: () => flag('puzzle_barrow') });

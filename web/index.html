@@ -1854,7 +1854,7 @@ const MAPS = {
 2,
 10
 ],
-"text": "sign_poster"
+"text": "poster"
 },
 {
 "t": "flight",
@@ -2716,13 +2716,16 @@ const STORY = {
     ['Jon', 'Come look at the table! I carved you something!'],
   ],
   plaque: [
+    ['Jon', 'TA DA!'],
     ['', '"WORLD\'S BEST OWNER OF A FLYING AND TALKING AXE NAMED JON"'],
     ['Jon', 'Well?'],
     ['Owen', 'Very nice of you Jon, I appreciate it.'],
     ['Jon', 'Are you gonna put it in our room?!?'],
     ['Owen', 'Um, sure...'],
-    ['Jon', 'Well, I think we should get going. TO... (dramatic pause...) NORWAY!'],
-    ['Owen', 'WHAT?! Norway is where I got you. It\'s also where I was killed and brought back to life.'],
+    ['Jon', 'Well, I think we should get going.'],
+    ['Owen', 'Get going to where exactly?'],
+    ['Jon', 'TO... (dramatic pause...) Norway!'],
+    ['Owen', 'What?!? Norway was where I got you, but also where I was killed and brought back to life.'],
     ['Jon', 'Exactly. Unfinished business. Grab your stuff. Door\'s at the bottom.'],
   ],
   poster: [['', 'A poster of a Viking longship. Under it, in marker: "OWEN\'S ROOM. NO PENGUINS."']],
@@ -2731,14 +2734,15 @@ const STORY = {
     { art: 'cabin', lines: [['Owen', '(The flight attendant gave me an odd look.)'], ['Attendant', 'Refreshments will come around once we reach a steady flying level.'], ['', 'Then she came by my seat.']] },
     { art: 'demon', lines: [['Owen', '"DEMON!!" my mind screamed.'], ['Attendant', 'Is everything alright, sir?'], ['Owen', 'Yep...']] },
     { art: 'cabin', lines: [['', 'I fell asleep once she left. My dreams were incredibly weird. One was that I turned into a cow.'], ['', 'And the other one was...']] },
-    { art: 'demon', lines: [['Owen', '"DEMON!!" my mind screamed again.'], ['Owen', 'Eh!'], ['Attendant', 'Any refreshments, sir?'], ['Owen', 'Nah, I\'m good.'], ['', 'We conversed. Then her nails grew into talons. Her teeth into fangs.'], ['', '"Wonderful," she hissed.'], ['Owen', 'I tried to call Jon.']] },
+    { art: 'demon', lines: [['Owen', '"DEMON!?" my mind screamed again.'], ['Owen', 'Eh'], ['Attendant', 'Any refreshments, sir?'], ['Owen', 'Nah, I\'m good.'], ['', 'We conversed. Then her nails grew into talons. Her teeth into fangs.'], ['', '"Wonderful," she hissed.'], ['Owen', 'I tried to call Jon.']] },
     { art: 'land', lines: [['', '...and then the wheels hit the runway. Fjordvik, Norway.'], ['Owen', 'Was that a dream? It had to be a dream.']] },
   ],
   arrival: [
     ['Owen', 'When I got off the plane, the perfectly normal (it was a dream) flight attendant sent me off to the nearby subway station.'],
-    ['Owen', 'There I could exchange U.S. dollars for kroner and hitch a ride for the forest, to search for a palace filled with penguins (I know, right?) and destroy it.'],
+    ['Owen', 'There I could exchange U.S. dollars for kroner and hitch a ride for the forest,'],
+    ['Owen', 'to search for a palace filled with penguins (I know, right?) and destroy it.'],
     ['Jon', '*thump* Ow. Who packs an axe UNDER a cello? Hello Señor! NORWAY!'],
-    ['', 'The subway stairs are south-west, by the sign. Arrows/WASD move. Z swings Jon or talks. X throws Jon. Enter opens gear, Jon and the map.'],
+    ['', 'The subway stairs are south-west, by the sign. But first, say hello to Elder Astrid in the village. Follow the gold arrow!'],
   ],
   attendant_ok: [['Attendant', 'Welcome to Norway, sir! The subway station is just south-west. You can exchange your dollars there.'], ['Owen', '(Perfectly normal. Teeth: normal. Nails: normal. It was a dream. It was DEFINITELY a dream.)'], ['Attendant', 'Is everything alright, sir?'], ['Owen', 'Yep...']],
   commuter: [['Commuter', 'The train? Hasn\'t run since the penguins got in the tunnel. Take the taxi. Tell him Gunnar sent you. He won\'t care.']],
@@ -2747,7 +2751,7 @@ const STORY = {
     { art: 'taxi', lines: [['Driver', 'And the palace? Ha. Ice palace, full of penguins. My cousin saw it. He doesn\'t talk much now.'], ['Owen', 'I know, right?']] },
   ],
   taxi_back: [{ art: 'taxi_night', lines: [['Driver', 'Airport. Twenty kroner. Try not to bring any penguins.'], ['Jon', 'No promises.']] }],
-  forest_arrival: [['', 'The taxi drops you at the edge of the forest and leaves fast.'], ['Owen', 'I trudged through the muck and grime on the floor. For about two hours.'], ['Jon', 'Two hours. Of MUCK. My handle is never going to be the same.'], ['', 'Muck slows you down. Tall grass hides things. Jon can cut both.']],
+  forest_arrival: [['', 'The taxi drops you at the edge of the forest and leaves fast.'], ['Owen', 'I trudged through the muck and grime on the floor. For about two hours.'], ['Jon', 'Two hours. Of MUCK. My handle is never going to be the same.'], ['', 'Muck slows you down. Tall grass hides things. Jon can cut the grass. Nobody can cut muck.']],
   log_scene: [
     ['', 'A log. Too high to step over and too low to duck under.'],
     ['Jon', 'Hello Señor! Ooh, that\'s a big log, want me to chop it?'],
@@ -2782,6 +2786,33 @@ const STORY = {
   giant_hide: [['Forest Giant', 'ENOUGH. You will never find me among my brothers.'], ['', 'He steps backward into the forest and is gone. Three trees stand where there were none.'], ['Jon', 'One of those trees is HIM. Throw me at the one that can\'t hold still!']],
   giant_down: [['Forest Giant', 'The penguins... said... you were small...'], ['', 'The Forest Giant of the North topples, slowly, like a tree. Then he shrinks, and stiffens, and turns back into a log.'], ['', 'The log rolls off the path, bumps into a bush, and starts to snore.'], ['Jon', 'TIMBER! For REAL this time! Did you see that? Did you SEE that?'], ['Owen', 'I saw it, Jon.'], ['Jon', 'Big boss fight scene: complete. Jjorvic Palace is east, through the snow. Let\'s go wreck it.']],
   roadblock: [['', 'Muck. Deep, sucking, boot-stealing muck, all the way to the trees.'], ['Jon', 'That\'s two hours of trudging, Señor, and that\'s if it doesn\'t eat you. Take the T-bane by the airstrip and get a taxi like a civilized zombie.']],
+  // Owen's page 3, in his words: how he died. Told once, at the sign on that beach (the last line is from his page 1)
+  beach_story: [
+    ['Owen', 'Let me tell you the story of how I died. So, basically, you know how when I said I was being chased by a penguin?'],
+    ['Owen', 'Whenever I jumped into the lake, Jon found me and rocketed me out like the lady of the lake, onto the shore where the penguin was waiting.'],
+    ['Owen', 'Utterly dumbfounded when he saw me again though, he killed me (Not going into details about that).'],
+    ['Owen', 'Then Jon did some magic voodoo stuff and basically eternally bonded me with him.'],
+    ['Owen', 'So, I got un-unalived and (with the help of Jon the flying, talking, and singing magical Viking axe) I killed the penguin'],
+    ['Owen', 'while he was shocked about me turning into an undead voodoo magic zombie on a lake beach in Norway.'],
+    ['Owen', 'Ever since, Jon has been making penguin noises in the middle of the night to give me nightmares or wake me up.'],
+    ['Owen', 'Ever since, me and Jon have been mutual friends. (And by that I mean I\'ve been trying to get rid of him but he keeps sticking to me.)'],
+  ],
+  // Owen's page 6: the log was a Forest Giant
+  giant_intro: [
+    ['Owen', '"Jon..." I stutter.'],
+    ['Jon', 'What, Señor? Oh...'],
+    ['', 'In front of us was a 50 ft tall Forest Giant. These guys are known for hiding as trees and logs,'],
+    ['', 'and they absolutely HATE humans due to our ability to chop down trees, which these guys basically worship to the greatest amount.'],
+    ['', 'Oh they also have a club the size of a narrow building.'],
+    ['Forest Giant', 'WHO AWAKENS THE FOREST GIANT OF THE NORTH?!'],
+    ['Owen', 'Um, we were looking for Jjorvic Palace.'],
+    ['Forest Giant', 'Ah. The penguins told me about you.'],
+    ['Owen', '(Gulp. That wasn\'t good.)'],
+    ['Jon', 'Señor, can we get to the big boss fight scene please?'],
+    ['Owen', 'Later, Jon.'],
+    ['', 'The giant raises his club.'],
+    ['Jon', 'Dodge the club! When it sticks in the muck, chop his ankles! And if you\'ve got fire... giants HATE fire.'],
+  ],
   // Owen's page 9: Jjorvic Palace from the deep forest
   palace_view: [
     ['Owen', 'The palace looked like a five star hotel and a cathedral were put in a bowl and mixed into one.'],
@@ -2840,7 +2871,8 @@ const STORY = {
   giant_east: [
     ['Owen', 'The giant of the east sent us!!'],
     ['Forest Giant', 'Pah!! I doubt he sent you here to bother me!'],
-    ['Owen', '"You\'re absolutely right!" my mind screamed. But thankfully I kept that to myself, and carried on with my majestically wonderful peace-giving speech.'],
+    ['Owen', '"You\'re absolutely right!" my mind screamed.'],
+    ['Owen', 'But thankfully I kept that to myself, and carried on with my majestically wonderful peace-giving speech.'],
     ['Owen', 'He sent me to take down this palace full of penguins for him.'],
     ['Forest Giant', 'Why?'],
     ['Owen', 'Because...'],
@@ -2864,46 +2896,44 @@ const STORY = {
   giant_wrong_why: [['Forest Giant', 'LIES! Knörvic would NEVER say that!'], ['Jon', '(in my mind) I SAID I had one! You were supposed to use MINE! Next time his club sticks, try again.']],
   giant_again: [['Owen', 'STOP! Wait! Let me try that again.'], ['Forest Giant', '...Speak, tree-chopper. Quickly.']],
   log_chopped: [['Jon', 'TIMBER!']],
-  cargo: [
-    ['', 'A bench by the plane. You could sit for a minute. ...Something is scratching inside the cargo hold. Slowly. Like long fingernails.'],
-    ['', 'A voice whispers your name through the metal. Then it laughs.'],
-    ['Jon', 'Nope. Nope nope nope. We are NOT going in there yet. Come back when we are stronger.'],
-  ],
   cargo_open: [['', 'You sit on the bench by the plane. It has been a long day. Your eyes close...'], ['', 'The dream again. The cargo hold. Red light. Something humming the safety announcement.'], ['Jon', 'This is a dream. You KNOW it\'s a dream. ...Why am I in it? Fine. Let\'s finish it.']],
   cargo_done: [['Jon', 'No more naps by that plane. One bad dream was plenty. You slept like a rock. A rock that kicked. No more nightmares. I checked.']],
   attendant: [['Attendant', 'Welcome aboard, sir. Please remain seated.'], ['Attendant', 'Any... refreshments?'], ['Jon', 'She only shows up when the lights flicker! Watch for her claws, dodge the dash, then hit her while she\'s dizzy!']],
   attendant_down: [['Attendant', 'Wonderful... Chilly will... hear about... this...'], ['', 'She folds up like a napkin and blows away through an air vent. Everything goes white.'], ['', 'You wake up on the bench. Jon is poking you with his handle.'], ['Jon', 'You were saying "refreshments" in your sleep. Never again. Also: look what you were holding.']],
-  cargo_later: [['Jon', 'The scratching stopped. That is somehow worse. (The Red-Eye side quest arrives in a later chapter.)']],
   astrid_1: [
-    ['Astrid', 'So. The boy who pulled Jontuka out of the lake has come back. And still alive. Mostly.'],
+    ['Astrid', 'So. The boy who pulled Jöntuka out of the lake has come back. And still alive. Mostly.'],
     ['Owen', 'Undead voodoo magic zombie, actually.'],
     ['Astrid', 'Hm. Well. Listen. A bizillion years ago, a smith forged that axe in the volcano east of here.'],
     ['Astrid', 'Walther the Wise, we called him. Or was it Waldo? Wilbur? Nobody remembers his real name.'],
     ['Owen', 'I just call him Walter the Wonderful.'],
     ['Astrid', 'Then a Viking chieftain named Hank threw the axe in the lake so only Viking blood could pull it out.'],
-    ['Astrid', 'He was hiding it from Chilly, the Frost Demon. Chilly wants Jontuka. With it, he could crack open the volcano and freeze the whole world.'],
+    ['Astrid', 'He was hiding it from Chilly, the Frost Demon. Chilly wants Jöntuka more than anything. Why? That is a longer story.'],
     ['Astrid', 'Chilly cannot walk in daylight. So he possesses creatures that do not belong here. Like penguins.'],
     ['Jon', 'Told you.'],
-    ['Astrid', 'His penguins have built themselves a PALACE of ice past the Muck Forest, through the deep forest, north-east. Whatever rules it sits on a throne at the top.'],
+    ['Astrid', 'His penguins have built themselves a PALACE of ice past the Muck Forest, through the deep forest, north-east.'],
+    ['Astrid', 'Whatever rules it sits on a throne at the top.'],
     ['Astrid', 'Take this. Every bit of coin helps. Lars at the market sells lingonberry juice. It brings you back from almost anything.'],
   ],
-  astrid_2: [['Astrid', 'Jjorvic Palace, the penguins\' palace, is through the deep forest, north-east, past the Muck Forest. Mind the slippery floors. Penguins love ice.']],
+  astrid_late: [['Astrid', 'You already wrecked the penguin palace? Before saying hello? Hm. I like you.']],
+  astrid_2: [['Astrid', 'Jjorvic Palace is north-east: past the Muck Forest, through the deep forest. Mind the slippery floors. Penguins love ice.']],
   astrid_3: [
-    ['Astrid', 'The Thunder Rune! Walter carved that rune for the axe himself. Jontuka remembers who he is.'],
+    ['Astrid', 'The Thunder Rune! Walter carved that rune for the axe himself. Jöntuka remembers who he is.'],
     ['Astrid', 'And the thunder woke the old runes. The seal on the Drowned Barrow in the north-west foothills has broken.'],
-    ['Astrid', 'That is Hank\'s tomb. Chilly has been sending frost into it. If Hank\'s ghost turns, he will come for the axe he hid.'],
+    ['Astrid', 'That is Hank\'s tomb, and Chilly\'s frost got in. If Hank\'s ghost turns, he will come for the axe he hid.'],
+    ['Astrid', 'Before you go: there is an old healing rune in the chest inside my house. Take it.'],
   ],
   astrid_4: [['Astrid', 'You freed Hank. Then the next door is Walter\'s Forge, on the volcano road. It will open when the story is ready.']],
   barrow_enter: [['Jon', 'Wet. Dark. Smells like old Viking socks.'], ['Owen', 'This is Hank\'s tomb. The guy who threw you in a lake.'], ['Jon', 'And I am STILL not over it.']],
-  fluffy_1: [['Fluffy', 'Woof!'], ['', 'A ghostly dog wags its whole body. Its tag says FLUFFY.'], ['Jon', 'Hank\'s dog! He wants us to follow him. West, I think. Something big is guarding a treasure that way.']],
+  fluffy_1: [['Fluffy', 'Woof!'], ['', 'A ghostly dog wags its whole body. Its tag says FLUFFY.'], ['Jon', 'A ghost dog! He wants us to follow him. West, I think. Something big is guarding a treasure that way.']],
   fluffy_2: [['Fluffy', 'Woof woof!'], ['Jon', 'He says dash across the water to the north. Hank is up there. And he says good job. I added that part.']],
   fluffy_after: [['Fluffy', '(Fluffy rolls over for belly rubs. Your hand goes right through him. He doesn\'t mind.)']],
   captain: [['Draugr Captain', 'NONE... SHALL... PASS... the treasure of Hank!'], ['Jon', 'Same trick as the knight: hit, hit! Or get behind him.']],
   hank: [['Hank', 'WHO... DISTURBS... HANK?'], ['Owen', 'It\'s me. Owen. I have your axe. Well, it has me.'], ['Hank', 'CHILLY\'S... FROST... I... cannot... stop...'], ['Jon', 'He\'s frozen solid. My blade bounces off! Owen, VOODOO DASH right through him to shatter the frost!']],
-  hank_down: [['', 'The frost cracks and falls away. A tired old Viking ghost looks down at you.'], ['Hank', 'Thank you, boy. Chilly froze me to guard this place until the axe came home.'], ['Hank', 'I threw Jontuka in the lake to keep it from him. I am sorry it landed on you.'], ['Jon', 'It landed on HIM? It landed on ME. In a LAKE. For a BIZILLION years.'], ['Hank', 'The smith who forged you knows how to stop Chilly. Go to his forge on the volcano road.'], ['Hank', 'His real name was... no. I swore never to say it. And give Fluffy a pat for me.'], ['Fluffy', 'WOOF!']],
+  hank_down: [['', 'The frost cracks and falls away. A tired old Viking ghost looks down at you.'], ['Hank', 'Thank you, boy. Chilly froze me to guard this place until the axe came home.'], ['Hank', 'I threw Jöntuka in the lake to keep it from him. I am sorry it landed on you.'], ['Jon', 'It landed on HIM? It landed on ME. In a LAKE. For a BIZILLION years.'], ['Hank', 'The smith who forged you knew how to stop Chilly. His notes are in his forge, on the volcano road.'], ['Hank', 'His real name was... no. I swore never to say it. And pat that dog for me. I have no idea whose he is.'], ['Fluffy', 'WOOF!']],
   lars: [['Lars', 'Velkommen! Lingonberry juice, rune shards, hearts. Walk up to a table and press Z to buy.']],
   sven_1: [['Sven', 'My big sister says if you cut bushes with an axe you find kroner. I saw a sparkly thing in the forest behind a ring of bushes.']],
   sven_2: [['Sven', 'There is another sparkly thing in the graveyard. In the far corner. I am NOT going in there.']],
+  sven_3: [['Sven', 'You found ALL the sparkly things. Even the graveyard one. You are the bravest zombie I know.']],
   ingrid: [
     ['Ingrid', 'You swim in the lake, it spits you right back out. Lake\'s got manners, that one.'],
     ['Ingrid', 'Ever since the penguins showed up, I hear them at night. "Ak ak ak."'],
@@ -2917,7 +2947,6 @@ const STORY = {
     sign_cavern: [['', 'JJORVIC PALACE. Penguins only. No humans. No axes. No exceptions. Ak.']],
     sign_cavern_in: [['', 'Locked doors take a small key. The big door takes the BIG key. Crystals switch things.']],
     sign_beach: [['', 'HERE IS THE BEACH WHERE OWEN DIED. (He got better.)']],
-    sign_poster: [['', 'A poster of a Viking longship. Under it, in marker: "OWEN\'S ROOM. NO PENGUINS."']],
     seal_barrow: [['', 'A stone door, sealed by a glowing rune. The DROWNED BARROW. Chapter 3.']],
     seal_forge: [['', 'A stone door, sealed by a glowing rune. WALTER\'S FORGE. Chapter 4.']],
     seal_peak: [['', 'A stone door, sealed by a glowing rune. The STORM PEAK. Chapter 5.']],
@@ -2930,7 +2959,7 @@ const STORY = {
   knight: [['Jon', 'A penguin in ARMOR. Hit him from the side or the back. His shield blocks the front!']],
   king: [
     ['Penguin King', 'AK. AK AK. The axe. Give... me... the AXE.'],
-    ['Owen', 'You\'re the one who killed me!'],
+    ['Owen', 'You look just like the one who killed me!'],
     ['Penguin King', 'That was my cousin. I am WORSE. Chilly made me KING.'],
     ['Jon', 'He belly-slides! Dodge him, let him smack the wall, THEN chop him while he\'s dizzy!'],
   ],
@@ -2943,9 +2972,9 @@ const STORY = {
   bookshelf: [['', 'A thick book: "WALTER THE WONDERFUL: A Biography." Chapter 1, "His Real Name Was..."'], ['', 'The rest of the page is torn out. Somebody does NOT want you to know.']],
   rush_poster: [['', 'A hand-painted poster: "RUSH Ø. The fastest song ever written. Do not attempt. (Bjarne attempted.)"']],
   cave_carving: [['', 'Scratched into the rock: "FLUFFY WAS HERE. FLUFFY WAS A GOOD BOY." Paw prints run off into the dark.']],
-  grave: [['', '"HERE LIES FLUFFY, HANK\'S DOG. GOOD BOY."'], ['Jon', 'Owen. The stone is loose. Push it. Push the dog grave.'], ['', 'The gravestone grinds aside. Stairs lead down into the dark!']],
+  grave: [['', '"HERE LIES FLUFFY. NOBODY\'S DOG. EVERYBODY\'S DOG. GOOD BOY."'], ['Jon', 'Owen. The stone is loose. Push it. Push the dog grave.'], ['', 'The gravestone grinds aside. Stairs lead down into the dark!']],
   grave_open: [['Jon', 'Fluffy\'s secret tunnel. Good boy.']],
-  sven_quest: [['Sven', 'Owen! I lost my toy longship in the Whispering Forest, north of the village. I hid it under a bush so the penguins wouldn\'t get it...'], ['Sven', '...and then I forgot which bush. Can you find it? Jon can cut bushes, right?']],
+  sven_quest: [['Sven', 'Owen! I lost my toy longship in the Muck Forest, north of the market. I hid it under a bush so the penguins wouldn\'t get it...'], ['Sven', '...and then I forgot which bush. Can you find it? Jon can cut bushes, right?']],
   sven_waiting: [['Sven', 'It\'s under one of the bushes in the forest. I think it\'s near the big path. Probably. Maybe.']],
   sven_thanks: [['Sven', 'MY LONGSHIP! You found it! Here, take my savings. And this juice. Mom says it\'s for emergencies, but this IS one.']],
   bjarne_quest: [['Bjarne', 'Ah, a visitor! I am Bjarne, the greatest musician in Fjordvik. Also the only one.'], ['Bjarne', 'I wrote the fastest song in the world: RUSH Ø. But a penguin sneezed and my sheet music blew all the way to the beach!'], ['Jon', 'Rush Ø? I know a song like that. I can recite it note for note.'], ['Bjarne', 'Then you understand! Please, bring back my music. The beach is south-east, past the lake.']],
@@ -2967,7 +2996,7 @@ const JON = {
     'Hank threw me in a LAKE, Owen. A whole lake. I\'m over it. I\'m not over it.', 'Walter named me Jöntuka. With the dots. The dots are important.', 'Hello Señor! ...I don\'t know why I say that. It feels right.', 'Is it weird that I can smell penguins? It\'s weird. Let\'s move.',
     'I had a dream I was a spoon. Worst dream. Let\'s go.',
     'Reminder: I am a MAGICAL. TALKING. FLYING. AXE. Just so we\'re clear.', 'Do you know how many axes can talk? One. Me. You\'re welcome.', '¡Vámonos, señor! The penguins won\'t chop themselves.', 'If you ever buy a cucumber I\'m leaving. Squash too. Especially squash.', 'You\'re terrible at standing still. Do better. ...By moving.', 'I would trade this whole fjord for one mango.', 'Quick question: who\'s carrying who here?', 'You know what this moment needs? A guitar solo. WAAAAH.', 'I don\'t have legs and I\'m still faster than you.'],
-  sing: ['*wailing* Ahh-ahh-AHHHH-ahh! ...I don\'t know the rest. Nobody knows the rest.', '*air guitar* Dun dun dun DUN, dun dun dun DUN... Stairway to VALHALLA!', '*singing Rush E* da da da DA da da... I skipped four hundred notes. Still counts.', '*very off-key Zeppelin* Ooooh, yeahhh, mama, the PENGUINS... that\'s not how it goes.', '*humming* Dooon\'t stop... choppin\'...', '*humming* Cold as fjooord... you know that you are...', '*humming* WALK this fjord! Da na na na!', '*humming* Is this the real life? Is this just penguins?', '*humming* I want to break FREE... from this bag.', '*humming* Dream on, dream on, dream on... zombie dream on.', '*humming* We will, we will, CHOP you! *stomp stomp clap*', '*humming* Any way the wind blows... the penguins still come...', 'I\'ve been working on an air-guitar solo. No arms. It\'s mostly a feeling.', 'Juke box HERO! ...wait. Lake box hero. That\'s me.'],
+  sing: ['*wailing* Ahh-ahh-AHHHH-ahh! ...I don\'t know the rest. Nobody knows the rest.', '*air guitar* Dun dun dun DUN, dun dun dun DUN... Stairway to VALHALLA!', '*singing Rush E* da da da DA da da... I skipped four hundred notes. Still counts.', '*very off-key Zeppelin* Ooooh, yeahhh, mama, the PENGUINS... nope. Not it.', '*humming* Dooon\'t stop... choppin\'...', '*humming* Cold as fjooord... you know that you are...', '*humming* WALK this fjord! Da na na na!', '*humming* Is this the real life? Is this just penguins?', '*humming* I want to break FREE... from this bag.', '*humming* Dream on, dream on, dream on... zombie dream on.', '*humming* We will, we will, CHOP you! *stomp stomp clap*', '*humming* Any way the wind blows... the penguins still come...', 'I\'ve been working on an air-guitar solo. No arms. It\'s mostly a feeling.', 'Juke box HERO! ...wait. Lake box hero. That\'s me.'],
   sleepy: ['zzz...', 'zzz... five more minutes... zzz', 'zzz... ak ak ak... zzz', 'zzz... no, Hank, not the lake... zzz', 'zzz... don\'t stop... believ... zzz', 'zzz... so sharp... so handsome... zzz'],
   wake: ['I was NOT asleep.', 'Huh? I was resting my blade.', 'Okay okay, I\'m up!', 'I was meditating. Axes meditate.', 'WHO\'S THERE. Oh. You. Hi.'],
   kill: ['¡Olé!', '¡Adiós, pingüino!', 'Muy bien, amigo!', 'That was terrible. Do it again. ...That was GREAT.', 'Got one!', 'Chop!', 'Teamwork!', 'Easy.', 'Ha! Nailed it!', 'That\'s my best friend!', 'Boom. Sliced.', 'Did you see that? You saw that.', 'Another one for the sign!', 'Sorry! Not sorry.', 'Timber! ...wrong joke. Still counts.', 'I\'m a lumberjack and I\'m... no wait, I\'m the axe.'],
@@ -2980,7 +3009,7 @@ const JON = {
   boss: ['We did it! Best team in Norway!', 'Told you we could do it.', 'That\'s going on the carved sign.', 'WE ARE THE CHAMPIONS, my friend! ...of this room.', 'Big finish! Lights! Confetti! No? Fine.'],
   water: ['Not the lake again...', 'I hate water. Long story.', 'Keep me away from that lake.', 'I don\'t float, Owen. I\'ve checked. Twice.', 'Rust. Rust is the enemy. Also penguins.'],
   penguin: ['Their penguin sense is tingling. Ak.', 'Penguins. In NORWAY.', 'Ak ak ak. Sorry. Reflex.', 'I see a penguin. I hate it.', 'They waddle like they own the place.', 'Formal wear and no manners. Typical.', 'Why do they always look so SMUG?'],
-  levelup: ['I feel STRONGER!', 'Level up! I\'m basically a sword now.', 'Friendship POWER!', 'Did I get shinier? I got shinier.', 'Walter would be SO proud. Pickles would... I mean Walter.', 'Is this what growing up feels like? I love it.', 'New level, same handsome.'],
+  levelup: ['I feel STRONGER!', 'Level up! I\'m basically a sword now.', 'Friendship POWER!', 'Did I get shinier? I got shinier.', 'Walter would be SO proud. I\'m proud. Are you proud?', 'Is this what growing up feels like? I love it.', 'New level, same handsome.'],
   spin: ['SPIN TO WIN!', 'Wheeeee-ooo!', 'Tornado mode!', 'I\'m a blender! A VIKING blender!', 'Round and round and... I\'m dizzy. Worth it.'],
   log: ['Chop! Chop! Say it with me!', 'One more! Put your back into it! You have a back!', 'Hello Señor LOG. Goodbye Señor Log.', 'This is the best day of my life.'],
   muck: ['Ew. Ew ew ew. Muck.', 'Two hours of this, you said. TWO HOURS.', 'My handle. My beautiful handle. Mud.', 'Is this muck or grime? I need to know what I\'m stepping in. Being carried through.', 'Squelch. Squelch. Squelch. I hate the word squelch.'],
@@ -2989,8 +3018,8 @@ const JON = {
   night: ['Ooh, stars. Make a wish. Wish for fewer penguins.', 'Fireflies! Tiny lanterns with no job.', 'Night time. Chilly time. Stay sharp. I\'ll stay sharp for both of us.', 'Is it bedtime? Zombies don\'t sleep. Axes don\'t sleep. Great. We\'re a great team.'],
   dawn: ['Sunrise! Chilly hates this. Rub it in.', 'Morning! You look terrible. In a zombie way. It\'s fine.'],
   tablet: ['A rune tablet! Old words. Hank\'s handwriting is awful.', 'Secret lore! I love lore. Read it twice.', 'Who carves on rocks? Hank. Hank carves on rocks.'],
-  taxi: ['I rode in a BAG. Never again. Until the way back.', 'Twenty kroner! Highway robbery. Fjord-way robbery.', 'The driver said the forest eats people. He said it like a joke. I don\'t think it was a joke.'],
-  chest: ['Chests are just boxes that respect you.', 'Open it open it open it!', 'If it\'s socks I\'m leaving.'],
+  taxi: ['I rode in a BAG. Never again. Until the way back.', 'Twenty kroner! Highway robbery. Fjord-way robbery.', 'The driver said nobody goes in there anymore. He did NOT say why.'],
+  chest: ['Chests are just boxes that respect you.', 'More boxes! Open ALL the boxes!', 'If that had been socks, I was leaving.'],
   beetle: ['Armor. Of course it has armor. THROW me at it!', 'Flip it! Flip it like a pancake! Then chop the pancake!', 'That beetle is wearing more plating than Hank.'],
   slime: ['Blue goo. Don\'t let it touch me. I\'ll smell like goo.', 'It split! That\'s cheating! Chop it twice!', 'Jello with ambitions.'],
   spore: ['A mushroom is SPITTING at us. A mushroom.', 'It hides under its own hat. Coward. Get close, then back off, then CHOP.', 'Never trust a fungus with eyes.'],
@@ -3006,7 +3035,7 @@ const JON = {
   mango: ['Is that... a MANGO? For ME? Best friend. BEST. FRIEND.', 'Mango power! I swing faster when I\'m happy.'],
   rage: ['He\'s MAD now. Watch the ceiling! ICICLES!', 'Royal rage! Dodge the shadows, chop when he\'s dizzy!', 'Okay he\'s faster. That\'s fine. That\'s FINE.'],
   frost: ['Ice ice, baby penguin.', 'Frozen! Now CHOP. Chop chop chop!', 'Cold as fjord. Literally this time.'],
-  mend: ['Ahh. Hearts. Feel better? You look less green.', 'Mended! Hank\'s rune works. Mostly used it on the dog, apparently.'],
+  mend: ['Ahh. Hearts. Feel better? You look less green.', 'Mended! Hank\'s rune works. Walk it off anyway.'],
   lutefisk: ['You ATE it. You actually ate it. I can smell it from HERE.', 'Lutefisk. Jelly fish. Not a jellyfish. Jelly. Fish. Why.', 'I need a minute. I need a minute away from you.'],
   dark: ['Dark. Hold me up high. I glow. You\'re welcome.', 'If something grabs you, swing me. If something grabs ME, swing harder.'],
   area: {
@@ -3015,8 +3044,8 @@ const JON = {
     village: 'Fjordvik! Lars has juice.',
     cavern: 'A penguin PALACE. Fancy. Hate it.',
     subway: 'Subway! Smells like... subway.',
-    forest: 'The Muck Forest. Nobody said muck. Somebody should have said muck.',
-    frozen: 'The deep forest! The giant SAID we could. Cold as fjord in here, baby.',
+    forest: 'The Muck Forest. My handle is NOT ready for this.',
+    frozen: 'The deep forest! The giant is snoring. GO. Cold as fjord in here, baby.',
     barrow: 'Hank\'s tomb. Be cool.',
     redeye: 'I don\'t like this. At all.',
     secret_cave: 'Fluffy\'s tunnel! Good boy.',
@@ -3052,7 +3081,7 @@ const ITEMS = {
   fuel: { name: 'Fjord Fuel', icon: 'fuel', lines: [['', 'FJORD FUEL! Drink it from the BAG and your dash goes farther for a minute.']] },
   frost: { name: 'Frost Rune', icon: 'frost', lines: [['', 'You got the FROST RUNE!'], ['Jon', 'Ooh, cold one. Walter carved this on a bad day. Press C and everything near us freezes solid. Then chop the ice. Double damage.'], ['', 'Spells cost rune meter. Cycle spells with Q or the left shoulder button. See them in the SPELLS page.']] },
   fire: { name: 'Fire Rune', icon: 'fire', lines: [['', 'You got the FIRE RUNE! Somebody dropped it on the tracks.'], ['Jon', 'FIRE. I shoot FIRE now. Bushes, grass, penguins. Especially penguins. And Chilly HATES fire. Just saying.'], ['', 'Press C to throw a fireball. It burns bushes and tall grass in its path.']] },
-  mend: { name: 'Mend Rune', icon: 'mend', lines: [['', 'You got the MEND RUNE!'], ['Astrid', 'Hank\'s own healing rune. He used it mostly on the dog.'], ['Jon', 'Two hearts for six rune. Don\'t waste it on paper cuts.']] },
+  mend: { name: 'Mend Rune', icon: 'mend', lines: [['', 'You got the MEND RUNE!'], ['Astrid', 'Hank\'s own healing rune. He used it on everything. Mostly stubbed toes.'], ['Jon', 'Two hearts for six rune. Don\'t waste it on paper cuts.']] },
   salmon: { name: 'Smoked Salmon', icon: 'salmon', lines: [['', 'SMOKED SALMON! Eat it from the BAG to heal two hearts.']] },
   lutefisk: { name: 'Lutefisk', icon: 'lutefisk', lines: [['', 'LUTEFISK. Fish soaked in lye until it jiggles. Heals everything.'], ['Jon', 'Keep it away from me. I\'m serious. I will rust.']] },
   bearclaw: { name: 'Bear Claw Charm', icon: 'bearclaw', lines: [['', 'You got the BEAR CLAW CHARM! Wear it from the BAG: chops crit twice as often.']] },
@@ -3119,14 +3148,14 @@ Object.assign(STORY, {
 });
 STORY.signs.sign_nopeng = [['', 'A little sign, half melted: "NO PENGUINS. THIS MEANS YOU, CHILLY."'], ['Jon', 'Somebody around here REALLY doesn\'t like Chilly. I like them already. Look how fluffy that bush is.']];
 Object.assign(JON, {
-  wombat: ['A WOMBAT! Possessed by Chilly! Its butt is a SHIELD, Señor. That\'s a real fact. Chop the face!', 'It digs under you! Watch the dirt!', 'Wombat. Square poop, bony butt, red eyes. Two of those are normal.'],
+  wombat: ['A WOMBAT! Its butt is a SHIELD, Señor. That\'s a real fact. Chop the face!', 'It digs under you! Watch the dirt!', 'Wombat. Square poop, bony butt, red eyes. Two of those are normal.'],
   squirrel: ['A squirrel with RED EYES. Chilly got to the squirrels. Nothing is sacred.', 'Acorns incoming! It stops before it throws!', 'Fast little guy. Chop it when it stops to aim.'],
   cdog: ['Carolina dogs! A whole pack. They circle, then one runs in. Wait for the YIP!', 'Good dogs, bad spell. Free them!', 'They take turns. Very polite. Very bitey.'],
   wombatbutt: ['BUTT ARMOR! I bounced right off. Go around to the face!', 'Not the butt! The butt is a shield!'],
   lioncub: ['It SHRANK! Now it\'s a cub! A fast, angry, sticky cub!', 'Half the lion, twice the speed. Keep chopping!'],
-  freed: ['See that? Chilly\'s spell popped right off. They were never bad. Just possessed. Free them all!'],
+  freed: ['Chilly\'s spell popped right off! Not bad. Just possessed. Free them all!'],
   stash: ['The squirrels left us their stash! Squirrels are the best. I take back everything I said.'],
-  saunastairs: ['Stairs. Under a BUSH. Who puts stairs under a bush? Someone with a secret, that\'s who.'],
+  saunastairs: ['Stairs under a BUSH. Who does that? Someone with a secret, that\'s who.'],
 });
 
 // ===== engine.js =====
@@ -3403,7 +3432,7 @@ const PF_GLYPHS = {
   '▼': '...../...../#####/.###./..#..', '▶': '.../#../##./###/##./#..', '◀': '.../..#/.##/###/.##/..#', '▲': '...../..#../.###./#####',
   '♥': '...../##.##/#####/#####/.###./..#..', '★': '..#../..#../#####/.###./.#.#./#...#', '✓': '...../....#/...#./#.#../.#...',
   '♪': '..##/..#./..#./..#./###./###.', '½': '#..../#..#./#.#../..##./.#..#/#...#/...##', '·': './././#', '…': '...../...../...../...../...../...../#.#.#',
-  '→': '...../..#../...#./#####/...#./..#..', 'Ø': '.###./#..##/#.#.#/#.#.#/#.#.#/##..#/.###.', 'ø': '...../...../.###./#..##/#.#.#/##..#/.###.',
+  '✕': '...../#...#/.#.#./..#../.#.#./#...#', '→': '...../..#../...#./#####/...#./..#..', 'Ø': '.###./#..##/#.#.#/#.#.#/#.#.#/##..#/.###.', 'ø': '...../...../.###./#..##/#.#.#/##..#/.###.',
   'Ö': '#...#/.###./#...#/#...#/#...#/#...#/.###.', 'ö': '.#.#./...../.###./#...#/#...#/#...#/.###.', 'ü': '.#.#./...../#...#/#...#/#...#/#...#/.####', 'ā': '.###./...../.###./....#/.####/#...#/.####',
   'ñ': '.##.#/#.##./####./#...#/#...#/#...#/#...#', 'á': '...#./..#../.###./....#/.####/#...#/.####', 'é': '...#./..#../.###./#...#/#####/#..../.###.',
   'í': '.#/#./../.#/.#/.#/.#', 'ó': '...#./..#../.###./#...#/#...#/#...#/.###.', 'ú': '...#./..#../#...#/#...#/#...#/#...#/.####',
@@ -3924,7 +3953,7 @@ function makeEnt(d, x, y) {
     case 'runestone': return { ...base, solid: true, talk: true };
     case 'sign': case 'plaque': return { ...base, solid: true, talk: true };
     case 'sealed': if (d.opensWith && s.flags[d.opensWith]) return null; return { ...base, talk: true };
-    case 'cargo': return { ...base, talk: true };
+    case 'cargo': return s.flags.d1done ? { ...base, talk: true } : null;   // no bench until the palace has fallen
     case 'npc': return { ...base, solid: true, talk: true, id: d.id, bob: Math.random() * 6 };
     case 'shop': return { ...base, talk: true, item: d.item, price: d.price };
     case 'chest': if (d.needs && !s.flags[d.needs]) return null; return { ...base, solid: true, talk: true, open: !!s.flags['chest:' + d.id] };
@@ -4139,11 +4168,14 @@ function finishDeath() {
   deed('deaths'); G.state = 'over'; G.menuSel = 0;
 }
 
+// Owen's page 3, how he died: told once, the first time he reads the sign on that beach
+function readBeachSign() { say(STORY.signs.sign_beach, () => say(STORY.beach_story, () => { setFlag('beach_story'); writeSave(); })); }
 function interact(e) {
   const s = G.save, p = G.player;
   p.cd = 0.2;
   switch (e.kind) {
-    case 'sign': return say(STORY.signs[e.def.text] || [['', '...']]);
+    case 'sign': if (e.def.text === 'sign_beach' && !flag('beach_story')) return readBeachSign();
+      return say(STORY.signs[e.def.text] || STORY[e.def.text] || [['', '...']]);
     case 'tablet': return readTablet(e);
     case 'owengrave': return owenGrave();
     case 'sleeplog': return say([['', 'The Forest Giant of the North, back to being a log. A snoring log.'], ['Jon', 'Shh. Let him sleep. He had a big boss fight scene.']]);
@@ -4165,16 +4197,14 @@ function interact(e) {
         Sound.play('secret'); G.shake = 0.3; puff(e.x, e.y, '#c8c8d8', 14); writeSave();
       });
     case 'cargo':
-      if (!flag('cargo')) { setFlag('cargo'); Sound.play('creep'); G.flash = 0.25; G.flashColor = '#5a0000'; return say(STORY.cargo); }
-      if (!flag('d1done')) return say(STORY.cargo_later);
       if (flag('redeye_done')) return say(STORY.cargo_done);
       Sound.play('creep');
       return say(STORY.cargo_open, () => startWarp('redeye', [2, 7]));
     case 'runestone':
-      if (G.lastRune === e && G.t - (G.lastRuneT || 0) < 6 && G.map.outdoor) { G.lastRune = null; return runestoneRest(); }
+      if (G.lastRune === e && G.t - (G.lastRuneT || 0) < 8 && G.map.outdoor) { G.lastRune = null; return runestoneRest(); }
       G.lastRune = e; G.lastRuneT = G.t;
       p.hp = s.maxHp; s.voodoo = true; s.voodoo2 = jonHas('bff'); s.cp = { map: G.mapId, x: p.x, y: p.y }; writeSave(); Sound.play('save'); puff(e.x, e.y - 6, '#7fd4ff', 12);
-      return say(G.map.outdoor ? [...STORY.saved, ['', isNight() ? 'Talk to it again to rest until morning.' : 'Talk to it again to rest until nightfall.']] : STORY.saved);
+      return say(G.map.outdoor ? [...STORY.saved, ['', isNight() ? 'Talk to it again to rest until morning.' : 'Talk to it again to rest until nightfall.']] : STORY.saved, () => { G.lastRuneT = G.t; });   // the wait starts when he has read it, however slowly
     case 'npc': { G.afterTalk = null; const lines = npcLines(e.id), after = G.afterTalk; G.afterTalk = null; return say(lines, after); }
     case 'shop': return buy(e);
     case 'chest':
@@ -4184,20 +4214,33 @@ function interact(e) {
   }
 }
 
+function astridAfterPalace() {
+  const has = G.save.items; let l = STORY.astrid_3;
+  if (!has.thunder) l = l.map(([w, t]) => [w, t.replace('The Thunder Rune!', 'I heard the thunder from here!')]);   // he left it in the chest
+  if (has.mend) l = l.filter(([, t]) => !/healing rune in the chest/.test(t));
+  return l;
+}
 function npcLines(id) {
   if (id === 'astrid') {
-    if (!flag('met_astrid')) { setFlag('met_astrid'); G.save.kr += 30; G.afterTalk = () => showChapter(2); return [...STORY.astrid_1, ['', 'Astrid gave you 30 kroner.']]; }
-    return flag('d2done') ? STORY.astrid_4 : flag('d1done') ? STORY.astrid_3 : STORY.astrid_2;
+    if (!flag('met_astrid')) {
+      setFlag('met_astrid'); G.save.kr += 30;
+      const gift = ['', 'Astrid gave you 30 kroner.'];
+      // Owen's page 5 goes straight to the subway, so he can beat the palace first; then she doesn't send him to find it
+      if (flag('d1done')) return [...STORY.astrid_late, ...STORY.astrid_1.filter(l => !/PALACE of ice|sits on a throne/.test(l[1])), gift];
+      G.afterTalk = () => showChapter(2); return [...STORY.astrid_1, gift];
+    }
+    return flag('d2done') ? STORY.astrid_4 : flag('d1done') ? astridAfterPalace() : STORY.astrid_2;
   }
   if (id === 'sven') {
-    if (!flag('met_astrid')) return flag('got:hp_forest') ? STORY.sven_2 : STORY.sven_1;
+    const sparkly = !flag('got:hp_forest') ? STORY.sven_1 : !flag('got:hp_grave') ? STORY.sven_2 : STORY.sven_3;
+    if (!flag('met_astrid')) return sparkly;
     if (!flag('quest_sven')) { setFlag('quest_sven'); return STORY.sven_quest; }
     if (flag('got:ship') && !flag('sven_done')) {
       setFlag('sven_done'); jonXP(20); G.save.kr += 30; G.save.potions = Math.min(3, G.save.potions + 1);
       return [...STORY.sven_thanks, ['', 'Sven gave you 30 kroner and a Lingonberry Juice!']];
     }
     if (!flag('sven_done')) return STORY.sven_waiting;
-    return flag('got:hp_forest') ? STORY.sven_2 : STORY.sven_1;
+    return sparkly;
   }
   if (id === 'fluffy') return flag('d2done') ? STORY.fluffy_after : flag('got:br_dash') || G.save.items.dash ? STORY.fluffy_2 : STORY.fluffy_1;
   if (id === 'bjarne') {
@@ -6169,7 +6212,7 @@ function drawTileCh2(c, ox, oy) {
 // Jon is based on Owen's real best friend, so he grows alongside Owen as the game goes on.
 
 // ---------------- talking ----------------
-const JT = { cd: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null };
+const JT = { cd: {}, last: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null };
 function resetJon() { Object.assign(JT, { cd: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null }); }
 function jonSay(cat, opts = {}) {
   if (G.mode === 'arena' && !opts.arena) return false;
@@ -6177,9 +6220,10 @@ function jonSay(cat, opts = {}) {
   if (!opts.force && (JT.cd[cat] || 0) > now) return false;
   if (!opts.force && JT.t > 0.6 && !opts.interrupt) return false;   // don't talk over himself
   const pool = typeof cat === 'string' && JON[cat] ? JON[cat] : null;
-  const line = opts.line || (Array.isArray(pool) ? pick(pool) : null);
+  const last = pool && JT.last[cat], fresh = Array.isArray(pool) && pool.length > 1 ? pool.filter(l => l !== last) : pool;   // never the same line twice running
+  const line = opts.line || (Array.isArray(fresh) ? pick(fresh) : null);
   if (!line) return false;
-  JT.line = line; JT.t = Math.min(4, 1.6 + line.length * 0.05);
+  JT.last[cat] = line; JT.line = line; JT.t = Math.min(6.5, 1.8 + line.length * 0.06);
   JT.cd[cat] = now + (opts.cooldown || 10);
   if (opts.face) setJonFace(opts.face, 2);
   return true;
@@ -6348,7 +6392,7 @@ function drawJonLevel() {
   text('JON LEVEL UP!', 64, 36, '#ffd84a');
   text('Jon is now level ' + d.lvl, 64, 50, '#fff', 'left', false);
   let y = 72;
-  if (G.jonMilestone) { text('NEW: ' + G.jonMilestone.name, 22, y, '#9be08a'); text(G.jonMilestone.desc, 22, y + 11, '#cfe', 'left', false); y += 28; }
+  if (G.jonMilestone) { text('NEW: ' + G.jonMilestone.name, 22, y, '#9be08a'); text(forTouch(G.jonMilestone.desc), 22, y + 11, '#cfe', 'left', false); y += 28; }
   text('Pick a perk:', 22, y, '#ffe64d'); y += 8;
   G.jonChoices.forEach((pk, i) => {
     const yy = y + i * 26, sel = i === G.menuSel, have = d.perks[pk.id] || 0;
@@ -6609,7 +6653,7 @@ const TABLETS = {
   tab_volcano: 'Rune tablet: "Names have power. That is why nobody says the smith\'s. Behind the forge door: his notes, and a monster made of tin that guards them."',
   tab_snow: 'Rune tablet: "A penguin in Norway is a lie with feathers."',
   tab_village: 'Rune tablet: "Hank\'s real name is not Hank. It\'s actually Hank with a J."',
-  tab_palace: 'Rune tablet: "The King is a cousin. The real one is still out there. Ak."',
+  tab_palace: 'Rune tablet: "The King is a cousin. There are a LOT of cousins. Ak."',
 };
 function tabletsFound() { return Object.keys(TABLETS).filter(k => flag('got:' + k)).length; }
 function readTablet(e) {
@@ -6671,7 +6715,7 @@ function reachedForest(flags = G.save.flags) { return FOREST_SIGNS.some(k => fla
 function useTaxi(e) {
   const to = e.def.to, fare = 20;
   const broke = to === 'forest' && flag('exchanged') && !reachedForest();   // the first ride is the only road on: he takes whatever Owen has left
-  if (G.save.kr < fare && !broke) return say([['Driver', `Forest? Twenty kroner. You have ${G.save.kr}. There\'s an exchange machine in the station.`]]);
+  if (G.save.kr < fare && !broke) return say([['Driver', to === 'forest' ? `Forest? Twenty kroner. You have ${G.save.kr}. There\'s an exchange machine in the station.` : `Twenty kroner. You have ${G.save.kr}. Bushes and tall grass hide coins.`]]);
   const go = () => { G.save.kr = Math.max(0, G.save.kr - fare); Sound.play('coin'); startRide(to); };
   if (to === 'forest') return say([['Driver', 'Where to? ...The forest? With the penguins? Twenty kroner. Hop in.'], ['Jon', 'Shotgun! ...I\'ll ride in the bag. Fine.']], go);
   return say([['Driver', 'Back to the airport? Twenty kroner.'], ['Jon', 'Can we get the window seat this time?']], go);
@@ -6811,7 +6855,7 @@ function drawJukebox() {
     text((sel ? '> ' : '  ') + nm, 22, y, !got ? '#55577a' : sel ? '#ffd84a' : '#f3ecd2', 'left', false);
     if (playing) { const b = Math.floor(G.t * 8) % 4; text('♪'.repeat(1 + b), 230, y, '#9be08a', 'right', false); }
   });
-  text('Find songs in the world · Z plays', 128, 210, '#8a8ab0', 'center', false);
+  text(forTouch('Find songs in the world · Z plays'), 128, 210, '#8a8ab0', 'center', false);
 }
 
 // ---------------- Snow Penguins and Royal Guards ----------------
@@ -6971,9 +7015,9 @@ function drawFrozen(e) {
 // ---------------- the Bag: consumables ----------------
 const CONSUMABLES = {
   salmon: { name: 'Smoked Salmon', icon: 'salmon', heal: 4, price: 15, max: 5, text: 'Smoky. Perfect. Two hearts back.' },
-  lutefisk: { name: 'Lutefisk', icon: 'lutefisk', heal: 99, price: 8, max: 3, text: 'Fish. Lye. Jelly. All your hearts back, and a memory you will never lose.' },
+  lutefisk: { name: 'Lutefisk', icon: 'lutefisk', heal: 99, price: 8, max: 3, text: 'Jelly. All your hearts back!' },
   shard: { name: 'Rune Shard', icon: 'shard', rune: true, price: 25, max: 3, text: 'The rune meter fills up.' },
-  fuel: { name: 'Fjord Fuel', icon: 'fuel', fuel: true, price: 12, max: 3, text: 'Fjord Fuel! Your dash goes farther for a whole minute. Jon: "Can I have a sip? No? Rude."' },
+  fuel: { name: 'Fjord Fuel', icon: 'fuel', fuel: true, price: 12, max: 3, text: 'Your dash goes farther for a minute.' },
 };
 function bagCount(id) { return (G.save.bag && G.save.bag[id]) || 0; }
 function addToBag(id, n = 1) { const s = G.save; s.bag = s.bag || {}; s.bag[id] = Math.min(CONSUMABLES[id].max, (s.bag[id] || 0) + n); }
@@ -6997,7 +7041,7 @@ const CHARMS = {
   boots: { name: "Fisherman's Boots", icon: 'boots', desc: 'Muck cannot slow you.', apply: () => {} },
   cloak: { name: 'Wool Cloak', icon: 'cloak', desc: 'Shrugs off some hits.', apply: st => { st.armor += 2; } },
   tooth: { name: 'Troll Tooth', icon: 'tooth', desc: 'Enemies drop more.', apply: st => { st.luck += 0.6; } },
-  mango: { name: 'Mango', icon: 'mango', desc: 'Jon\'s favorite. He swings faster when you wear it.', apply: st => { st.atk += 0.2; } },
+  mango: { name: 'Mango', icon: 'mango', desc: 'Jon swings faster. It\'s a mango thing.', apply: st => { st.atk += 0.2; } },
 };
 function hasCharm(id) { return !!(G.save.charms && G.save.charms[id]); }
 function charmOn(id) { return G.save.charm === id && hasCharm(id); }
@@ -7033,8 +7077,8 @@ function drawSpellsPage() {
   text('◀ JUKEBOX', 20, 26, '#8a8ab0', 'left', false); text('RUNE SPELLS', 128, 26, '#ffe64d', 'center'); text('BAG ▶', 236, 26, '#8a8ab0', 'right', false);
   R(19, 38, 10, 30, '#0a0812'); R(20, 39, 8, 28, '#e8dcb8'); R(21, 40, 6, 26, '#0a0812'); const fill = Math.round(26 * s.rune / RUNE_MAX); if (fill) { R(21, 66 - fill, 6, fill, '#2f8fd0'); R(21, 66 - fill, 2, fill, '#7fd4ff'); }
   text(`Rune ${s.rune}/${RUNE_MAX}`, 36, 50, '#7fd4ff', 'left', false);
-  text('Cast with C. Cycle with Q.', 36, 62, '#a79fc4', 'left', false);
-  if (!k.length) { text('No runes yet. Walter carved them into Jon long ago; find them.', 34, 76, '#55577a', 'left', false); return; }
+  text(forTouch('Cast with C. Cycle with Q.'), 36, 62, '#a79fc4', 'left', false);
+  if (!k.length) { text('No runes yet. Find them!', 34, 76, '#55577a', 'left', false); return; }
   SPELL_ORDER.forEach((id, i) => {
     const y = 86 + i * 24, know = s.items[id], sel = know && k[G.spellSel || 0] === id, eq = equippedSpell() === id;
     if (sel) R(18, y - 11, 220, 22, '#232860');
@@ -7042,7 +7086,7 @@ function drawSpellsPage() {
     if (know) { drawItemIcon(SPELLS[id].icon, 31, y); text((eq ? '★ ' : '') + SPELLS[id].name, 46, y - 2, sel ? '#ffd84a' : '#f3ecd2', 'left', false); text(SPELLS[id].desc, 46, y + 8, '#a79fc4', 'left', false); text(`${SPELLS[id].cost}`, 228, y - 2, s.rune >= SPELLS[id].cost ? '#7fd4ff' : '#55577a', 'right', false); }
     else text('???', 46, y + 2, '#55577a', 'left', false);
   });
-  text('Z: equip     ★ equipped', 128, 212, '#8a8ab0', 'center', false);
+  text(forTouch('Z: equip     ★ equipped'), 128, 212, '#8a8ab0', 'center', false);
 }
 function bagEntries() {
   const out = [];
@@ -7059,21 +7103,26 @@ function updateBagPage() {
   if (just('down')) { G.bagSel = (G.bagSel + 1) % list.length; Sound.play('menu'); }
   if (just('a')) { const e = list[G.bagSel]; if (e.kind === 'eat') useConsumable(e.id); else equipCharm(e.id); }
 }
+// five rows show at a time; the window follows the picked one
+const BAG_ROWS = 5;
+function bagTop(n) { const sel = clamp(G.bagSel || 0, 0, Math.max(0, n - 1)); return (G.bagTop = clamp(clamp(G.bagTop || 0, sel - BAG_ROWS + 1, sel), 0, Math.max(0, n - BAG_ROWS))); }
 function drawBagPage() {
-  const list = bagEntries();
+  const list = bagEntries(), top = bagTop(list.length);
   R(0, 0, VW, VH, 'rgba(5,5,20,.92)'); drawPanel(8, 8, 240, 208);
   text('◀ SPELLS', 20, 26, '#8a8ab0', 'left', false); text('BAG', 128, 26, '#ffe64d', 'center'); text('GEAR ▶', 236, 26, '#8a8ab0', 'right', false);
   text(`Hearts ${Math.ceil(G.player.hp / 2)}/${G.save.maxHp / 2}   Kroner ${G.save.kr}`, 20, 46, '#f2ebcc', 'left', false);
   if (!list.length) { text('Empty.', 20, 70, '#8a8ab0', 'left', false); text('Lars sells salmon at the market.', 20, 84, '#8a8ab0', 'left', false); text('Chests hide charms.', 20, 96, '#8a8ab0', 'left', false); }
-  list.forEach((e, i) => {
-    const y = 66 + i * 24, sel = i === (G.bagSel || 0);
+  if (top > 0) text('▲ more', 236, 46, '#ffd84a', 'right', false);
+  if (top + BAG_ROWS < list.length) text('▼ more', 128, 183, '#ffd84a', 'center', false);
+  list.slice(top, top + BAG_ROWS).forEach((e, i) => {
+    const y = 66 + i * 24, sel = top + i === (G.bagSel || 0);
     if (sel) R(18, y - 11, 220, 23, '#232860');
     R(22, y - 8, 16, 16, '#0d1a2e');
     if (e.kind === 'eat') { const c = CONSUMABLES[e.id]; drawItemIcon(c.icon, 30, y); text(`${c.name}  x${bagCount(e.id)}`, 44, y - 2, sel ? '#ffd84a' : '#f3ecd2', 'left', false); text(c.heal === 99 ? 'Full heal. Jon will have opinions.' : c.heal ? `Heals ${c.heal / 2} hearts` : c.fuel ? 'Longer dashes for a minute' : 'Fills the rune meter', 44, y + 9, '#a79fc4', 'left', false); }
     else { const c = CHARMS[e.id]; drawItemIcon(c.icon, 30, y); text((charmOn(e.id) ? '★ ' : '') + c.name, 44, y - 2, sel ? '#ffd84a' : '#f3ecd2', 'left', false); text(c.desc, 44, y + 9, '#a79fc4', 'left', false); }
   });
   if (G.bagMsg) { R(14, 186, 228, 14, '#1a2238'); text(G.bagMsg.text, 128, 196, '#9be08a', 'center', false); }
-  text('Z eat or wear · ★ worn · one charm at a time', 128, 210, '#8a8ab0', 'center', false);
+  text(forTouch('Z eat or wear · ★ worn · one charm at a time'), 128, 210, '#8a8ab0', 'center', false);
 }
 // the HUD: equipped spell in the item box, cost pips, worn charm
 function drawSpellBox() {
@@ -7233,7 +7282,7 @@ function deed(k, n = 1) { if (!G.save || G.mode === 'arena') return; const d = G
 function drawDeeds() {
   const d = (G.save && G.save.deeds) || {};
   const mins = Math.floor((d.seconds || 0) / 60);
-  text(`Chops ${d.kills || 0}   Best combo x${d.combo || 0}   Naps ${d.deaths || 0}   ${mins} min`, 20, 206, '#8a8ab0', 'left', false);
+  text(`Chops ${d.kills || 0}  Combo x${d.combo || 0}  Naps ${d.deaths || 0}  ${mins} min`, 20, 206, '#8a8ab0', 'left', false);
 }
 
 // ===== giant.js =====
@@ -7257,20 +7306,7 @@ function buildGiantArt() {
   SPR.fake_tree = SPR.giant; // the hiding trees use the normal big tree art; the real one shivers
 }
 function giantIntroLines() {
-  return [
-    ['Owen', '"Jon..." I stutter.'],
-    ['Jon', 'What, Señor? Oh...'],
-    ['', 'In front of you is a FIFTY FOOT TALL Forest Giant. These guys are known for hiding as trees and logs, and they absolutely HATE humans, because we chop down trees, which these guys basically worship.'],
-    ['', 'Oh. They also have a club the size of a narrow building.'],
-    ['Forest Giant', 'WHO AWAKENS THE FOREST GIANT OF THE NORTH?!'],
-    ['Owen', 'Um, we were looking for Jjorvic Palace.'],
-    ['Forest Giant', 'Ah. The penguins told me about you.'],
-    ['Owen', '(Gulp. That wasn\'t good.)'],
-    ['Jon', 'Señor, can we get to the big boss fight scene please?'],
-    ['Owen', 'Later, Jon.'],
-    ['', 'The giant raises his club.'],
-    ['Jon', 'Dodge the club! When it sticks in the muck, chop his ankles! And if you\'ve got fire... giants HATE fire.'],
-  ];
+  return STORY.giant_intro;
 }
 function wakeGiant(x, y) {
   setFlag('giant_woke');
@@ -8152,7 +8188,7 @@ function drawArenaMenus() {
       text(c.name, 26, y + 2, sel ? '#9be08a' : '#fff');
     });
     statLines().forEach((l, i) => text(l, 16, 168 + i * 12, '#a79fc4', 'left', false));
-    text('Z: choose', 16, 208, '#8a8ab0', 'left', false);
+    text(forTouch('Z: choose'), 16, 208, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'shop') {
@@ -8162,13 +8198,13 @@ function drawArenaMenus() {
       const y = 40 + i * 30, sel = i === A.sel, price = cardPrice(c), afford = G.save.kr >= price;
       R(16, y - 10, 224, 26, sel ? '#3a2e5a' : '#1e1838'); if (sel) R(16, y - 10, 3, 26, '#ffd84a');
       text(c.name + (A.owned[c.id] ? ` (${A.owned[c.id]})` : ''), 24, y + 1, c.sold ? '#555' : '#fff');
-      text(c.desc, 24, y + 12, c.sold ? '#444' : '#a79fc4', 'left', false);
+      text(forTouch(c.desc), 24, y + 12, c.sold ? '#444' : '#a79fc4', 'left', false);
       text(c.sold ? 'SOLD' : price + ' kr', 234, y + 1, c.sold ? '#555' : afford ? '#ffd84a' : '#ff6b6b', 'right');
     });
     const ny = 40 + A.cards.length * 30, nsel = A.sel === A.cards.length;
     R(16, ny - 10, 224, 18, nsel ? '#2a5a3a' : '#1e3828'); text('NEXT WAVE ▶', 128, ny + 2, nsel ? '#9be08a' : '#cfe', 'center');
     statLines().forEach((l, i) => text(l, 16, 176 + i * 11, '#a79fc4', 'left', false));
-    text(`Z buy · X reroll (${rerollCost()} kr) · Enter next wave`, 16, 210, '#8a8ab0', 'left', false);
+    text(forTouch(`Z buy · X reroll (${rerollCost()} kr) · Enter next wave`), 16, 210, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'arenapause') {
@@ -8176,8 +8212,8 @@ function drawArenaMenus() {
     statLines().forEach((l, i) => text(l, 16, 44 + i * 12, '#fff', 'left', false));
     const owned = Object.entries(A.owned).map(([id, n]) => ARENA_CARDS.find(c => c.id === id).name + (n > 1 ? ' x' + n : ''));
     text('BUILD', 16, 92, '#ffd84a');
-    wrap(owned.join(', ') || 'Nothing yet', 222).slice(0, 6).forEach((l, i) => text(l, 16, 106 + i * 11, '#cfe', 'left', false));
-    text('Enter: resume   X: quit to title', 16, 208, '#8a8ab0', 'left', false);
+    wrap(owned.join(', ') || 'Nothing yet', 222).slice(0, 9).forEach((l, i) => text(l, 16, 106 + i * 11, '#cfe', 'left', false));
+    text(forTouch('Enter: resume   X: quit to title'), 16, 208, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'arenaover') {
@@ -8185,9 +8221,9 @@ function drawArenaMenus() {
     text(A.won ? 'All 20 waves. Chilly is furious.' : `You reached wave ${A.wave}.`, 128, 56, '#fff', 'center');
     text(`Kills ${A.kills}   Level ${A.lvl}   Best: wave ${arenaBest()}`, 128, 76, '#a79fc4', 'center', false);
     const owned = Object.entries(A.owned).map(([id, n]) => ARENA_CARDS.find(c => c.id === id).name + (n > 1 ? ' x' + n : ''));
-    text('BUILD', 16, 102, '#ffd84a');
-    wrap(owned.join(', ') || 'Nothing! Bold.', 222).slice(0, 6).forEach((l, i) => text(l, 16, 116 + i * 11, '#cfe', 'left', false));
-    text('Press Z for the title screen', 128, 204, '#ffd84a', 'center');
+    text('BUILD', 16, 92, '#ffd84a');
+    wrap(owned.join(', ') || 'Nothing! Bold.', 222).slice(0, 9).forEach((l, i) => text(l, 16, 104 + i * 11, '#cfe', 'left', false));
+    text(forTouch('Press Z for the title screen'), 128, 204, '#ffd84a', 'center');
   }
 }
 
@@ -8199,7 +8235,7 @@ function say(lines, done) {
   done = typeof noteAfter === 'function' ? noteAfter(lines, done) : done;
   G.talk = { paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
   if (G.talk.back !== 'play' && G.talk.back !== 'cutscene') G.talk.back = 'play';
-  G.talk.queue = G.talk.queue.flatMap(l => fitTalk(l, G.talk.paper));
+  G.talk.queue = G.talk.queue.flatMap(l => fitTalk([l[0], forTouch(String(l[1]))], G.talk.paper));
   G.state = 'talk';
   nextLine();
 }
@@ -8297,20 +8333,31 @@ function drawHud() {
 }
 
 // ---------- gear menu ----------
+// after Owen's last page: the first thing in Norway he hasn't done yet
+function whatIsLeft() {
+  const next = !flag('sven_done') ? (flag('got:ship') ? 'bring Sven his toy longship.' : flag('quest_sven') ? 'Sven lost a toy longship in the Muck Forest.' : 'Sven, at the market, lost something.')
+    : !flag('bjarne_done') ? (flag('got:sheet') ? 'bring Bjarne his sheet music.' : 'Bjarne in Fjordvik lost his sheet music.')
+    : !flag('lion_done') ? 'something huge is asleep on the beach.'
+    : !flag('riddle_done') ? 'look closer at the penguins\' throne.'
+    : !flag('baron_met') ? 'a NO PENGUINS sign on the volcano road.'
+    : tabletsFound() < TABLET_TOTAL ? 'more rune tablets. The MAP page counts them.' : null;
+  return next ? 'That\'s every page Owen has written so far! Next: ' + next : 'You did all of it. Valhalla Arena is on the title screen. Owen has the next page.';
+}
 function objective() {
   const s = G.save;
   if (G.mapId === 'home') return 'Read what Jon carved, then leave through the door.';
-  if (!flag('met_astrid')) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
+  if (!flag('met_astrid') && (!flag('exchanged') || flag('d1done'))) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
   if (!flag('exchanged') && !flag('d1done')) return 'Chapter 2: find the subway station south-west of the airstrip. Exchange your dollars for kroner.';
   if (flag('giant_woke') && !flag('log_chopped')) return 'Chapter 2: the log was the Forest Giant of the North. Dodge the club. When it sticks in the muck, chop him. Fire burns him.';
-  if (!flag('log_chopped') && !flag('d1done')) return 'Chapter 2: take a taxi (or walk) to the Muck Forest. Trudge east. Something is in the way.';
+  if (!flag('log_chopped') && !flag('d1done')) return flag('forest_arrival') ? 'Chapter 2: take a taxi to the Muck Forest. Trudge east. Something is in the way.' : 'Chapter 2: take the taxi in the subway station to the Muck Forest. It costs 20 kroner.';
   if (!s.items.homing && !flag('d1done')) return 'Chapter 2: Jjorvic Palace is through the deep forest, east of the Muck Forest. Find the treasure behind the Penguin Knight.';
   if (!flag('d1done')) return 'Chapter 2: destroy Jjorvic Palace. Whatever rules it sits on the throne at the top.';
   if (!flag('d2done')) {
-    if (!s.items.dash) return 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.';
+    if (!s.items.dash) return 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. ' + (s.items.mend ? 'Find what the Draugr Captain guards.' : 'See Astrid first.');
     return 'Chapter 3: use the Voodoo Dash to cross the water and barriers. Find the big key and free Hank\'s ghost.';
   }
-  if (!SCRIPT.ch4.length) return 'Chapter 4: Walter\'s Forge is on the volcano road, and it opens when Owen writes it. Open OWEN\'S SCRIPT under the screen.';
+  if (flag(SCRIPT.ch4.length ? 'ch4_read' : 'credits_seen')) return whatIsLeft();
+  if (!SCRIPT.ch4.length) return 'Chapter 4: Walter\'s Forge. Owen writes it! Press OWEN\'S SCRIPT under the screen.';
   return 'Chapter 4: Walter\'s Forge, east on the volcano road. Read Owen\'s pages at the forge door.';
 }
 const MENU_TABS = ['GEAR', 'JON', 'MAP', 'MUSIC', 'SPELLS', 'BAG'];
@@ -8328,8 +8375,13 @@ function tapMenu() {
   const pickRow = (y0, h, n) => { const i = Math.floor((y - y0) / h); return x > 14 && x < 242 && i >= 0 && i < n ? i : -1; };
   if (page === 3) { const i = pickRow(49, 10, jukeList().length); if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
   if (page === 4) { const i = pickRow(75, 24, SPELL_ORDER.length); if (i < 0) return false; const k = knownSpells().indexOf(SPELL_ORDER[i]); if (k >= 0) { G.spellSel = k; edge.a = true; updateSpellsPage(); edge.a = false; } return true; }
-  if (page === 5) { const i = pickRow(55, 24, bagEntries().length); if (i < 0) return false; G.bagSel = i; edge.a = true; updateBagPage(); edge.a = false; return true; }
-  if (page === 6 && y > 52 && y < 180) { const rows = Math.ceil(TROPHIES.length / 2), i = pickRow(53, 11, rows); if (i >= 0) { const t = i + (x > 130 ? rows : 0); if (t < TROPHIES.length) G.wallSel = t; } return true; }
+  if (page === 5) {
+    const n = bagEntries().length, top = bagTop(n);
+    if (top > 0 && y < 55 && x > 170) { G.bagTop = top - BAG_ROWS; G.bagSel = top - 1; Sound.play('menu'); return true; }              // "more", up and down
+    if (top + BAG_ROWS < n && y >= 175 && y < 200) { G.bagTop = G.bagSel = top + BAG_ROWS; Sound.play('menu'); return true; }
+    const i = pickRow(55, 24, Math.min(BAG_ROWS, n - top)); if (i < 0) return false; G.bagSel = top + i; edge.a = true; updateBagPage(); edge.a = false; return true;
+  }
+  if (page === 6 && y > 52 && y < 186) { const rows = Math.ceil(TROPHIES.length / 2), i = pickRow(54, 10, rows); if (i >= 0) { const t = i + (x > 130 ? rows : 0); if (t < TROPHIES.length) G.wallSel = t; } return true; }
   return false;
 }
 function drawMenuTabs(active) {
@@ -8359,7 +8411,7 @@ function drawMenu() {
   slots.forEach(([label, icon, have, custom], i) => {
     const y = 46 + i * 15;
     R(19, y - 9, 20, 17, '#0a0812'); R(20, y - 8, 18, 15, '#232860');
-    if (have) { if (custom) custom(); else drawItemIcon(icon, 29, y); text(label, 44, y + 4, '#f6f0dc'); }
+    if (have) { if (custom) custom(); else drawItemIcon(icon, 29, y); text(forTouch(label), 44, y + 4, '#f6f0dc'); }
     else text('???', 44, y + 4, '#55577a');
   });
   const sq = (n, start, done) => flag(start) ? n + (flag(done) ? ' ✓' : ' …') : null;
@@ -8367,11 +8419,11 @@ function drawMenu() {
   text('Next heart: ' + s.pieces + '/4 pieces', 20, 140, '#f2ebcc');
   text('Voodoo bond ' + (s.voodoo ? 'ready' : 'used'), 20, 151, s.voodoo ? '#9be08a' : '#c9a0f0');
   if (side.length) text('Side quests ' + side.join('  '), 20, 162, '#c8e8ff', 'left', false);
-  text('OPTIONS (C)', 236, 140, '#ffd84a', 'right', false);
-  text((isEasy() ? 'EASY' : 'NORMAL') + ' (X)', 236, 151, isEasy() ? '#9be08a' : '#8a8ab0', 'right', false);
+  text(forTouch('OPTIONS (C)'), 236, 140, '#ffd84a', 'right', false);
+  text(forTouch((isEasy() ? 'EASY' : 'NORMAL') + ' (X)'), 236, 151, isEasy() ? '#9be08a' : '#8a8ab0', 'right', false);
   R(16, 169, 224, 1, '#3a3f80');
   text('QUEST', 20, 180, '#ffd84a');
-  wrap(objective(), 216).slice(0, 3).forEach((l, i) => text(l, 20, 191 + i * 10, '#f6f0dc', 'left', false));
+  wrap(forTouch(objective()), 216).slice(0, 3).forEach((l, i) => text(l, 20, 191 + i * 10, '#f6f0dc', 'left', false));
 }
 
 // ---------- title ----------
@@ -8807,10 +8859,10 @@ const SCRIPT = { open: false, db: null, edits: {}, ch4: [], sel: null, tab: 'sce
 const SCENE_NAMES = {
   intro: "Owen's room: waking up", plaque: 'The plaque Jon carved', poster: 'The longship poster', arrival: 'Landing in Norway',
   attendant_ok: 'The (normal) flight attendant', commuter: 'Commuter in the subway', forest_arrival: 'Arriving at the Muck Forest',
-  log_scene: 'The big log', log_wakes: 'The log wakes up', giant_blur: 'Giant fight: the blur', giant_timeout: 'Giant fight: the time-out signal',
+  log_scene: 'The big log', log_wakes: 'The log wakes up', giant_intro: 'The Forest Giant of the North', giant_blur: 'Giant fight: the blur', giant_timeout: 'Giant fight: the time-out signal',
   giant_lore: "Giant fight: the giants' old war", giant_hide: 'Giant hides as a tree', giant_down: 'Giant defeated',
-  cargo: 'Bench by the plane', cargo_open: 'The Red-Eye dream', attendant: 'Flight Attendant boss', attendant_down: 'Flight Attendant defeated',
-  astrid_1: 'Meeting Astrid', astrid_2: 'Astrid: where the palace is', astrid_3: 'Astrid: the Thunder Rune', astrid_4: 'Astrid: after Hank',
+  cargo_open: 'The Red-Eye dream', attendant: 'Flight Attendant boss', attendant_down: 'Flight Attendant defeated',
+  beach_story: 'How Owen died (the beach sign)', astrid_1: 'Meeting Astrid', astrid_late: 'Meeting Astrid after the palace', astrid_2: 'Astrid: where the palace is', astrid_3: 'Astrid: the Thunder Rune', astrid_4: 'Astrid: after Hank',
   barrow_enter: 'Entering the Drowned Barrow', fluffy_1: 'Fluffy (first time)', fluffy_2: 'Fluffy (after the dash)', captain: 'Draugr Captain',
   hank: "Hank's Ghost", hank_down: 'Hank freed', lars: 'Lars at the market', sven_quest: "Sven's lost longship", sven_thanks: 'Sven says thanks',
   bjarne_quest: "Bjarne's sheet music", bjarne_thanks: 'Bjarne plays RUSH Ø', ingrid: 'Ingrid by the lake', cavern_enter: 'Entering Jjorvic Palace',
@@ -8989,7 +9041,7 @@ function drawPaper(x, y, w, h, tilt = 0) {
   ctx.restore();
 }
 const INK = '#26305a', PENCIL = '#5a5a6e';
-function isPaper(lines) { return !!lines && (lines.paper === true || Object.values(STORY.signs).includes(lines)); }
+function isPaper(lines) { return !!lines && (lines.paper === true || [STORY.poster, STORY.beach_story, ...Object.values(STORY.signs)].includes(lines)); }
 
 // ---------------- photos of Owen's real notebook ----------------
 // Slots: chapter cards and boss cards. Photos are uploaded from OWEN'S SCRIPT → Notebook.
@@ -9144,14 +9196,14 @@ function drawRhythm() {
     R(x - 18, 40, 36, RH_HITY - 34, 'rgba(255,240,200,.05)');
     R(x - 1, 40, 2, RH_HITY - 40, 'rgba(255,240,200,.12)');
     R(x - 20, RH_HITY + 6, 40, 30, r.flash[l] > 0 ? '#ffd84a' : '#f4eedb'); R(x - 20, RH_HITY + 34, 40, 2, '#8a6a4a');
-    text(RH_LANES[l].key, x, RH_HITY + 26, '#2a1a10', 'center', false);
+    text(TOUCH && !PAD.on ? 'TAP' : l === 1 ? BTN.a : RH_LANES[l].key, x, RH_HITY + 26, '#2a1a10', 'center', false);
   }
   R(40, RH_HITY, 176, 2, '#ffd84a');
   if (!r.started) {
     drawPaper(48, 92, 160, 64, 0.02);
     text('Play RUSH Ø with Bjarne', 128, 112, INK, 'center', false);
-    text('◀  Z  ▶  on the beat', 128, 126, PENCIL, 'center', false);
-    text('Z: play    X: not now', 128, 144, INK, 'center', false);
+    text(forTouch('◀  Z  ▶  on the beat'), 128, 126, PENCIL, 'center', false);
+    text(forTouch('Z: play    X: not now'), 128, 144, INK, 'center', false);
     return;
   }
   for (const n of r.notes) {
@@ -9522,7 +9574,7 @@ const SONG_OF = { fire: 'aero', frost: 'cold', thunder: 'zep', mend: 'journey', 
 const SONG_LINES = {
   fire: 'Walk This Fjord! Da na na na! I KNEW I knew that one.',
   frost: 'Cold as fjooord... I remember this! It was carved right next to the frost.',
-  thunder: 'Stairway to Valhalla. All of it. Every note. Astrid was right: I remember who I am.',
+  thunder: 'Stairway to Valhalla. All of it. Every note. I remember who I AM.',
   mend: 'Don\'t stop choppin\'... hold on to that feeling. That one makes me feel better. Literally.',
   leaf: 'We will, we will, CHOP you! Stomp stomp clap. The plants are stomping along.',
 };
@@ -9591,7 +9643,7 @@ giveItem = function (id, after) {
   return _giveItem(id, after);
 };
 MEMORIES.push({ id: 'songs', ok: () => songsKnown() >= 2 && songsKnown() < 5, line: () => `I remember ${songsKnown()} songs now. There are more runes out there. I can feel the gaps.` });
-MEMORIES.push({ id: 'allsongs', ok: () => songsKnown() >= 5, line: () => 'All five songs. I remember EVERYTHING. Walter, the forge, the lake... mostly the lake.' });
+MEMORIES.push({ id: 'allsongs', ok: () => songsKnown() >= 5, line: () => 'All five songs. I remember EVERYTHING. The forge, the lake... mostly the lake.' });
 
 // ===== critters.js =====
 // Owen's "Build the game" answers from the Quest Log (Rune 5), built in:
@@ -10184,7 +10236,7 @@ const _drawDecorGroundP = drawDecorGround;
 drawDecorGround = function () { _drawDecorGroundP(); drawPalace(); };
 // Jon brings it up later, like his other memories
 MEMORIES.push({ id: 'catch', ok: () => flag('page9'), line: () => 'For the record, I am NOT bad at catch. I am being NICE. There is a difference.' });
-MEMORIES.push({ id: 'ruby', ok: () => flag('page9'), line: () => 'Imperial Ruby is the SECOND sharpest. Second. Who\'s first? Me. Just making sure you remember.' });
+MEMORIES.push({ id: 'ruby', ok: () => flag('page9'), line: () => 'Imperial Ruby is the SECOND sharpest. Who\'s first? Me. Just checking you remember.' });
 
 // ===== finish.js =====
 // The finishing layer: what separates a good game from a great one once the content is there.
@@ -10230,9 +10282,9 @@ function drawOptions() {
     text(r.get(), 232, y, on ? '#ffd84a' : '#9be08a', 'right', true);
   });
   R(16, 178, 224, 1, '#3a3f80');
-  wrap(OPTION_ROWS[G.opt.sel].help, 216).slice(0, 1).forEach(l => text(l, 128, 190, '#c8e8ff', 'center', false));
-  text('In a talk, hold THROW (X) to fast-forward.', 128, 201, '#8a8ab0', 'center', false);
-  text('Z: change    C: back', 128, 212, '#8a8ab0', 'center', false);
+  wrap(forTouch(OPTION_ROWS[G.opt.sel].help), 216).slice(0, 1).forEach(l => text(l, 128, 190, '#c8e8ff', 'center', false));
+  text(forTouch('In a talk, hold THROW (X) to fast-forward.'), 128, 201, '#8a8ab0', 'center', false);
+  text(forTouch('Z: change    C: back'), 128, 212, '#8a8ab0', 'center', false);
 }
 
 // ---------------- fast-forward a conversation ----------------
@@ -10254,7 +10306,7 @@ function drawSkipHint() { if (G.state === 'talk' && G.skipT > 0.45) text('▶▶
 const freedTotal = () => { const f = (G.save && G.save.freed) || {}; return (f.wombat || 0) + (f.squirrel || 0) + (f.cdog || 0); };
 const heartPieces = () => ['hp_forest', 'hp_grave', 'c_cave', 'hp_bjarne', 'hp_squirrels', 'hp_lion', 'hp_riddle', 'hp_baron'].filter(k => flag('got:' + k) || flag('chest:' + k)).length;
 const TROPHIES = [
-  { id: 'norway', name: 'Unfinished Business', short: 'Hello, Norway', desc: 'Land in Norway.', ok: () => flag('met_astrid') },
+  { id: 'norway', name: 'Unfinished Business', short: 'Hello, Norway', desc: 'Land in Norway.', ok: () => flag('seen:1,2') },
   { id: 'doohickey', name: 'Exchangy Doohickey', short: 'The Doohickey', desc: 'Work the exchange machine in the subway.', ok: () => flag('exchanged') },
   { id: 'peace', name: 'Peace-Giving Speech', short: 'Peace Speech', desc: 'Talk your way past the Forest Giant.', ok: () => flag('giant_peace') },
   { id: 'timber', name: 'TIMBER!', desc: 'Beat the Forest Giant the hard way.', ok: () => flag('giant_done') && !flag('giant_peace'), secret: true },
@@ -10321,15 +10373,15 @@ function drawWall() {
   text("JON'S TROPHY WALL", 20, 46, '#ffd84a'); text(`${have}/${n}  ${Math.round(100 * have / n)}%`, 236, 46, have === n ? '#9be08a' : '#c8e8ff', 'right');
   const rows = Math.ceil(n / 2);
   TROPHIES.forEach((t, i) => {
-    const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 18 + col * 114, y = 62 + row * 11, on = i === sel, h = !!got[t.id];
-    if (on) R(x - 3, y - 9, 113, 11, 'rgba(255,216,74,.16)');
+    const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 18 + col * 114, y = 62 + row * 10, on = i === sel, h = !!got[t.id];
+    if (on) R(x - 3, y - 8, 113, 10, 'rgba(255,216,74,.16)');
     drawCup(x + 4, y - 3, h);
     text(h || !t.secret ? (t.short || t.name) : '???', x + 14, y, h ? '#f6f0dc' : '#6a6c94', 'left', false);
   });
-  R(16, 192, 224, 1, '#3a3f80');
+  R(16, 188, 224, 1, '#3a3f80');
   const s = TROPHIES[sel], known = got[s.id] || !s.secret;
-  text(known ? s.name : '???', 20, 203, got[s.id] ? '#ffd84a' : '#8a8ab0', 'left', false);
-  text(known ? s.desc : 'A secret. Keep exploring.', 20, 213, '#c8e8ff', 'left', false);
+  text(known ? s.name : '???', 20, 199, got[s.id] ? '#ffd84a' : '#8a8ab0', 'left', false);
+  text(known ? s.desc : 'A secret. Keep exploring.', 20, 210, '#c8e8ff', 'left', false);
 }
 
 // ---------------- the ending: credits, with what you did ----------------
@@ -10360,7 +10412,7 @@ function creditLines() {
   line(`Time played: ${mins} min`); line(`Chops: ${d.kills || 0}    Best combo: x${d.combo || 0}`); line(`Naps: ${d.deaths || 0}    Animals freed: ${freedTotal()}`);
   line(`Trophies: ${trophyCount()} of ${TROPHIES.length}`); gap(8);
   line('Jon says you are a', '#8a8ab0'); line(jonRank().toUpperCase(), '#ffd84a'); gap(26);
-  head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And whoever said "How can I be of service?"'); gap(26);
+  head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And one very helpful elf.'); gap(26);
   big('TO BE CONTINUED...'); line('when Owen writes the next page', '#c8e8ff'); gap(40);
   return L;
 }
@@ -10389,12 +10441,41 @@ function drawCredits() {
     y += l.h;
   }
   R(0, 0, VW, 10, '#070818'); R(0, VH - 12, VW, 12, '#2b2459');
-  text('hold Z: faster', 250, VH - 3, '#55577a', 'right', false);
+  text(forTouch('hold Z: faster'), 250, VH - 3, '#55577a', 'right', false);
 }
 
 // ---------------- prompts: show the control where it is needed ----------------
 const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const BTN = { a: TOUCH ? 'SWING' : 'Z', b: TOUCH ? 'THROW' : 'X', menu: TOUCH ? 'GEAR' : 'Enter', dash: TOUCH ? 'DASH' : 'Shift' };
+// The game's words are written for a keyboard. On a tablet or phone forTouch() swaps them for its buttons, from this one
+// table; with a controller connected to that tablet the on-screen buttons are hidden, so it names the controller's.
+const PAD_NAMES = { SWING: 'A', THROW: 'B', RUNE: 'X', HORN: 'Y', DASH: 'RB', GEAR: 'START' };
+const TOUCH_WORDS = [
+  // things people say
+  ['press Z to buy', 'press SWING to buy'], ['Throw Jon with X.', 'Throw Jon with THROW.'], ['press C,', 'press RUNE,'], ['Press C ', 'Press RUNE '],
+  ['Press Shift (or F) and', 'Press DASH and'], ['Blow it with V.', 'Blow it with HORN.'], ['Swing me! (Z)', 'Swing me! (SWING)'],
+  ['Equip it in the SPELLS page or cycle with Q.', 'To use it, press GEAR and tap it on the SPELLS page.'],
+  ['Cycle spells with Q or the left shoulder button. See them in the SPELLS page.', 'To switch spells, press GEAR and tap one on the SPELLS page.'],
+  ['Z swings me, X throws me. Enter pauses.', 'SWING swings me, THROW throws me. GEAR pauses.'],
+  ["Press OWEN'S SCRIPT under the screen.", "Tap the ✕ up top, then OWEN'S SCRIPT."], ["Open OWEN'S SCRIPT under the screen and", "Tap the ✕ up top, then OWEN'S SCRIPT, and"],
+  // menus
+  [' (swing Z)', ' (SWING)'], [' (throw X)', ' (THROW)'], ['Rune Spells (C)', 'Rune Spells (RUNE)'], ['Horn (V)', 'Horn (HORN)'], ['Dash (Shift/F)', 'Dash (DASH)'],
+  ['OPTIONS (C)', 'OPTIONS'], ['EASY (X)', 'EASY'], ['NORMAL (X)', 'NORMAL'], [' (M)', ''], [' (N)', ''], [' (Y)', ''],
+  ['hold THROW (X)', 'hold THROW'], ['Z: change    C: back', 'Tap to change    THROW: back'], ['hold Z: faster', 'hold SWING: faster'],
+  ['Hold Z after a swing', 'Hold SWING after a swing'], ['Cast with C. Cycle with Q.', 'Cast: RUNE button. Tap a rune to equip.'],
+  ['Z: equip     ★', 'Tap a rune to equip it     ★'], ['Z eat or wear · ★ worn · one charm at a time', 'Tap to eat or wear · ★ worn · one charm'],
+  ['· Z plays', '· tap to play'], ['◀  Z  ▶  on the beat', 'Tap the lane on the beat'], ['Z: play    X: not now', 'Tap: play    THROW: not now'],
+  ['Tap or press Z to continue', 'Tap to continue'],
+  // the arena
+  ['Shift/F: dash', 'DASH: dash'], ['C: strike', 'RUNE: strike'], ['Z: choose', 'Tap to choose'], ['Z buy · X reroll', 'Tap a card · THROW reroll'], ['Enter next wave', 'GEAR next'],
+  ['Enter: resume   X: quit', 'GEAR: resume   THROW: quit'], ['Press Z for the title', 'Tap for the title'],
+];
+const btnName = w => (TOUCH && PAD.on ? PAD_NAMES[w] : w);
+function forTouch(s) {
+  if (!TOUCH) return s;
+  for (const [key, words] of TOUCH_WORDS) if (s.includes(key)) s = s.replace(key, words.replace(/\b(SWING|THROW|RUNE|HORN|DASH|GEAR)\b/g, btnName));
+  return s;
+}
+const BTN = { get a() { return TOUCH ? btnName('SWING') : 'Z'; }, get b() { return TOUCH ? btnName('THROW') : 'X'; }, get menu() { return TOUCH ? btnName('GEAR') : 'Enter'; } };
 function interactTarget() {
   const p = G.player; if (!p || G.state !== 'play' || G.mode === 'arena') return null;
   const f = facing4(p), px = p.x + f.x * 13, py = p.y + f.y * 13;
@@ -10854,7 +10935,52 @@ onEnterScreen = function () {
   if (inBellCrypt() && !flag('intro:bells') && G.state === 'play') { setFlag('intro:bells'); say(STORY.bells_intro); }
 };
 TROPHIES.splice(TROPHIES.findIndex(t => t.id === 'hank') + 1, 0,
-  { id: 'bells', name: 'Ding Dong', desc: 'Ring the spirit bells of the Drowned Barrow in order.', ok: () => flag('puzzle_barrow') });
+  { id: 'bells', name: 'Ding Dong', desc: 'Ring the three ghost bells in order.', ok: () => flag('puzzle_barrow') });
+
+// ===== yule.js =====
+// Yule: Dec 20 to Jan 6 on the player's own clock. A hat for Jon, a straw goat in Fjordvik with one small
+// present under it, and "GOD JUL!" on the title. Decoration only: nothing in the story looks at any of it.
+// To see it any day (or never), add ?yule=1 (or ?yule=0) to the address.
+function yuleOn(d) { const m = d.getMonth(), n = d.getDate(); return (m === 11 && n >= 20) || (m === 0 && n <= 6); }
+const YULE = (() => { const f = /[?&]yule=([01])/.exec(location.search); return f ? f[1] === '1' : yuleOn(new Date()); })();
+if (YULE) {
+  STORY.yule_goat = [
+    ['', 'A Yule goat, woven out of straw and tied up with red ribbon. Somebody tucked a present underneath.'],
+    ['Jon', 'It has OUR names on it! Well. My name. And "plus Owen."'],
+  ];
+  STORY.yule_goat_after = [['', 'The Yule goat looks pleased with itself.'], ['Jon', 'God Jul, Señor. Do NOT let me near it. I chop things. It is straw. We would both regret it.']];
+  // Jon's red nisse hat, on his head at any angle. It stops one pixel above his worried eyebrows
+  const _drawJonSpriteY = drawJonSprite;
+  drawJonSprite = function (x, y, spin, blink, face) {
+    _drawJonSpriteY(x, y, spin, blink, face);
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(spin);
+    R(-5, -7, 10, 1, '#0a0812'); R(-4, -7, 8, 1, '#ffffff'); R(-3, -9, 7, 2, '#c0392b'); R(-1, -11, 5, 2, '#e85a48'); R(3, -12, 3, 2, '#c0392b'); R(6, -11, 2, 2, '#ffffff');
+    ctx.restore();
+  };
+  // the goat stands by the path below Astrid's house
+  MAPS.overworld.ents.push({ t: 'yulegoat', at: [10, 23] });
+  const GOAT = ['.hh........', 'h..h.......', '...hyy.....', '..yyyyy....', '..yeyyy....', '..yy.rryyyy', '...y.rryyyy', '.....yyryyy', '.....yyryyy', '.....y...y.', '.....y...y.', '.....r...r.'];
+  let goat = null;
+  const _makeEntY = makeEnt;
+  makeEnt = function (d, x, y) { return d.t === 'yulegoat' ? { x, y, def: d, kind: 'yulegoat', solid: true, talk: true } : _makeEntY(d, x, y); };
+  const _interactY = interact;
+  interact = function (e) {
+    if (e.kind !== 'yulegoat') return _interactY(e);
+    G.player.cd = 0.2;
+    if (flag('yule_gift')) return say(STORY.yule_goat_after);
+    say(STORY.yule_goat, () => { setFlag('yule_gift'); G.save.kr += 24; addToBag('salmon'); writeSave(); Sound.play('item'); say([['', '24 kroner and a smoked salmon! God Jul!']], writeSave); });
+  };
+  const _drawThingY = drawThing;
+  drawThing = function (e) {
+    if (e.kind !== 'yulegoat') return _drawThingY(e);
+    goat = goat || buildSprite(GOAT, { h: '#b8862a', y: '#e8c060', r: '#c0392b', e: '#20141c' });
+    const x = Math.round(e.x - G.cam.x), y = Math.round(e.y - G.cam.y);
+    shadowAt(x, y + 6, 1.1); spr(goat, x, y + 8);
+    if (!flag('yule_gift')) { R(x + 7, y + 1, 8, 7, '#0a0812'); R(x + 8, y + 2, 6, 5, '#2f8a4a'); R(x + 10, y + 2, 2, 5, '#ffd84a'); R(x + 9, y, 4, 2, '#ffd84a'); }
+  };
+  const _drawTitleY = drawTitle;
+  drawTitle = function () { _drawTitleY(); text('GOD JUL!', VW / 2, 137, '#ff8a7a', 'center', 'outline'); };
+}
 
 // ===== mymusic.js =====
 // MY MUSIC: bring your own MIDI files. Pick .mid files on this device (OWEN'S SCRIPT, "My music")
@@ -11093,9 +11219,9 @@ drawJukebox = function () {
   });
   if (top > 0) text('▲', 240, 52, '#8a8ab0', 'right', false);
   if (top + ROWS < list.length) text('▼', 240, 57 + (ROWS - 1) * 10, '#8a8ab0', 'right', false);
-  const c = TOUCH ? 'RUNE' : 'C';
+  const c = TOUCH ? btnName('RUNE') : 'C';
   const cur = SCORE[list[sel]], known = cur && cur.by && songFound(list[sel]);
-  text(mymIs(list[sel]) ? `${BTN.a} plays · ${c} plays it everywhere` : known ? `by ${cur.by} · played by Jon's band` : mine ? `${BTN.a} plays` : 'Find songs in the world · Z plays', 128, 210, known ? '#c8e8ff' : '#8a8ab0', 'center', false);
+  text(mymIs(list[sel]) ? `${BTN.a} plays · ${c} plays it everywhere` : known ? `by ${cur.by} · played by Jon's band` : mine ? `${BTN.a} plays` : forTouch('Find songs in the world · Z plays'), 128, 210, known ? '#c8e8ff' : '#8a8ab0', 'center', false);
 };
 
 // ---------------- the "My music" tab under the game ----------------
@@ -11201,8 +11327,19 @@ function continueGame(fromCheckpoint) {
   if (fromCheckpoint && G.save.cp) { G.save.voodoo = true; G.save.voodoo2 = jonHas('bff'); loadMap(G.save.cp.map, G.save.cp.x, G.save.cp.y); writeSave(); return; }
   loadMap(G.save.map, G.save.x, G.save.y);
 }
-// saves from before this was recorded: the king's room is clear, or his Thunder Rune is in the pack, so the palace is done
-function palaceDone(s) { if (s && s.flags && !s.flags.d1done && (s.flags['clear:cavern:1,0'] || s.flags['chest:cv_thunder'])) s.flags.d1done = true; return s; }
+// saves from before this was recorded: the king's room is clear, or his Thunder Rune is in the pack, so the palace is done.
+function palaceDone(s) {
+  const f = s && s.flags; if (!f) return s;
+  if (!f.d1done && (f['clear:cavern:1,0'] || f['chest:cv_thunder'])) f.d1done = true;
+  // a save from before Owen's giant (pages 6 to 8): if it never went past the log, the log comes back so those
+  // pages can be played; if it did, the giant counts as met, so pages 9 and 10 still follow
+  if (f.log_chopped && !f.giant_done) {
+    const past = f.d1done || f['seen:2,0'] || f['seen:3,0'] || f['intro:cavern'] || (s.map || 'overworld') !== 'overworld' || s.x > 31 * T;
+    if (past) f.giant_done = true;
+    else { delete f.log_chopped; delete f['tile:overworld:31,5:s']; delete f['tile:overworld:31,6:s']; }
+  }
+  return s;
+}
 
 // saves that walked into the forest before the muck was there: count it as arrived, so the arrow and the quest line move on
 function forestReached(s) { if (!s.flags.forest_arrival && reachedForest(s.flags)) s.flags.forest_arrival = true; return s; }
@@ -11235,6 +11372,8 @@ function onEnterScreen() {
   if (has('giant') && G.ents.find(e => e.type === 'giant').st === 'intro') { Sound.play('boss'); showBossCard('giant'); say(flag('intro:giant') ? [['Forest Giant', 'BACK FOR MORE, TREE-CHOPPER?']] : giantIntroLines()); setFlag('intro:giant'); }
   if (has('king')) { Sound.play('boss'); showBossCard('king'); say(flag('intro:king') ? [['Penguin King', 'AK! Back for more?']] : STORY.king); setFlag('intro:king'); }
   jonBossMemory();
+  // an old save can already be in the forest without the taxi ride: Owen's muck line still plays
+  if (G.mapId === 'overworld' && G.scr.x === 1 && G.scr.y === 0 && G.state === 'play' && !flag('forest_arrival') && !flag('log_chopped')) { setFlag('forest_arrival'); say(STORY.forest_arrival.slice(1)); }
   if (G.mapId === 'overworld' && flag('d2done') && !flag('chapter2_banner') && G.scr.x === 0 && G.scr.y === 0) {
     setFlag('chapter2_banner'); G.banner = 'CHAPTER 3 COMPLETE'; G.bannerT = 4; Sound.play('secret'); writeSave();
     G.creditsDue = true;   // the end of what is built so far: credits roll once the banner clears
@@ -11380,7 +11519,7 @@ function render() {
     text('GAME OVER', VW / 2, 92, '#ff6b6b', 'center', 'outline', 2);
     text('Even zombies need a nap.', VW / 2, 112, '#f6f0dc', 'center', true);
     drawJonSprite(VW / 2, 128, Math.sin(G.t * 2) * 0.15, false, 'worried');
-    text('Tap or press Z to continue', VW / 2, 150, '#ffd84a', 'center', true);
+    text(forTouch('Tap or press Z to continue'), VW / 2, 150, '#ffd84a', 'center', true);
     text('from your last runestone', VW / 2, 162, '#ffd84a', 'center', true);
   }
 }

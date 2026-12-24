@@ -81,4 +81,4 @@ const _drawDecorGroundP = drawDecorGround;
 drawDecorGround = function () { _drawDecorGroundP(); drawPalace(); };
 // Jon brings it up later, like his other memories
 MEMORIES.push({ id: 'catch', ok: () => flag('page9'), line: () => 'For the record, I am NOT bad at catch. I am being NICE. There is a difference.' });
-MEMORIES.push({ id: 'ruby', ok: () => flag('page9'), line: () => 'Imperial Ruby is the SECOND sharpest. Second. Who\'s first? Me. Just making sure you remember.' });
+MEMORIES.push({ id: 'ruby', ok: () => flag('page9'), line: () => 'Imperial Ruby is the SECOND sharpest. Who\'s first? Me. Just checking you remember.' });

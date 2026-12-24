@@ -78,9 +78,9 @@ function drawFrozen(e) {
 // ---------------- the Bag: consumables ----------------
 const CONSUMABLES = {
   salmon: { name: 'Smoked Salmon', icon: 'salmon', heal: 4, price: 15, max: 5, text: 'Smoky. Perfect. Two hearts back.' },
-  lutefisk: { name: 'Lutefisk', icon: 'lutefisk', heal: 99, price: 8, max: 3, text: 'Fish. Lye. Jelly. All your hearts back, and a memory you will never lose.' },
+  lutefisk: { name: 'Lutefisk', icon: 'lutefisk', heal: 99, price: 8, max: 3, text: 'Jelly. All your hearts back!' },
   shard: { name: 'Rune Shard', icon: 'shard', rune: true, price: 25, max: 3, text: 'The rune meter fills up.' },
-  fuel: { name: 'Fjord Fuel', icon: 'fuel', fuel: true, price: 12, max: 3, text: 'Fjord Fuel! Your dash goes farther for a whole minute. Jon: "Can I have a sip? No? Rude."' },
+  fuel: { name: 'Fjord Fuel', icon: 'fuel', fuel: true, price: 12, max: 3, text: 'Your dash goes farther for a minute.' },
 };
 function bagCount(id) { return (G.save.bag && G.save.bag[id]) || 0; }
 function addToBag(id, n = 1) { const s = G.save; s.bag = s.bag || {}; s.bag[id] = Math.min(CONSUMABLES[id].max, (s.bag[id] || 0) + n); }
@@ -104,7 +104,7 @@ const CHARMS = {
   boots: { name: "Fisherman's Boots", icon: 'boots', desc: 'Muck cannot slow you.', apply: () => {} },
   cloak: { name: 'Wool Cloak', icon: 'cloak', desc: 'Shrugs off some hits.', apply: st => { st.armor += 2; } },
   tooth: { name: 'Troll Tooth', icon: 'tooth', desc: 'Enemies drop more.', apply: st => { st.luck += 0.6; } },
-  mango: { name: 'Mango', icon: 'mango', desc: 'Jon\'s favorite. He swings faster when you wear it.', apply: st => { st.atk += 0.2; } },
+  mango: { name: 'Mango', icon: 'mango', desc: 'Jon swings faster. It\'s a mango thing.', apply: st => { st.atk += 0.2; } },
 };
 function hasCharm(id) { return !!(G.save.charms && G.save.charms[id]); }
 function charmOn(id) { return G.save.charm === id && hasCharm(id); }
@@ -140,8 +140,8 @@ function drawSpellsPage() {
   text('◀ JUKEBOX', 20, 26, '#8a8ab0', 'left', false); text('RUNE SPELLS', 128, 26, '#ffe64d', 'center'); text('BAG ▶', 236, 26, '#8a8ab0', 'right', false);
   R(19, 38, 10, 30, '#0a0812'); R(20, 39, 8, 28, '#e8dcb8'); R(21, 40, 6, 26, '#0a0812'); const fill = Math.round(26 * s.rune / RUNE_MAX); if (fill) { R(21, 66 - fill, 6, fill, '#2f8fd0'); R(21, 66 - fill, 2, fill, '#7fd4ff'); }
   text(`Rune ${s.rune}/${RUNE_MAX}`, 36, 50, '#7fd4ff', 'left', false);
-  text('Cast with C. Cycle with Q.', 36, 62, '#a79fc4', 'left', false);
-  if (!k.length) { text('No runes yet. Walter carved them into Jon long ago; find them.', 34, 76, '#55577a', 'left', false); return; }
+  text(forTouch('Cast with C. Cycle with Q.'), 36, 62, '#a79fc4', 'left', false);
+  if (!k.length) { text('No runes yet. Find them!', 34, 76, '#55577a', 'left', false); return; }
   SPELL_ORDER.forEach((id, i) => {
     const y = 86 + i * 24, know = s.items[id], sel = know && k[G.spellSel || 0] === id, eq = equippedSpell() === id;
     if (sel) R(18, y - 11, 220, 22, '#232860');
@@ -149,7 +149,7 @@ function drawSpellsPage() {
     if (know) { drawItemIcon(SPELLS[id].icon, 31, y); text((eq ? '★ ' : '') + SPELLS[id].name, 46, y - 2, sel ? '#ffd84a' : '#f3ecd2', 'left', false); text(SPELLS[id].desc, 46, y + 8, '#a79fc4', 'left', false); text(`${SPELLS[id].cost}`, 228, y - 2, s.rune >= SPELLS[id].cost ? '#7fd4ff' : '#55577a', 'right', false); }
     else text('???', 46, y + 2, '#55577a', 'left', false);
   });
-  text('Z: equip     ★ equipped', 128, 212, '#8a8ab0', 'center', false);
+  text(forTouch('Z: equip     ★ equipped'), 128, 212, '#8a8ab0', 'center', false);
 }
 function bagEntries() {
   const out = [];
@@ -166,21 +166,26 @@ function updateBagPage() {
   if (just('down')) { G.bagSel = (G.bagSel + 1) % list.length; Sound.play('menu'); }
   if (just('a')) { const e = list[G.bagSel]; if (e.kind === 'eat') useConsumable(e.id); else equipCharm(e.id); }
 }
+// five rows show at a time; the window follows the picked one
+const BAG_ROWS = 5;
+function bagTop(n) { const sel = clamp(G.bagSel || 0, 0, Math.max(0, n - 1)); return (G.bagTop = clamp(clamp(G.bagTop || 0, sel - BAG_ROWS + 1, sel), 0, Math.max(0, n - BAG_ROWS))); }
 function drawBagPage() {
-  const list = bagEntries();
+  const list = bagEntries(), top = bagTop(list.length);
   R(0, 0, VW, VH, 'rgba(5,5,20,.92)'); drawPanel(8, 8, 240, 208);
   text('◀ SPELLS', 20, 26, '#8a8ab0', 'left', false); text('BAG', 128, 26, '#ffe64d', 'center'); text('GEAR ▶', 236, 26, '#8a8ab0', 'right', false);
   text(`Hearts ${Math.ceil(G.player.hp / 2)}/${G.save.maxHp / 2}   Kroner ${G.save.kr}`, 20, 46, '#f2ebcc', 'left', false);
   if (!list.length) { text('Empty.', 20, 70, '#8a8ab0', 'left', false); text('Lars sells salmon at the market.', 20, 84, '#8a8ab0', 'left', false); text('Chests hide charms.', 20, 96, '#8a8ab0', 'left', false); }
-  list.forEach((e, i) => {
-    const y = 66 + i * 24, sel = i === (G.bagSel || 0);
+  if (top > 0) text('▲ more', 236, 46, '#ffd84a', 'right', false);
+  if (top + BAG_ROWS < list.length) text('▼ more', 128, 183, '#ffd84a', 'center', false);
+  list.slice(top, top + BAG_ROWS).forEach((e, i) => {
+    const y = 66 + i * 24, sel = top + i === (G.bagSel || 0);
     if (sel) R(18, y - 11, 220, 23, '#232860');
     R(22, y - 8, 16, 16, '#0d1a2e');
     if (e.kind === 'eat') { const c = CONSUMABLES[e.id]; drawItemIcon(c.icon, 30, y); text(`${c.name}  x${bagCount(e.id)}`, 44, y - 2, sel ? '#ffd84a' : '#f3ecd2', 'left', false); text(c.heal === 99 ? 'Full heal. Jon will have opinions.' : c.heal ? `Heals ${c.heal / 2} hearts` : c.fuel ? 'Longer dashes for a minute' : 'Fills the rune meter', 44, y + 9, '#a79fc4', 'left', false); }
     else { const c = CHARMS[e.id]; drawItemIcon(c.icon, 30, y); text((charmOn(e.id) ? '★ ' : '') + c.name, 44, y - 2, sel ? '#ffd84a' : '#f3ecd2', 'left', false); text(c.desc, 44, y + 9, '#a79fc4', 'left', false); }
   });
   if (G.bagMsg) { R(14, 186, 228, 14, '#1a2238'); text(G.bagMsg.text, 128, 196, '#9be08a', 'center', false); }
-  text('Z eat or wear · ★ worn · one charm at a time', 128, 210, '#8a8ab0', 'center', false);
+  text(forTouch('Z eat or wear · ★ worn · one charm at a time'), 128, 210, '#8a8ab0', 'center', false);
 }
 // the HUD: equipped spell in the item box, cost pips, worn charm
 function drawSpellBox() {

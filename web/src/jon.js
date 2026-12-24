@@ -2,7 +2,7 @@
 // Jon is based on Owen's real best friend, so he grows alongside Owen as the game goes on.
 
 // ---------------- talking ----------------
-const JT = { cd: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null };
+const JT = { cd: {}, last: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null };
 function resetJon() { Object.assign(JT, { cd: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null }); }
 function jonSay(cat, opts = {}) {
   if (G.mode === 'arena' && !opts.arena) return false;
@@ -10,9 +10,10 @@ function jonSay(cat, opts = {}) {
   if (!opts.force && (JT.cd[cat] || 0) > now) return false;
   if (!opts.force && JT.t > 0.6 && !opts.interrupt) return false;   // don't talk over himself
   const pool = typeof cat === 'string' && JON[cat] ? JON[cat] : null;
-  const line = opts.line || (Array.isArray(pool) ? pick(pool) : null);
+  const last = pool && JT.last[cat], fresh = Array.isArray(pool) && pool.length > 1 ? pool.filter(l => l !== last) : pool;   // never the same line twice running
+  const line = opts.line || (Array.isArray(fresh) ? pick(fresh) : null);
   if (!line) return false;
-  JT.line = line; JT.t = Math.min(4, 1.6 + line.length * 0.05);
+  JT.last[cat] = line; JT.line = line; JT.t = Math.min(6.5, 1.8 + line.length * 0.06);
   JT.cd[cat] = now + (opts.cooldown || 10);
   if (opts.face) setJonFace(opts.face, 2);
   return true;
@@ -181,7 +182,7 @@ function drawJonLevel() {
   text('JON LEVEL UP!', 64, 36, '#ffd84a');
   text('Jon is now level ' + d.lvl, 64, 50, '#fff', 'left', false);
   let y = 72;
-  if (G.jonMilestone) { text('NEW: ' + G.jonMilestone.name, 22, y, '#9be08a'); text(G.jonMilestone.desc, 22, y + 11, '#cfe', 'left', false); y += 28; }
+  if (G.jonMilestone) { text('NEW: ' + G.jonMilestone.name, 22, y, '#9be08a'); text(forTouch(G.jonMilestone.desc), 22, y + 11, '#cfe', 'left', false); y += 28; }
   text('Pick a perk:', 22, y, '#ffe64d'); y += 8;
   G.jonChoices.forEach((pk, i) => {
     const yy = y + i * 26, sel = i === G.menuSel, have = d.perks[pk.id] || 0;

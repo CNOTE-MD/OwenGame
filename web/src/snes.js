@@ -196,7 +196,7 @@ const TABLETS = {
   tab_volcano: 'Rune tablet: "Names have power. That is why nobody says the smith\'s. Behind the forge door: his notes, and a monster made of tin that guards them."',
   tab_snow: 'Rune tablet: "A penguin in Norway is a lie with feathers."',
   tab_village: 'Rune tablet: "Hank\'s real name is not Hank. It\'s actually Hank with a J."',
-  tab_palace: 'Rune tablet: "The King is a cousin. The real one is still out there. Ak."',
+  tab_palace: 'Rune tablet: "The King is a cousin. There are a LOT of cousins. Ak."',
 };
 function tabletsFound() { return Object.keys(TABLETS).filter(k => flag('got:' + k)).length; }
 function readTablet(e) {
@@ -258,7 +258,7 @@ function reachedForest(flags = G.save.flags) { return FOREST_SIGNS.some(k => fla
 function useTaxi(e) {
   const to = e.def.to, fare = 20;
   const broke = to === 'forest' && flag('exchanged') && !reachedForest();   // the first ride is the only road on: he takes whatever Owen has left
-  if (G.save.kr < fare && !broke) return say([['Driver', `Forest? Twenty kroner. You have ${G.save.kr}. There\'s an exchange machine in the station.`]]);
+  if (G.save.kr < fare && !broke) return say([['Driver', to === 'forest' ? `Forest? Twenty kroner. You have ${G.save.kr}. There\'s an exchange machine in the station.` : `Twenty kroner. You have ${G.save.kr}. Bushes and tall grass hide coins.`]]);
   const go = () => { G.save.kr = Math.max(0, G.save.kr - fare); Sound.play('coin'); startRide(to); };
   if (to === 'forest') return say([['Driver', 'Where to? ...The forest? With the penguins? Twenty kroner. Hop in.'], ['Jon', 'Shotgun! ...I\'ll ride in the bag. Fine.']], go);
   return say([['Driver', 'Back to the airport? Twenty kroner.'], ['Jon', 'Can we get the window seat this time?']], go);

@@ -15,7 +15,7 @@ function drawPaper(x, y, w, h, tilt = 0) {
   ctx.restore();
 }
 const INK = '#26305a', PENCIL = '#5a5a6e';
-function isPaper(lines) { return !!lines && (lines.paper === true || Object.values(STORY.signs).includes(lines)); }
+function isPaper(lines) { return !!lines && (lines.paper === true || [STORY.poster, STORY.beach_story, ...Object.values(STORY.signs)].includes(lines)); }
 
 // ---------------- photos of Owen's real notebook ----------------
 // Slots: chapter cards and boss cards. Photos are uploaded from OWEN'S SCRIPT → Notebook.
@@ -170,14 +170,14 @@ function drawRhythm() {
     R(x - 18, 40, 36, RH_HITY - 34, 'rgba(255,240,200,.05)');
     R(x - 1, 40, 2, RH_HITY - 40, 'rgba(255,240,200,.12)');
     R(x - 20, RH_HITY + 6, 40, 30, r.flash[l] > 0 ? '#ffd84a' : '#f4eedb'); R(x - 20, RH_HITY + 34, 40, 2, '#8a6a4a');
-    text(RH_LANES[l].key, x, RH_HITY + 26, '#2a1a10', 'center', false);
+    text(TOUCH && !PAD.on ? 'TAP' : l === 1 ? BTN.a : RH_LANES[l].key, x, RH_HITY + 26, '#2a1a10', 'center', false);
   }
   R(40, RH_HITY, 176, 2, '#ffd84a');
   if (!r.started) {
     drawPaper(48, 92, 160, 64, 0.02);
     text('Play RUSH Ø with Bjarne', 128, 112, INK, 'center', false);
-    text('◀  Z  ▶  on the beat', 128, 126, PENCIL, 'center', false);
-    text('Z: play    X: not now', 128, 144, INK, 'center', false);
+    text(forTouch('◀  Z  ▶  on the beat'), 128, 126, PENCIL, 'center', false);
+    text(forTouch('Z: play    X: not now'), 128, 144, INK, 'center', false);
     return;
   }
   for (const n of r.notes) {

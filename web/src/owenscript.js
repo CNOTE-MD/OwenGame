@@ -78,10 +78,10 @@ const SCRIPT = { open: false, db: null, edits: {}, ch4: [], sel: null, tab: 'sce
 const SCENE_NAMES = {
   intro: "Owen's room: waking up", plaque: 'The plaque Jon carved', poster: 'The longship poster', arrival: 'Landing in Norway',
   attendant_ok: 'The (normal) flight attendant', commuter: 'Commuter in the subway', forest_arrival: 'Arriving at the Muck Forest',
-  log_scene: 'The big log', log_wakes: 'The log wakes up', giant_blur: 'Giant fight: the blur', giant_timeout: 'Giant fight: the time-out signal',
+  log_scene: 'The big log', log_wakes: 'The log wakes up', giant_intro: 'The Forest Giant of the North', giant_blur: 'Giant fight: the blur', giant_timeout: 'Giant fight: the time-out signal',
   giant_lore: "Giant fight: the giants' old war", giant_hide: 'Giant hides as a tree', giant_down: 'Giant defeated',
-  cargo: 'Bench by the plane', cargo_open: 'The Red-Eye dream', attendant: 'Flight Attendant boss', attendant_down: 'Flight Attendant defeated',
-  astrid_1: 'Meeting Astrid', astrid_2: 'Astrid: where the palace is', astrid_3: 'Astrid: the Thunder Rune', astrid_4: 'Astrid: after Hank',
+  cargo_open: 'The Red-Eye dream', attendant: 'Flight Attendant boss', attendant_down: 'Flight Attendant defeated',
+  beach_story: 'How Owen died (the beach sign)', astrid_1: 'Meeting Astrid', astrid_late: 'Meeting Astrid after the palace', astrid_2: 'Astrid: where the palace is', astrid_3: 'Astrid: the Thunder Rune', astrid_4: 'Astrid: after Hank',
   barrow_enter: 'Entering the Drowned Barrow', fluffy_1: 'Fluffy (first time)', fluffy_2: 'Fluffy (after the dash)', captain: 'Draugr Captain',
   hank: "Hank's Ghost", hank_down: 'Hank freed', lars: 'Lars at the market', sven_quest: "Sven's lost longship", sven_thanks: 'Sven says thanks',
   bjarne_quest: "Bjarne's sheet music", bjarne_thanks: 'Bjarne plays RUSH Ø', ingrid: 'Ingrid by the lake', cavern_enter: 'Entering Jjorvic Palace',

@@ -139,7 +139,7 @@ You don't have to do it. After the Penguin Palace you can sit on the bench by th
 - **Astrid's house:** a tapestry of Hank throwing the axe, and Walter's biography with the name page torn out (the Pickles tease).
 - **Bjarne's house:** Bjarne the musician. Bring back his sheet music from the beach for a heart piece; afterwards his house plays his masterpiece, "Rush Ø" (an original piece, a nod to Rush E).
 - **Sven's toy longship:** hidden under one forest bush. Reward: 30 kroner and a juice.
-- **Fluffy's grave:** Hank's dog. Reading it opens stairs to a hidden cave with a heart piece. Fluffy's ghost shows up again in the Drowned Barrow.
+- **Fluffy's grave:** nobody's dog, everybody's dog. Reading it opens stairs to a hidden cave with a heart piece. Fluffy's ghost shows up again in the Drowned Barrow.
 
 ## Chapter 3 draft notes (the Drowned Barrow; for Owen to change)
 
