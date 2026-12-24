@@ -973,7 +973,7 @@ const MAPS = {
 "id": "tab_volcano",
 "at": [
 49,
-15
+17
 ]
 },
 {
@@ -1659,7 +1659,7 @@ const MAPS = {
 "t": "switch",
 "id": "cv_gate",
 "at": [
-18,
+20,
 15
 ]
 },
@@ -1896,14 +1896,14 @@ const MAPS = {
 "t": "sign",
 "at": [
 10,
-0
+1
 ],
 "text": "tapestry"
 },
 {
 "t": "sign",
 "at": [
-2,
+12,
 1
 ],
 "text": "bookshelf"
@@ -1985,7 +1985,7 @@ const MAPS = {
 "t": "sign",
 "at": [
 10,
-0
+1
 ],
 "text": "rush_poster"
 },
@@ -3399,7 +3399,7 @@ const PF_GLYPHS = {
   '♪': '..##/..#./..#./..#./###./###.', '½': '#..../#..#./#.#../..##./.#..#/#...#/...##', '·': './././#', '…': '...../...../...../...../...../...../#.#.#',
   '✕': '...../#...#/.#.#./..#../.#.#./#...#', '→': '...../..#../...#./#####/...#./..#..', 'Ø': '.###./#..##/#.#.#/#.#.#/#.#.#/##..#/.###.', 'ø': '...../...../.###./#..##/#.#.#/##..#/.###.',
   'Ö': '#...#/.###./#...#/#...#/#...#/#...#/.###.', 'ö': '.#.#./...../.###./#...#/#...#/#...#/.###.', 'ü': '.#.#./...../#...#/#...#/#...#/#...#/.####', 'ā': '.###./...../.###./....#/.####/#...#/.####',
-  'ñ': '.##.#/#.##./####./#...#/#...#/#...#/#...#', 'á': '...#./..#../.###./....#/.####/#...#/.####', 'é': '...#./..#../.###./#...#/#####/#..../.###.',
+  'ñ': '.##.#/#.##./...../####./#...#/#...#/#...#', 'á': '...#./..#../.###./....#/.####/#...#/.####', 'é': '...#./..#../.###./#...#/#####/#..../.###.',
   'í': '.#/#./../.#/.#/.#/.#', 'ó': '...#./..#../.###./#...#/#...#/#...#/.###.', 'ú': '...#./..#../#...#/#...#/#...#/#...#/.####',
   '¡': '#/./#/#/#/#/#', '¿': '..#../...../..#../.#.../#..../#...#/.###.', '—': '..../..../..../####', '–': '..../..../..../####', '’': '#/#', '‘': '#/#', '“': '#.#/#.#', '”': '#.#/#.#',
 };
@@ -4597,7 +4597,7 @@ const PAL_PENGUIN = { n: '#20203a', N: '#3e3e66', w: '#f4f4ff', W: '#c4c4dc', o:
 const PAL_PAL = { ...PAL_PENGUIN, r: '#202030', R: '#e02838' };
 const PAL_DRAUGR = { c: '#d8dcc0', C: '#a0a488', e: '#9cff6a', a: '#5a6a4a', A: '#3e4a32', h: '#8a8a9a', H: '#5a5a6a', m: '#2a2a20' };
 const PAL_SHIELD = { w: '#7a4418', r: '#b03028', R: '#801818', g: '#ffd84a' };
-const PAL_BAT = { b: '#3d5a9e', B: '#26386a', e: '#ffee44', m: '#8aa0d8' };
+const PAL_BAT = { b: '#3d5a9e', B: '#26386a', e: '#ffee44', m: '#8aa0d8' }, PAL_PALEBAT = { b: '#b4c0f4', B: '#8290d4', e: '#ff4a3a', m: '#eef2ff' };
 
 // ---------------- Owen (16 x 19) ----------------
 const OWEN_HEAD_DOWN = [
@@ -5001,6 +5001,7 @@ function buildAll() {
   }
   SPR.shield = buildSprite(SHIELD, PAL_SHIELD);
   SPR.bat_0 = buildSprite(BAT[0], PAL_BAT); SPR.bat_1 = buildSprite(BAT[1], PAL_BAT);
+  SPR.palebat_0 = buildSprite(BAT[0], PAL_PALEBAT); SPR.palebat_1 = buildSprite(BAT[1], PAL_PALEBAT);   // for dark dungeon floors
   SPR.shadow = buildSprite(['..xxxxxxxx..', '.xxxxxxxxxx.', 'xxxxxxxxxxxx', '.xxxxxxxxxx.', '..xxxxxxxx..'], { x: '#000000' }, false);
   for (const id in LOOKS) {
     const l = LOOKS[id];
@@ -5131,13 +5132,48 @@ function tileKey(c, tx, ty, snowy) {
   return { mask, shadow };
 }
 
-function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
+// ---------- what each dungeon is made of ----------
+// Jjorvic Palace (Owen: "a palace carved into a glacier", half five star hotel, half cathedral): pale ice walls with Imperial
+// Ruby arches, a polished floor with gold inlay, a ruby carpet. The Drowned Barrow: green-black stone, moss and damp.
+const LOOKS_D = {
+  slate: { id: 's', floor: '#6070a0', hi: '#7888b8', lo: '#48548a', top: '#2a3656', topD: '#222c48', face: ['#5a6890', '#4a5880', '#3c4870'], seam: '#1a2238', lip: '#7888b8', foot: '#141a2c', dark: 'rgba(4,6,24,0.5)' },
+  palace: { id: 'p', floor: '#46568e', alt: '#3b4a80', hi: '#5c6eac', lo: '#303c6c', top: '#86b4d6', topD: '#a6cde6', face: ['#e2f3fc', '#c4e2f4', '#a2cce8'], seam: '#86b2d4', lip: '#ffffff', foot: '#33507e', dark: 'rgba(8,16,48,0.34)' },
+  barrow: { id: 'b', floor: '#43524a', alt: '#3b4942', hi: '#586a5e', lo: '#28332d', top: '#1c2622', topD: '#25322c', face: ['#566a5c', '#45564b', '#35443b'], seam: '#18211d', lip: '#6f8a62', foot: '#0c1210', dark: 'rgba(2,10,10,0.46)' },
+};
+const RUBY_C = ['#8e1230', '#b0142c', '#d83a50', '#5c0a1c'];
+const dungeonLook = () => (G.map && G.map.palace ? LOOKS_D.palace : G.mapId === 'barrow' ? LOOKS_D.barrow : LOOKS_D.slate);
+// the runner goes up the middle of the lobby and the throne room; where the floor is ice it shows through from underneath
+function carpetAt(tx, ty) { const x = tx % SW; return G.mapId === 'cavern' && (x === 7 || x === 8) && Math.floor(tx / SW) === 1 && (ty < SH || ty >= 3 * SH) && '_i'.includes(tile(tx, ty)) ? (x === 7 ? 'l' : 'r') : ''; }
+function dungeonFloor(P, v, odd, L = dungeonLook()) {
+  if (L.id === 's') { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? L.hi : lx === 7 || ly === 7 ? L.lo : L.floor); } return; }
+  if (L.id === 'p') {   // big polished slabs, light and dark by turns, a streak of shine, gold where four corners meet
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const shine = (x + y + v * 5) % 21; P(x, y, x === 15 || y === 15 ? L.lo : x === 0 || y === 0 ? L.hi : shine < 2 && x > 2 && x < 13 ? L.hi : odd ? L.alt : L.floor); }
+    for (const [x, y] of [[0, 0], [15, 0], [0, 15], [15, 15]]) P(x, y, '#c9a24a');
+    return;
+  }
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {   // uneven laid stones
+    const row = y >> 3, sx = (x + (row + odd) % 2 * 5 + v) % 11, sy = y % 8;
+    P(x, y, sx === 0 || sy === 7 ? L.lo : sy === 0 ? L.hi : (row + v) % 2 ? L.alt : L.floor);
+  }
+  if (v === 1) for (const [x, y] of [[2, 6], [3, 6], [4, 6], [3, 5], [4, 7], [5, 7], [11, 14], [12, 14], [12, 13]]) P(x, y, (x + y) % 2 ? '#4f7a3c' : '#6a9a4a');    // moss in the cracks
+  if (v === 3) { for (let x = 4; x < 12; x++) P(x, 11, '#2c4a4c'); for (let x = 5; x < 11; x++) P(x, 12, '#35595a'); P(6, 11, '#8fb8b4'); P(7, 11, '#8fb8b4'); }          // a puddle
+}
+function paintCarpet(P, side, ice) {
+  const a = ice ? 105 : 255, edge = side === 'l' ? 3 : 12;
+  for (let y = 0; y < T; y++) for (let x = side === 'l' ? 3 : 0; x < (side === 'l' ? 16 : 13); x++) {
+    const trim = x === edge, inner = x === (side === 'l' ? 5 : 10), k = (x * 3 + (side === 'l' ? 0 : 5) + y * 5) % 16;
+    P(x, y, trim ? '#e0b84a' : inner ? '#8e6a20' : k === 0 ? RUBY_C[2] : y % 8 === 7 ? RUBY_C[0] : RUBY_C[1], a);
+  }
+}
+function dungeonWallTop(P, L = dungeonLook()) { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, (L.id === 'p' ? (x * 2 + y) % 13 === 0 : L.id === 'b' ? (x + y * 5) % 9 < 2 : (x + y * 3) % 7 === 0) ? L.topD : L.top); }
+
+function renderTile(c, v, mask, shadow, frame, snowy, dungeon, extra = '') {
   const r = rng(v * 7919 + c.charCodeAt(0) * 131 + 17);
   const ground = snowy ? 'snow' : 'grass';
   return makeTile((P, get) => {
     switch (c) {
       case '.': groundFill(P, ground, r); break;
-      case 'f': groundFill(P, 'grass', r);
+      case 'f': if (extra !== 'muck') groundFill(P, 'grass', r);
         for (const [x, y] of [[3, 3], [10, 5], [5, 10], [12, 12]]) { const sway = frame % 2 && (x + y) % 2 ? 1 : 0; P(x + sway, y, v % 2 ? '#ffe060' : '#ff90b8'); P(x - 1 + sway, y + 1, v % 2 ? '#ffe060' : '#ff90b8'); P(x + 1 + sway, y + 1, v % 2 ? '#ffe060' : '#ff90b8'); P(x + sway, y + 1, '#ffffff'); P(x, y + 2, COL.grassD); P(x, y + 3, COL.grassD); }
         break;
       case 's':
@@ -5146,17 +5182,18 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         break;
       case 'n': groundFill(P, 'snow', r); break;
       case '~': case 'w': case 'U': {
-        const base = c === '~' ? COL.water : COL.deep, light = c === '~' ? COL.waterL : COL.deepL;
+        const murk = dungeon && dungeonLook().id === 'b';   // the Barrow's water is old and green
+        const base = murk ? '#12403f' : c === '~' ? COL.water : COL.deep, light = murk ? '#2a7a70' : c === '~' ? COL.waterL : COL.deepL, rim = murk ? '#071e1e' : COL.waterD, foam = murk ? '#6aa89a' : COL.waterH;
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, base);
         // drifting wave crests
         for (let y = 2; y < T; y += 5) for (let x = 0; x < T; x++) { const ph = (x + frame * 2 + y * 3 + v * 5) % 12; if (ph < 4) P(x, y + (ph === 1 || ph === 2 ? -1 : 0), light); }
         if ((frame + v) % 4 === 0) P(4 + v % 8, 8, COL.waterH);
         if (mask) {
           // shoreline: dark rim + foam that laps in and out
-          if (mask[0] === '1') for (let x = 0; x < T; x++) { P(x, 0, COL.waterD); P(x, 1, COL.waterD, 140); if ((x + frame) % 3 === 0) P(x, 2 + (frame % 2), COL.waterH); }
-          if (mask[1] === '1') for (let x = 0; x < T; x++) { P(x, T - 1, COL.waterD); if ((x + frame) % 4 === 0) P(x, T - 2, COL.waterH); }
-          if (mask[2] === '1') for (let y = 0; y < T; y++) { P(0, y, COL.waterD); if ((y + frame) % 4 === 0) P(1, y, COL.waterH); }
-          if (mask[3] === '1') for (let y = 0; y < T; y++) { P(T - 1, y, COL.waterD); if ((y + frame) % 4 === 0) P(T - 2, y, COL.waterH); }
+          if (mask[0] === '1') for (let x = 0; x < T; x++) { P(x, 0, rim); P(x, 1, rim, 140); if ((x + frame) % 3 === 0) P(x, 2 + (frame % 2), foam); }
+          if (mask[1] === '1') for (let x = 0; x < T; x++) { P(x, T - 1, rim); if ((x + frame) % 4 === 0) P(x, T - 2, foam); }
+          if (mask[2] === '1') for (let y = 0; y < T; y++) { P(0, y, rim); if ((y + frame) % 4 === 0) P(1, y, foam); }
+          if (mask[3] === '1') for (let y = 0; y < T; y++) { P(T - 1, y, rim); if ((y + frame) % 4 === 0) P(T - 2, y, foam); }
         }
         if (c === 'U') {
           for (let y = 2; y < 14; y++) for (let x = 0; x < T; x++) P(x, y, x % 4 === 0 ? '#6b4322' : y === 2 ? '#c89058' : '#a8703c');
@@ -5164,7 +5201,7 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         }
         break;
       }
-      case 'b': groundFill(P, ground, r);
+      case 'b': if (extra !== 'muck') groundFill(P, ground, r);
         ball(P, 8, 8.5, 7, 6.5, ['#a8e070', '#58b840', '#388828', '#205818'], r, { noise: 0.9 });
         for (let i = 0; i < 6; i++) { const x = 3 + Math.floor(r() * 10), y = 4 + Math.floor(r() * 8); if (get(x, y)) P(x, y, '#205818'); }
         break;
@@ -5175,17 +5212,17 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         const deep = mask[0] === '1' && mask[1] === '1';
         if (snowy) groundFill(P, 'snow', r);
         else if (deep) for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, '#2a6a24');
-        else groundFill(P, 'grass', r);
+        else if (extra !== 'muck') groundFill(P, 'grass', r);
         if (bottom) { for (let y = 11; y < 16; y++) for (let x = 6; x < 10; x++) P(x, y, x === 6 ? '#4a2a12' : x === 9 ? '#5a3418' : '#7a4a22'); P(5, 15, OUTLINE); P(10, 15, OUTLINE); }
         const ramp = snowy ? ['#ffffff', '#d8e6f0', '#3a7060', '#24483c'] : ['#78c858', '#48a038', '#2e7a2a', '#1a5018'];
         ball(P, 8, bottom ? 6.5 : 8, 8, bottom ? 6.5 : 8, ramp, r, { noise: 1.1 });
         for (let i = 0; i < 5; i++) { const x = 3 + Math.floor(r() * 10), y = 3 + Math.floor(r() * 7); if (get(x, y)) { P(x, y, ramp[3]); P(x + 1, y - 1, ramp[2]); } }
         break; }
-      case '#': groundFill(P, G.map.arena ? '#8a7a5a' : dungeon ? '#6070a0' : snowy ? 'snow' : 'grass', r);
+      case '#': groundFill(P, G.map.arena ? '#8a7a5a' : dungeon ? dungeonLook().floor : snowy ? 'snow' : 'grass', r);
         ball(P, 8, 9, 7, 6, ['#d8d8e4', '#a0a0b4', '#74748a', '#4a4a5c'], r, { noise: 0.4 });
         P(6, 8, '#4a4a5c'); P(7, 9, '#4a4a5c'); P(7, 10, '#4a4a5c'); P(10, 7, '#4a4a5c');
         break;
-      case 'O': for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, dungeon ? '#5b6b8c' : G.map.interior ? '#a26c38' : G.map.dark ? '#3a2c22' : COL.grass);
+      case 'O': if (dungeon) dungeonFloor(P, 0, +extra[0]); else for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, G.map.interior ? '#a26c38' : G.map.dark ? '#3a2c22' : COL.grass);
         ball(P, 8, 10, 6, 5, ['#e0a070', '#b8784a', '#8a5432', '#5a3420'], r, { noise: 0.2 });
         for (let x = 5; x < 11; x++) { P(x, 4, OUTLINE); P(x, 5, '#3a2014'); } P(4, 5, OUTLINE); P(11, 5, OUTLINE);
         for (let x = 5; x < 11; x++) P(x, 9, '#5a3420');
@@ -5230,34 +5267,60 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         break;
       case '_': {
         // dungeon floor: 8x8 slabs with a bevel
-        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#7888b8' : lx === 7 || ly === 7 ? '#48548a' : '#6070a0'); }
-        if (v % 5 === 0) { P(4, 5, '#48548a'); P(5, 5, '#48548a'); P(11, 12, '#48548a'); }
+        const L = dungeonLook(); dungeonFloor(P, v, +extra[0], L);
+        if (L.id === 's' && v % 5 === 0) { P(4, 5, L.lo); P(5, 5, L.lo); P(11, 12, L.lo); }
+        if (extra[1]) paintCarpet(P, extra[1], false);
         break; }
       case 'i':
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#d8f4ff' : lx === 7 || ly === 7 ? '#88c4e4' : '#aedcf4'); }
+        if (extra[1]) paintCarpet(P, extra[1], true);
         { const g0 = (frame * 3 + v * 5) % 24; for (let k = 0; k < 4; k++) { const x = g0 - k, y = 2 + k; if (x >= 0 && x < 16) P(x, y, '#ffffff'); } }
         break;
       case 'W': {
-        const faceVisible = mask[0] !== '1';
-        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const g = (x + y * 3) % 7 === 0; P(x, y, g ? '#222c48' : '#2a3656'); }
+        const faceVisible = mask[0] !== '1', L = dungeonLook();
+        dungeonWallTop(P, L);
         if (faceVisible) {
           // wall face with bricks, darker toward the floor
           for (let y = 4; y < T; y++) for (let x = 0; x < T; x++) {
             const row = Math.floor((y - 4) / 4), bx = (x + (row % 2) * 4) % 8;
             const mortar = (y - 4) % 4 === 3 || bx === 0;
-            P(x, y, mortar ? '#1a2238' : y < 8 ? '#5a6890' : y < 12 ? '#4a5880' : '#3c4870');
+            P(x, y, mortar ? L.seam : L.face[y < 8 ? 0 : y < 12 ? 1 : 2]);
           }
-          for (let x = 0; x < T; x++) { P(x, 3, '#7888b8'); P(x, 15, '#141a2c'); }
+          for (let x = 0; x < T; x++) { P(x, 3, L.lip); P(x, 15, L.foot); }
+          wallDetail(P, L, v, extra);
         }
         break; }
       case 'v':
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, '#05060a');
-        if (mask[1] !== '1') for (let x = 0; x < T; x++) { P(x, 0, '#48548a'); P(x, 1, '#2a3550'); P(x, 2, '#151a28'); }
+        if (mask[1] !== '1') for (let x = 0; x < T; x++) { P(x, 0, dungeonLook().lo); P(x, 1, dungeonLook().id === 'b' ? '#1c2a24' : '#2a3550'); P(x, 2, '#151a28'); }
         break;
       default: return null;
     }
     if (shadow) for (let y = 0; y < 3; y++) for (let x = 0; x < T; x++) P(x, y, '#000000', 70 - y * 20);
   });
+}
+// ruby arches round the doorways and along the palace walls; moss, drips and old runes in the Barrow
+function wallDetail(P, L, v, extra) {
+  const col = (x0, hi) => { for (let y = 0; y < T; y++) for (let k = 0; k < 4; k++) P(x0 + k, y, k === hi ? RUBY_C[2] : k === 3 - hi ? RUBY_C[3] : RUBY_C[1]); for (let k = -1; k < 5; k++) { P(x0 + k, 2, '#e0b84a'); P(x0 + k, 14, '#c9a24a'); } };
+  if (L.id === 'p') {
+    if (extra === 'e') return col(12, 0);
+    if (extra === 'w') return col(0, 0);
+    if (v === 1 && !extra) for (let y = 4; y < 14; y++) for (let x = 3; x < 13; x++) {   // a small pointed window
+      const d = Math.abs(x - 7.5), top = 4 + Math.max(0, d - 1.5); if (y < top) continue;
+      P(x, y, d > 3.6 || y < top + 1.2 ? RUBY_C[d > 3.6 && x < 8 ? 2 : 1] : y > 12 ? '#e0b84a' : d < 0.6 ? '#1a2a5a' : (x + y) % 3 ? '#3a62c0' : '#7a3ab0');
+    }
+    else for (let x = v; x < T; x += 5) for (let k = 0; k < 2 + (x * 3 + v) % 3; k++) P(x, 4 + k, '#ffffff');   // icicles
+  } else if (L.id === 'b') {
+    for (let x = 0; x < T; x++) { const h = (x * 7 + v * 11) % 9; if (h < 5) for (let k = 0; k < (h % 3) + (v % 2); k++) P(x, 3 + k, k ? '#3f6232' : '#6a9a4a'); }
+    if (v === 2) for (const [x, y] of [[7, 6], [7, 7], [7, 8], [7, 9], [7, 10], [7, 11], [8, 7], [9, 8], [8, 9], [6, 9], [5, 8]]) P(x, y, '#8fc0a0');   // a worn rune
+    if (v === 3) for (let y = 7; y < 15; y++) P(11, y, y % 3 ? '#2c4a4c' : '#5f9a94');   // water running down
+  }
+}
+// a bush, a flower or a lone tree standing in the muck stands on muck, not on its own little lawn (read from the map, so chopping changes nothing around it)
+function inMuck(tx, ty) {
+  const rows = G.map && G.map.rows; if (!rows || !G.map.outdoor) return false;
+  let n = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if ((x || y) && (rows[ty + y] || '')[tx + x] === '%') n++;
+  return n >= 3;
 }
 // wall/pit/etc. masks use their own neighbor rule
 function tileMaskFor(c, tx, ty) {
@@ -5271,9 +5334,13 @@ function drawTileArt(c, ox, oy, tx, ty) {
   const v = hash(tx, ty) % 4;
   const animated = '~wUi'.includes(c) || c === 'f';
   const frame = animated ? Math.floor(G.t * (c === 'f' ? 2 : 4)) % 8 : 0;
-  const key = `${c}|${v}|${mask}|${k.shadow}|${frame}|${snowy ? 1 : 0}|${dungeon ? 1 : 0}|${G.map.arena ? 1 : 0}|${G.map.interior ? 1 : G.map.dark ? 2 : 0}`;
+  let extra = '';
+  if (dungeon && '_iO'.includes(c)) extra = (tx + ty) % 2 + carpetAt(tx, ty);
+  else if (dungeon && c === 'W' && mask[0] !== '1') { const open = x => !'Wt'.includes(tile(x, ty)); extra = (open(tx - 1) ? 'w' : '') + (open(tx + 1) ? 'e' : ''); }
+  else if ('bfT'.includes(c) && inMuck(tx, ty)) { extra = 'muck'; drawTileSnes('%', ox, oy, tx, ty); }
+  const key = `${c}|${v}|${mask}|${k.shadow}|${frame}|${extra}|${dungeon ? dungeonLook().id : ''}|${snowy ? 1 : 0}|${G.map.arena ? 1 : 0}|${G.map.interior ? 1 : G.map.dark ? 2 : 0}`;
   let img = TILE_CACHE.get(key);
-  if (img === undefined) { img = renderTile(c, v, mask, k.shadow, frame, snowy, dungeon); TILE_CACHE.set(key, img); }
+  if (img === undefined) { img = renderTile(c, v, mask, k.shadow, frame, snowy, dungeon, extra); TILE_CACHE.set(key, img); }
   if (!img) return false;
   ctx.drawImage(img, ox, oy);
   return true;
@@ -5286,7 +5353,7 @@ function drawDungeonLight() {
   const g = LIGHT.getContext('2d'), p = G.player;
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH);
   const red = G.map.redeye;
-  g.fillStyle = red ? 'rgba(6,2,10,0.74)' : 'rgba(4,6,24,0.5)'; g.fillRect(0, 0, VW, VH);
+  g.fillStyle = red ? 'rgba(6,2,10,0.74)' : dungeonLook().dark; g.fillRect(0, 0, VW, VH);
   g.globalCompositeOperation = 'destination-out';
   const hole = (x, y, r) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
   hole(p.x - G.cam.x, p.y - G.cam.y - 6, red ? 68 : 96);
@@ -5325,8 +5392,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
   return makeTile((P) => {
     const fill = (col) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, col); };
     const rect = (x, y, w, h, col, a) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) P(xx, yy, col, a); };
-    const slab = () => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#7888b8' : lx === 7 || ly === 7 ? '#48548a' : '#6070a0'); } };
-    const wallTop = () => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, (x + y * 3) % 7 === 0 ? '#222c48' : '#2a3656'); };
+    const look = dungeonLook(), slab = () => dungeonFloor(P, v, (tx + ty) % 2, look), wallTop = () => dungeonWallTop(P, look);
     const cliff = () => {
       for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const band = (y + Math.floor((x + v * 3) / 6) * 2) % 6; P(x, y, band === 0 ? '#c09868' : band === 1 ? '#5a3c22' : band === 2 ? '#7a5634' : '#94704a'); }
     };
@@ -5344,7 +5410,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
       case 'L': case 'K': {   // wooden door in the wall: small-key lock, or the ornate boss door
         wallTop();
         const boss = c === 'K';
-        rect(1, 1, 14, 15, boss ? '#c9a227' : '#7888b8'); rect(0, 0, 16, 1, OUTLINE);
+        rect(1, 1, 14, 15, boss ? '#c9a227' : look.id === 'p' ? '#b0142c' : look.hi); rect(0, 0, 16, 1, OUTLINE);
         rect(2, 2, 12, 14, boss ? '#5a2a6a' : '#7a4a22');
         for (let x = 2; x < 14; x += 3) rect(x, 2, 1, 14, boss ? '#3a1848' : '#5a3418');
         rect(2, 5, 12, 1, '#3a3a4a'); rect(2, 12, 12, 1, '#3a3a4a');
@@ -5357,7 +5423,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
         break; }
       case 'h':     // shutter: iron bars when closed, plain floor when open
         if (extra === 'o') { slab(); break; }
-        wallTop(); rect(0, 0, 16, 2, '#7888b8');
+        wallTop(); rect(0, 0, 16, 2, look.hi);
         for (let x = 1; x < 16; x += 4) { rect(x, 2, 2, 14, '#9aa0b4'); rect(x, 2, 1, 14, '#d0d4e0'); rect(x + 2, 2, 1, 14, '#141a2c'); }
         rect(0, 8, 16, 2, '#6a7088'); rect(0, 8, 16, 1, '#b0b6c8');
         break;
@@ -5366,7 +5432,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
         if (extra === 'u') {
           rect(1, 1, 14, 14, OUTLINE); rect(2, 2, 12, 9, '#f08a2a'); rect(2, 2, 12, 2, '#ffc070'); rect(2, 11, 12, 3, '#9c4f0d');
           rect(5, 4, 6, 5, '#e07b1a'); rect(6, 5, 4, 3, '#ffb15c');
-        } else { rect(2, 2, 12, 12, '#cf6f12'); rect(3, 3, 10, 10, '#6070a0'); rect(3, 3, 10, 1, '#48548a'); }
+        } else { rect(2, 2, 12, 12, '#cf6f12'); rect(3, 3, 10, 10, look.floor); rect(3, 3, 10, 1, look.lo); }
         break;
       case 'E': {   // cave mouth in the cliff
         cliff();
@@ -5482,7 +5548,7 @@ function drawTileB(c, ox, oy, tx, ty) {
   const frame = c === 't' || c === 'p' ? Math.floor(G.t * 9) % 4 : c === 'l' ? Math.floor(G.t * 4) % 8 : c === 'X' ? Math.floor(G.t * 3) % 4 : 0;
   const extra = c === 'h' ? (shutterClosed(tx, ty) ? 'c' : 'o') : c === 'G' ? (gatesDown() ? 'd' : 'u') : '';
   const nbKey = 'YrVZQCk'.includes(c) ? [tile(tx, ty - 1), tile(tx, ty + 1), tile(tx - 1, ty), tile(tx + 1, ty)].join('') + (ty === 0 ? 't' : '') + (tx % 5) + (tx % 4) + G.mapId : '';
-  const key = `B${c}|${v}|${frame}|${extra}|${snowy ? 1 : 0}|${nbKey}`;
+  const key = `B${c}|${v}|${frame}|${extra}|${'tLKhG'.includes(c) ? dungeonLook().id + (tx + ty) % 2 : ''}|${snowy ? 1 : 0}|${nbKey}`;
   let img = TILE_CACHE.get(key);
   if (img === undefined) { img = renderTileB(c, v, frame, extra, tx, ty, snowy); TILE_CACHE.set(key, img); }
   ctx.drawImage(img, ox, oy);
@@ -6121,8 +6187,9 @@ function drawCh2Enemy(e, x, y) {
     const { d, flip } = dirOf(e.fx, e.fy);
     shadowAt(x, y + 10, 2);
     spr(SPR[`draugr_${d === 'up' ? 'down' : d}_${f}${flip ? '_f' : ''}`], x, y + 12, { scale: 2, white });
-    R(x - 9, y - 30, 18, 3, '#c9a227');   // gold helm band: the captain
+    R(x - 8, y - 12, 16, 3, '#c9a227'); R(x - 8, y - 12, 16, 1, '#ffe066'); R(x - 1, y - 13, 2, 4, '#e8dcb8');   // the gold band round his helmet: the captain
     drawShield(e, x, y - 6, 2);
+    bossBar(x, y - 30, e.hp / e.max);
     return true;
   }
   if (e.type === 'hank') {
@@ -6132,7 +6199,7 @@ function drawCh2Enemy(e, x, y) {
     spr(SPR[`draugr_down_${f}`], x, y + 18 + bob, { scale: 3, white });
     ctx.globalAlpha = 0.35; spr(whiteOf(SPR[`draugr_down_${f}`]), x, y + 18 + bob, { scale: 3 }); ctx.globalAlpha = 1;
     // horned helm and spectral axe
-    R(x - 16, y - 36 + bob, 4, 8, '#f2ebcc'); R(x + 12, y - 36 + bob, 4, 8, '#f2ebcc');
+    for (const s of [-1, 1]) { R(x + s * 13 - 2, y - 24 + bob, 4, 6, '#d8cfa8'); R(x + s * 15 - 2, y - 33 + bob, 4, 11, '#f2ebcc'); }
     if (e.frozen) {
       ctx.globalAlpha = qa(0.6 + 0.3 * Math.sin(G.t * 6)); pxEllipse(x, y - 6 + bob, 26, 30, '#a0e6ff', 2); ctx.globalAlpha = 1;
       for (let i = 0; i < 6; i++) { const a = G.t * 1.5 + i * 1.05; R(x + Math.cos(a) * 26 - 1, y - 6 + bob + Math.sin(a) * 30 - 1, 3, 3, '#e8f8ff'); }
@@ -6157,7 +6224,7 @@ function purpleOf(c) { let p = PURPLE.get(c); if (!p) { p = tinted(c, '#b070ff')
 // spirit barrier tile: shimmering purple wards
 function renderBarrier(frame) {
   return makeTile((P) => {
-    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#7888b8' : lx === 7 || ly === 7 ? '#48548a' : '#6070a0'); }
+    dungeonFloor(P, 0, 0);
     for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const w = Math.sin(x * 0.8 + y * 0.5 + frame * 0.8) + Math.sin(y * 0.9 - frame * 0.6); if (w > 0.4) P(x, y, w > 1.2 ? '#e8c8ff' : '#9a4dd9', w > 1.2 ? 230 : 170); }
     for (const y of [3, 8, 13]) for (let x = 0; x < T; x++) if ((x + frame) % 4 < 2) P(x, y, '#d8a8ff', 200);
   });
@@ -6201,8 +6268,10 @@ function updateJonTalk(dt) {
   if (G.state !== 'play' || G.mode === 'arena') return;
   // a line queued during a cutscene (boss cheer) plays once we're back in control
   if (JT.queued) { const q = JT.queued; JT.queued = null; jonSay(q, { force: true, face: 'excited' }); }
-  // idling: he gets chatty, then bored, then falls asleep
-  if (p.moving || G.jon.mode !== 'follow') {
+  // idling: he gets chatty, then bored, then falls asleep. Never through a boss: then he only talks about the fight
+  const boss = bossUp();
+  if (boss) { JT.idle = 0; JT.asleep = false; }
+  else if (p.moving || G.jon.mode !== 'follow') {
     if (JT.asleep) { JT.asleep = false; jonSay('wake', { force: true }); setJonFace('excited', 1.5); }
     JT.idle = 0;
   } else {
@@ -6216,22 +6285,22 @@ function updateJonTalk(dt) {
   if (p.hp <= 2 && s.maxHp > 2) { if (JT.faceT <= 0) setJonFace('worried', 0.5); jonSay('lowhp', { cooldown: 25, face: 'worried' }); }
   // first time in each area
   const area = G.map.dungeon || G.map.interior || G.map.dark ? G.mapId : (G.scr.y === 1 && G.scr.x <= 1 ? 'village' : G.scr.y === 0 && G.scr.x === 1 ? 'forest' : G.scr.y === 0 && G.scr.x >= 2 ? 'frozen' : 'overworld');
-  if (area !== JT.lastArea) {
+  if (area !== JT.lastArea && !boss) {
     JT.lastArea = area;
     const line = JON.area[area];
     if (line && !flag('jonarea:' + area)) { setFlag('jonarea:' + area); jonSay('area', { line, force: true, face: 'excited' }); }
   }
   // near water or a penguin
-  if (G.mapId === 'overworld' && tileAt(p.x + p.fx * 20, p.y + p.fy * 20) === '~') jonSay('water', { cooldown: 40, face: 'worried' });
+  if (!boss && G.mapId === 'overworld' && tileAt(p.x + p.fx * 20, p.y + p.fy * 20) === '~') jonSay('water', { cooldown: 40, face: 'worried' });
   if (G.ents.some(e => e.type === 'penguin' && e.alive && dist(e, p) < 70)) jonSay('penguin', { cooldown: 45 });
   for (const t of ['beetle', 'slime', 'varg', 'spider', 'guard', 'snowpeng', 'wombat', 'squirrel', 'cdog']) if (G.ents.some(e => e.type === t && e.alive && dist(e, p) < 80)) jonSay(t, { cooldown: 70 });
   // the weather and the hour
-  if (G.map.outdoor) {
+  if (G.map.outdoor && !boss) {
     if (typeof isNight === 'function' && isNight()) jonSay('night', { cooldown: 150 });
     else if (typeof phaseOfDay === 'function' && phaseOfDay() === 'dawn') jonSay('dawn', { cooldown: 200 });
     if (typeof AMB !== 'undefined' && AMB.flakes.length) jonSay('snow', { cooldown: 120 });
   }
-  if (G.map.dark) jonSay('dark', { cooldown: 90 });
+  if (G.map.dark && !boss) jonSay('dark', { cooldown: 90 });
 }
 // event hooks used by the rest of the game
 function jonOnKill(e) {
@@ -6268,6 +6337,8 @@ function drawJonBubble(x, y) {
   JCAP.x = x;
   if (JT.t <= 0 || !JT.line || G.state !== 'play') return;
   if (jonCaptionMode()) return;                       // shown above the screen instead (syncJonCaption)
+  if (JT.strip !== JT.line && inFight()) JT.strip = JT.line;   // once a line moves to the strip it stays there
+  if (JT.strip === JT.line) return;
   const lines = wrap(JT.line, 150).slice(0, 3);
   const w = Math.max(...lines.map(l => textWidth(l))) + 10, h = lines.length * 10 + 5;
   const bx = clamp(Math.round(x - w / 2), 2, VW - w - 2), by = clamp(Math.round(y - 22 - h), 24, VH - h - 4);
@@ -6276,6 +6347,34 @@ function drawJonBubble(x, y) {
   const tx = clamp(Math.round(x), bx + 4, bx + w - 6);
   R(tx, by + h, 4, 2, '#fffbe8'); R(tx + 1, by + h + 2, 2, 2, '#fffbe8'); R(tx - 1, by + h, 1, 2, OUTLINE); R(tx + 4, by + h, 1, 2, OUTLINE);
   lines.forEach((l, i) => text(l, bx + 5, by + 10 + i * 10, '#2a1a10', 'left', false));
+  ctx.globalAlpha = 1;
+}
+
+// In a fight his line goes on a slim strip at the bottom edge instead, or wherever else it covers neither Owen nor the boss.
+const bossUp = () => G.ents.find(e => e.boss && e.alive && e.st !== 'sleep');
+const inFight = () => !!bossUp() || G.ents.some(e => e.enemy && e.alive && (dist(e, G.player) < 80 || dist(e, G.jon) < 50));
+const STRIP_SPOTS = [['c', 1, 210], ['l', 1, 130], ['r', 1, 130], ['c', 0, 210], ['l', 0, 130], ['r', 0, 130]];   // side, bottom or top, text width
+function stripBoxes() {
+  return STRIP_SPOTS.map(([side, low, room]) => {
+    const rows = wrap(JT.line, room), w = Math.max(...rows.map(r => textWidth(r))) + 28, h = Math.max(20, rows.length * 10 + 5);
+    return { rows, w, h, x: side === 'l' ? 2 : side === 'r' ? VW - w - 2 : Math.round((VW - w) / 2), y: low ? VH - h - 2 : 27 };
+  });
+}
+function drawJonStrip() {
+  if (JT.t <= 0 || !JT.line || JT.strip !== JT.line || G.state !== 'play' || jonCaptionMode()) return;
+  const boxes = stripBoxes(), keep = [], add = (e, half, w) => { const [up, down] = roomOf(e), x = e.x - G.cam.x, y = e.y - G.cam.y; keep.push([x - half, y - up, x + half, y + down, w]); };
+  add(G.player, 10, 3);
+  for (const e of G.ents) if (e.enemy && e.alive && !e.hiding) add(e, e.boss ? 34 : 9, e.boss ? 3 : 1);
+  if (G.hintBox && G.t - G.hintBox.t < 0.1) keep.push([G.hintBox.x, 196, G.hintBox.x + G.hintBox.w, 215, 3]);
+  const cost = b => keep.reduce((n, [l, t, r, d, w]) => n + w * Math.max(0, Math.min(r, b.x + b.w) - Math.max(l, b.x)) * Math.max(0, Math.min(d, b.y + b.h) - Math.max(t, b.y)), 0);
+  let i = JT.spotOf === JT.line ? JT.spot : 0;
+  if (cost(boxes[i])) for (let k = boxes.length - 1; k >= 0; k--) if (cost(boxes[k]) < cost(boxes[i]) || (k < i && cost(boxes[k]) === cost(boxes[i]))) i = k;
+  JT.spot = i; JT.spotOf = JT.line;
+  const { rows, w, h, x, y } = JT.box = boxes[i];
+  ctx.globalAlpha = Math.min(1, JT.t * 3);
+  R(x - 1, y - 1, w + 2, h + 2, OUTLINE); R(x, y, w, h, '#fffbe8'); R(x, y, 20, h, '#f0e2b8');
+  const face = SPR['jon_' + jonFaceNow()] || SPR.jon; ctx.drawImage(face, x + 1, y + ((h - face.height) >> 1));
+  rows.forEach((l, k) => text(l, x + 24, y + ((h - rows.length * 10) >> 1) + 8 + k * 10, '#2a1a10', 'left', false));
   ctx.globalAlpha = 1;
 }
 
@@ -7678,7 +7777,7 @@ function drawEnemy(e) {
       break; }
     case 'bat':
       shadowAt(x, y + 10, 0.6);
-      spr(SPR['bat_' + (Math.floor(G.t * 10 + e.wob) % 2)], x, y + 4, { white });
+      spr(SPR[(G.map.dungeon ? 'palebat_' : 'bat_') + (Math.floor(G.t * 10 + e.wob) % 2)], x, y + 4, { white });
       break;
   }
   if (e.boss && e.alive) {
@@ -8170,10 +8269,11 @@ function drawArenaMenus() {
 // ===== ui.js =====
 // Dialogue, HUD, gear menu, title screen, Flight 364 cutscene.
 
-function say(lines, done) {
+// about: what the scene shows (an entity's kind, or 'palace'), so the box keeps clear of it; see talkTop
+function say(lines, done, about) {
   if (!lines || !lines.length) { if (done) done(); return; }
   done = typeof noteAfter === 'function' ? noteAfter(lines, done) : done;
-  G.talk = { paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
+  G.talk = { about, paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
   if (G.talk.back !== 'play' && G.talk.back !== 'cutscene') G.talk.back = 'play';
   G.talk.queue = G.talk.queue.flatMap(l => fitTalk([l[0], forTouch(String(l[1]))], G.talk.paper));
   G.state = 'talk';
@@ -8197,7 +8297,12 @@ function nextLine() {
   tk.cur = tk.queue.shift(); tk.shown = 0;
 }
 function updateTalk(dt) {
-  const tk = G.talk, before = Math.floor(tk.shown);
+  const tk = G.talk, before = Math.floor(tk.shown), card = G.bossCard;
+  if (card && tk.back !== 'cutscene') {   // a boss's title card has the screen to itself, then the talk starts; a press moves on
+    card.life = Math.min(card.life, 2.2);
+    if (card.t > 0.4 && (just('a') || just('b') || just('tap'))) card.t = Math.max(card.t, card.life - 0.3);
+    return;
+  }
   if (talkSkip(dt)) return;
   tk.shown += dt * 55 * textRate();
   if (Math.floor(tk.shown) !== before && Math.floor(tk.shown) % 3 === 0 && tk.shown < tk.cur[1].length) Sound.play('blip');
@@ -8219,13 +8324,29 @@ function drawPortrait(who, x, y) {
   ctx.restore(); return true;
 }
 const HAS_PORTRAIT = who => who === 'Jon' || who === 'Owen' || who === 'Penguin King' || who === 'Forest Giant' || ['Hank', 'Draugr Captain', 'Fluffy', 'Driver', 'Announcer'].includes(who) || !!PORTRAIT_NPC[who];
+// How much room things take on screen, in pixels above and below where they stand (health bars included).
+const ROOM = { giant: [86, 12], king: [58, 20], hank: [66, 20], pblion: [54, 10], captain: [36, 14], knight: [44, 14], attendant: [44, 10], deadchilly: [28, 28] };
+const roomOf = e => ROOM[e.type || e.kind] || [20, 9];
+// Where the box goes. By habit the bottom, or the top when Owen is low; but it moves, even to a gap in the middle, rather than
+// cover Owen, a living boss, the people talking, or the thing the scene is about.
+function talkTop(tk) {
+  if (tk.by !== undefined) return tk.by;
+  const sy = e => e.y - G.cam.y, home = sy(G.player) > 140 ? 30 : 156, keep = [];
+  const add = (e, w) => { const [up, down] = roomOf(e); if (sy(e) > -8 && sy(e) < VH + 8) keep.push([sy(e) - up, sy(e) + down, w]); };
+  const who = new Set([tk.cur, ...tk.queue].map(l => String(l[0]).toLowerCase()));
+  add(G.player, 3);
+  for (const e of G.ents) if (e.kind === tk.about || (e.boss && e.alive && !e.hiding)) add(e, 5); else if (who.has(e.id || e.kind)) add(e, 2);
+  if (tk.about === 'palace') keep.push([0, 66, 2]);
+  const cost = by => keep.reduce((n, [a, b, w]) => n + w * Math.max(0, Math.min(b, by + 62) - Math.max(a, by - 9)), Math.abs(by - home) / 100);
+  tk.by = home; for (let by = 30; by <= 156; by += 2) if (cost(by) < cost(tk.by)) tk.by = by;
+  return tk.by;
+}
 function drawTalk() {
-  const tk = G.talk; if (!tk) return;
+  const tk = G.talk; if (!tk || (G.bossCard && tk.back !== 'cutscene')) return;
   const [who, msg] = tk.cur;
   const inCut = tk.back === 'cutscene';
   const ride = inCut && G.cutPages && G.cutPages[G.cut.i] && String(G.cutPages[G.cut.i].art).startsWith('taxi');
-  const top = ride || (!inCut && G.player && G.player.y - G.cam.y > 140);
-  const by = top ? 30 : 156, bx = 6, bw = 244, bh = 62, paper = tk.paper;
+  const by = ride ? 30 : inCut || !G.player ? 156 : talkTop(tk), bx = 6, bw = 244, bh = 62, paper = tk.paper;
   if (paper) drawPaper(bx, by, bw, bh); else drawPanel(bx, by, bw, bh);
   let tx = bx + 10, tw = bw - 20;
   if (paper) { tx = bx + 22; tw = bw - 30; }
@@ -8262,8 +8383,8 @@ function drawHud() {
   if (G.map && G.map.dungeon && !G.map.nokeys) { drawItemIcon('key', 46, 18); text('x' + (s.keys[G.mapId] || 0), 52, 22, '#ffffff', 'left', 'outline'); if (s.bigkeys[G.mapId]) drawItemIcon('bigkey', 74, 16); }
   if (s.potions) { drawItemIcon('juice', 86, 12); text('x' + s.potions, 92, 16, '#ffffff', 'left', 'outline'); }
   // life
-  text('- LIFE -', 191, 8, '#ff9a8a', 'center', 'outline');
   const n = s.maxHp / 2;
+  text('- LIFE -', 146 + Math.min(n, 10) * 9 / 2, 8, '#ff9a8a', 'center', 'outline');
   for (let i = 0; i < n; i++) {
     const v = clamp(p.hp - i * 2, 0, 2) / 2, row = Math.floor(i / 10), col = i % 10;
     const hx = 147 + col * 9, hy = 12 + row * 8;
@@ -10162,8 +10283,8 @@ function starPts(cx, cy, r) { const p = []; for (let i = 0; i < 10; i++) { const
 function palaceScene() {
   setFlag('page9');
   const done = () => { writeSave(); elfArrives(false); };
-  if (G.state === 'talk' && G.talk) { G.talk.queue.push(...STORY.palace_view); const d = G.talk.done; G.talk.done = () => { if (d) d(); done(); }; return; }
-  say(STORY.palace_view, done);
+  if (G.state === 'talk' && G.talk) { G.talk.queue.push(...STORY.palace_view); G.talk.about = 'palace'; G.talk.by = undefined; const d = G.talk.done; G.talk.done = () => { if (d) d(); done(); }; return; }
+  say(STORY.palace_view, done, 'palace');
 }
 const _onEnterScreen = onEnterScreen;
 onEnterScreen = function () {
@@ -10332,7 +10453,7 @@ function creditLines() {
   const d = (G.save && G.save.deeds) || {}, mins = Math.floor((d.seconds || 0) / 60);
   const L = [];
   const big = t => L.push({ t, big: true, h: 26 }), head = t => L.push({ t, head: true, h: 16 }), line = (t, c) => L.push({ t, c, h: 12 }), gap = (h = 14) => L.push({ t: '', h });
-  const who = (name, role, draw) => L.push({ t: name, role, draw, h: 26 });
+  const who = (name, role, draw) => L.push({ t: name, role: wrap(role, 164), draw, h: 16 + 10 * wrap(role, 164).length });
   gap(20); big('JÖNTUKA'); line('A VIKING TALE', '#ffd84a'); gap(22);
   head('WRITTEN BY'); big('OWEN'); line('in pencil, in a spiral notebook'); gap(22);
   head('STARRING');
@@ -10350,7 +10471,7 @@ function creditLines() {
   head('YOUR ADVENTURE');
   line(`Time played: ${mins} min`); line(`Chops: ${d.kills || 0}    Best combo: x${d.combo || 0}`); line(`Naps: ${d.deaths || 0}    Animals freed: ${freedTotal()}`);
   line(`Trophies: ${trophyCount()} of ${TROPHIES.length}`); gap(8);
-  line('Jon says you are a', '#8a8ab0'); line(jonRank().toUpperCase(), '#ffd84a'); gap(26);
+  line('Jon says you are a', '#8a8ab0'); wrap(jonRank().toUpperCase(), 236).forEach(l => line(l, '#ffd84a')); gap(26);
   head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And one very helpful elf.'); gap(26);
   big('TO BE CONTINUED...'); line('when Owen writes the next page', '#c8e8ff'); gap(40);
   return L;
@@ -10372,7 +10493,7 @@ function drawCredits() {
   let y = VH - c.t * 22;
   for (const l of c.lines) {
     if (y > -30 && y < VH + 10) {
-      if (l.draw) { l.draw(64, Math.round(y + 8)); text(l.t, 84, Math.round(y + 8), '#f6f0dc', 'left', true); text(l.role, 84, Math.round(y + 18), '#8a8ab0', 'left', false); }
+      if (l.draw) { l.draw(64, Math.round(y + 8)); text(l.t, 84, Math.round(y + 8), '#f6f0dc', 'left', true); l.role.forEach((q, i) => text(q, 84, Math.round(y + 18 + i * 10), '#8a8ab0', 'left', false)); }
       else if (l.big) text(l.t, 128, Math.round(y + 16), '#ffd84a', 'center', 'outline', 2);
       else if (l.head) text(l.t, 128, Math.round(y + 10), '#7fd4ff', 'center', false);
       else if (l.t) text(l.t, 128, Math.round(y + 9), l.c || '#f6f0dc', 'center', true);
@@ -10440,7 +10561,7 @@ function drawHints() {
     if (!h.when()) continue;
     h.t = (h.t || 0) + 1 / 60;
     if (h.done() || h.t > 9) { setHintDone(h.id); continue; }
-    const s = h.text(), w = textWidth(s) + 16, x = Math.round(128 - w / 2);
+    const s = h.text(), w = textWidth(s) + 16, x = Math.round(128 - w / 2); G.hintBox = { x, w, t: G.t };
     ctx.globalAlpha = Math.min(1, h.t * 4); R(x - 1, 197, w + 2, 17, '#0a0812'); R(x, 198, w, 15, '#232860'); R(x, 198, w, 1, '#e8dcb8'); R(x, 212, w, 1, '#e8dcb8');
     text(s, 128, 209, '#f6f0dc', 'center', true); ctx.globalAlpha = 1;
     return;
@@ -10692,7 +10813,7 @@ function updateElfWorld(dt) {
     const [tx, ty] = e.path[0], dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy), step = 70 * dt;
     if (d <= step) {
       e.x = tx; e.y = ty; e.path.shift();
-      if (!e.path.length) { e.solid = true; if (e.showing && !flag('dead_chilly')) { e.showing = false; setFlag('dead_chilly'); say(STORY.dead_chilly, writeSave); } }
+      if (!e.path.length) { e.solid = true; if (e.showing && !flag('dead_chilly')) { e.showing = false; setFlag('dead_chilly'); say(STORY.dead_chilly, writeSave, 'deadchilly'); } }
     } else { e.x += dx / d * step; e.y += dy / d * step; }
   }
   if (G.mapId === 'cavern') updateIceBlocks(dt);
@@ -10713,7 +10834,7 @@ makeEnt = function (d, x, y) {
   return _makeEntE(d, x, y);
 };
 const _interactE = interact;
-interact = function (e) { if (e.kind === 'elf') return talkElf(e); if (e.kind === 'deadchilly') { G.player.cd = 0.2; return say(STORY.dead_chilly_look); } return _interactE(e); };
+interact = function (e) { if (e.kind === 'elf') return talkElf(e); if (e.kind === 'deadchilly') { G.player.cd = 0.2; return say(STORY.dead_chilly_look, null, 'deadchilly'); } return _interactE(e); };
 const _drawThingE = drawThing;
 drawThing = function (e) {
   switch (e.kind) { case 'elf': return drawElf(e); case 'iceblock': return drawIceBlock(e); case 'plate': return; case 'deadchilly': return drawDeadChilly(e); }
@@ -11344,7 +11465,7 @@ function update(dt) {
       }
       return;
     }
-    case 'talk': updateTalk(dt); return;
+    case 'talk': { const world = !G.talk || G.talk.back !== 'cutscene'; updateTalk(dt); if (world) updateFx(dt); return; }   // floating words and sparks finish instead of freezing
     case 'rhythm': updateRhythm(dt); return;
     case 'choice': updateChoice(dt); return;
     case 'credits': updateCredits(dt); return;
@@ -11416,7 +11537,8 @@ function render() {
   drawIceGlints();
   const p = G.player;
   const list = G.ents.filter(e => e.kind !== 'warp' || e.portal).map(e => ({ y: e.y, f: () => drawThing(e) }));
-  list.push({ y: p.y, f: () => drawOwen(p.x - G.cam.x, p.y - G.cam.y) });
+  const inScene = G.state === 'talk' && !!bossUp();   // while they talk, Owen is never hidden behind the giant
+  list.push({ y: inScene ? 1e6 : p.y, f: () => drawOwen(p.x - G.cam.x, p.y - G.cam.y) });
   list.push(...bigDrawList(), ...decorSorted());
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   if (G.mode === 'arena') drawArenaWorld();
@@ -11430,7 +11552,7 @@ function render() {
   drawAtmosphere();
   drawRedeyeOverlay();
   if (G.flash > 0) { ctx.globalAlpha = Math.min(1, G.flash * 3) * flashAlpha(); R(0, 0, VW, VH, G.flashColor || '#fff'); ctx.globalAlpha = 1; }
-  if (G.mode === 'arena') drawArenaHud(); else { drawInteractPrompt(); drawHud(); drawCompass(); drawHints(); }
+  if (G.mode === 'arena') drawArenaHud(); else { drawInteractPrompt(); drawHud(); drawCompass(); drawHints(); drawJonStrip(); }
   if (G.state === 'warp' && G.warp.kind !== 'iris') { ctx.globalAlpha = 0.55 * clamp(1 - Math.abs(G.warp.t - 0.35) / 0.35, 0, 1); R(0, 0, VW, VH, '#000'); ctx.globalAlpha = 1; }
   if (G.bannerT > 0) { R(0, 92, VW, 34, 'rgba(0,0,0,.8)'); text(G.banner, VW / 2, 113, '#ffd84a', 'center'); }
   if (G.photoCard && G.state === 'talk') drawPhoto(G.photoCard, 128, 82, 104, 118, -0.04);

@@ -285,7 +285,7 @@ OW_ENT = [
     {"t": "tablet", "id": "tab_hills", "at": P(0, 0, 13, 11)},
     {"t": "tablet", "id": "tab_lake", "at": P(2, 1, 14, 1)},
     {"t": "tablet", "id": "tab_grave", "at": P(3, 2, 1, 12)},
-    {"t": "tablet", "id": "tab_volcano", "at": P(3, 1, 1, 1)},
+    {"t": "tablet", "id": "tab_volcano", "at": P(3, 1, 1, 3)},
     {"t": "tablet", "id": "tab_snow", "at": P(3, 0, 13, 12)},
     {"t": "tablet", "id": "tab_village", "at": P(0, 1, 2, 12)},
     {"t": "npc", "id": "astrid", "at": P(0, 1, 5, 6)},
@@ -415,7 +415,7 @@ CAV_ENT = [
     {"t": "chest", "id": "cv_key1", "at": P(0, 2, 7, 6), "item": "key", "clear": True},
     {"t": "bat", "at": P(2, 2, 12, 4)}, {"t": "bat", "at": P(2, 2, 4, 11)},
     {"t": "chest", "id": "cv_key2", "at": P(2, 2, 12, 2), "item": "key"},
-    {"t": "switch", "id": "cv_gate", "at": P(1, 1, 2, 1)},
+    {"t": "switch", "id": "cv_gate", "at": P(1, 1, 4, 1)},
     {"t": "guard", "at": P(0, 1, 5, 4)}, {"t": "draugr", "at": P(0, 1, 10, 8)}, {"t": "penguin", "at": P(0, 1, 7, 11)},
     {"t": "chest", "id": "cv_bigkey", "at": P(0, 1, 7, 6), "item": "bigkey", "clear": True},
     {"t": "knight", "at": P(2, 1, 9, 5)},
@@ -593,8 +593,8 @@ ASTRID = [
     "ZZZZZZZddZZZZZZZ",
 ]
 ASTRID_ENT = [
-    {"t": "sign", "at": [10, 0], "text": "tapestry"},
-    {"t": "sign", "at": [2, 1], "text": "bookshelf"},
+    {"t": "sign", "at": [10, 1], "text": "tapestry"},
+    {"t": "sign", "at": [12, 1], "text": "bookshelf"},
     {"t": "chest", "id": "c_astrid", "at": [14, 10], "item": "juice"},
     {"t": "chest", "id": "c_mend", "at": [2, 10], "item": "mend", "needs": "d1done"},
     {"t": "warp", "at": [7, 13], "to": "overworld", "dest": P(0, 1, 4, 5)},
@@ -618,7 +618,7 @@ BJARNE = [
 ]
 BJARNE_ENT = [
     {"t": "npc", "id": "bjarne", "at": [7, 6]},
-    {"t": "sign", "at": [10, 0], "text": "rush_poster"},
+    {"t": "sign", "at": [10, 1], "text": "rush_poster"},
     {"t": "warp", "at": [7, 13], "to": "overworld", "dest": P(0, 1, 13, 6)},
     {"t": "warp", "at": [8, 13], "to": "overworld", "dest": P(0, 1, 13, 6)},
 ]

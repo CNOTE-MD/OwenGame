@@ -152,7 +152,7 @@ function creditLines() {
   const d = (G.save && G.save.deeds) || {}, mins = Math.floor((d.seconds || 0) / 60);
   const L = [];
   const big = t => L.push({ t, big: true, h: 26 }), head = t => L.push({ t, head: true, h: 16 }), line = (t, c) => L.push({ t, c, h: 12 }), gap = (h = 14) => L.push({ t: '', h });
-  const who = (name, role, draw) => L.push({ t: name, role, draw, h: 26 });
+  const who = (name, role, draw) => L.push({ t: name, role: wrap(role, 164), draw, h: 16 + 10 * wrap(role, 164).length });
   gap(20); big('JÖNTUKA'); line('A VIKING TALE', '#ffd84a'); gap(22);
   head('WRITTEN BY'); big('OWEN'); line('in pencil, in a spiral notebook'); gap(22);
   head('STARRING');
@@ -170,7 +170,7 @@ function creditLines() {
   head('YOUR ADVENTURE');
   line(`Time played: ${mins} min`); line(`Chops: ${d.kills || 0}    Best combo: x${d.combo || 0}`); line(`Naps: ${d.deaths || 0}    Animals freed: ${freedTotal()}`);
   line(`Trophies: ${trophyCount()} of ${TROPHIES.length}`); gap(8);
-  line('Jon says you are a', '#8a8ab0'); line(jonRank().toUpperCase(), '#ffd84a'); gap(26);
+  line('Jon says you are a', '#8a8ab0'); wrap(jonRank().toUpperCase(), 236).forEach(l => line(l, '#ffd84a')); gap(26);
   head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And one very helpful elf.'); gap(26);
   big('TO BE CONTINUED...'); line('when Owen writes the next page', '#c8e8ff'); gap(40);
   return L;
@@ -192,7 +192,7 @@ function drawCredits() {
   let y = VH - c.t * 22;
   for (const l of c.lines) {
     if (y > -30 && y < VH + 10) {
-      if (l.draw) { l.draw(64, Math.round(y + 8)); text(l.t, 84, Math.round(y + 8), '#f6f0dc', 'left', true); text(l.role, 84, Math.round(y + 18), '#8a8ab0', 'left', false); }
+      if (l.draw) { l.draw(64, Math.round(y + 8)); text(l.t, 84, Math.round(y + 8), '#f6f0dc', 'left', true); l.role.forEach((q, i) => text(q, 84, Math.round(y + 18 + i * 10), '#8a8ab0', 'left', false)); }
       else if (l.big) text(l.t, 128, Math.round(y + 16), '#ffd84a', 'center', 'outline', 2);
       else if (l.head) text(l.t, 128, Math.round(y + 10), '#7fd4ff', 'center', false);
       else if (l.t) text(l.t, 128, Math.round(y + 9), l.c || '#f6f0dc', 'center', true);
@@ -260,7 +260,7 @@ function drawHints() {
     if (!h.when()) continue;
     h.t = (h.t || 0) + 1 / 60;
     if (h.done() || h.t > 9) { setHintDone(h.id); continue; }
-    const s = h.text(), w = textWidth(s) + 16, x = Math.round(128 - w / 2);
+    const s = h.text(), w = textWidth(s) + 16, x = Math.round(128 - w / 2); G.hintBox = { x, w, t: G.t };
     ctx.globalAlpha = Math.min(1, h.t * 4); R(x - 1, 197, w + 2, 17, '#0a0812'); R(x, 198, w, 15, '#232860'); R(x, 198, w, 1, '#e8dcb8'); R(x, 212, w, 1, '#e8dcb8');
     text(s, 128, 209, '#f6f0dc', 'center', true); ctx.globalAlpha = 1;
     return;
