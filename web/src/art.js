@@ -36,7 +36,7 @@ const PAL_PENGUIN = { n: '#20203a', N: '#3e3e66', w: '#f4f4ff', W: '#c4c4dc', o:
 const PAL_PAL = { ...PAL_PENGUIN, r: '#202030', R: '#e02838' };
 const PAL_DRAUGR = { c: '#d8dcc0', C: '#a0a488', e: '#9cff6a', a: '#5a6a4a', A: '#3e4a32', h: '#8a8a9a', H: '#5a5a6a', m: '#2a2a20' };
 const PAL_SHIELD = { w: '#7a4418', r: '#b03028', R: '#801818', g: '#ffd84a' };
-const PAL_BAT = { b: '#3d5a9e', B: '#26386a', e: '#ffee44', m: '#8aa0d8' };
+const PAL_BAT = { b: '#3d5a9e', B: '#26386a', e: '#ffee44', m: '#8aa0d8' }, PAL_PALEBAT = { b: '#b4c0f4', B: '#8290d4', e: '#ff4a3a', m: '#eef2ff' };
 
 // ---------------- Owen (16 x 19) ----------------
 const OWEN_HEAD_DOWN = [
@@ -440,6 +440,7 @@ function buildAll() {
   }
   SPR.shield = buildSprite(SHIELD, PAL_SHIELD);
   SPR.bat_0 = buildSprite(BAT[0], PAL_BAT); SPR.bat_1 = buildSprite(BAT[1], PAL_BAT);
+  SPR.palebat_0 = buildSprite(BAT[0], PAL_PALEBAT); SPR.palebat_1 = buildSprite(BAT[1], PAL_PALEBAT);   // for dark dungeon floors
   SPR.shadow = buildSprite(['..xxxxxxxx..', '.xxxxxxxxxx.', 'xxxxxxxxxxxx', '.xxxxxxxxxx.', '..xxxxxxxx..'], { x: '#000000' }, false);
   for (const id in LOOKS) {
     const l = LOOKS[id];
@@ -570,13 +571,48 @@ function tileKey(c, tx, ty, snowy) {
   return { mask, shadow };
 }
 
-function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
+// ---------- what each dungeon is made of ----------
+// Jjorvic Palace (Owen: "a palace carved into a glacier", half five star hotel, half cathedral): pale ice walls with Imperial
+// Ruby arches, a polished floor with gold inlay, a ruby carpet. The Drowned Barrow: green-black stone, moss and damp.
+const LOOKS_D = {
+  slate: { id: 's', floor: '#6070a0', hi: '#7888b8', lo: '#48548a', top: '#2a3656', topD: '#222c48', face: ['#5a6890', '#4a5880', '#3c4870'], seam: '#1a2238', lip: '#7888b8', foot: '#141a2c', dark: 'rgba(4,6,24,0.5)' },
+  palace: { id: 'p', floor: '#46568e', alt: '#3b4a80', hi: '#5c6eac', lo: '#303c6c', top: '#86b4d6', topD: '#a6cde6', face: ['#e2f3fc', '#c4e2f4', '#a2cce8'], seam: '#86b2d4', lip: '#ffffff', foot: '#33507e', dark: 'rgba(8,16,48,0.34)' },
+  barrow: { id: 'b', floor: '#43524a', alt: '#3b4942', hi: '#586a5e', lo: '#28332d', top: '#1c2622', topD: '#25322c', face: ['#566a5c', '#45564b', '#35443b'], seam: '#18211d', lip: '#6f8a62', foot: '#0c1210', dark: 'rgba(2,10,10,0.46)' },
+};
+const RUBY_C = ['#8e1230', '#b0142c', '#d83a50', '#5c0a1c'];
+const dungeonLook = () => (G.map && G.map.palace ? LOOKS_D.palace : G.mapId === 'barrow' ? LOOKS_D.barrow : LOOKS_D.slate);
+// the runner goes up the middle of the lobby and the throne room; where the floor is ice it shows through from underneath
+function carpetAt(tx, ty) { const x = tx % SW; return G.mapId === 'cavern' && (x === 7 || x === 8) && Math.floor(tx / SW) === 1 && (ty < SH || ty >= 3 * SH) && '_i'.includes(tile(tx, ty)) ? (x === 7 ? 'l' : 'r') : ''; }
+function dungeonFloor(P, v, odd, L = dungeonLook()) {
+  if (L.id === 's') { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? L.hi : lx === 7 || ly === 7 ? L.lo : L.floor); } return; }
+  if (L.id === 'p') {   // big polished slabs, light and dark by turns, a streak of shine, gold where four corners meet
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const shine = (x + y + v * 5) % 21; P(x, y, x === 15 || y === 15 ? L.lo : x === 0 || y === 0 ? L.hi : shine < 2 && x > 2 && x < 13 ? L.hi : odd ? L.alt : L.floor); }
+    for (const [x, y] of [[0, 0], [15, 0], [0, 15], [15, 15]]) P(x, y, '#c9a24a');
+    return;
+  }
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {   // uneven laid stones
+    const row = y >> 3, sx = (x + (row + odd) % 2 * 5 + v) % 11, sy = y % 8;
+    P(x, y, sx === 0 || sy === 7 ? L.lo : sy === 0 ? L.hi : (row + v) % 2 ? L.alt : L.floor);
+  }
+  if (v === 1) for (const [x, y] of [[2, 6], [3, 6], [4, 6], [3, 5], [4, 7], [5, 7], [11, 14], [12, 14], [12, 13]]) P(x, y, (x + y) % 2 ? '#4f7a3c' : '#6a9a4a');    // moss in the cracks
+  if (v === 3) { for (let x = 4; x < 12; x++) P(x, 11, '#2c4a4c'); for (let x = 5; x < 11; x++) P(x, 12, '#35595a'); P(6, 11, '#8fb8b4'); P(7, 11, '#8fb8b4'); }          // a puddle
+}
+function paintCarpet(P, side, ice) {
+  const a = ice ? 105 : 255, edge = side === 'l' ? 3 : 12;
+  for (let y = 0; y < T; y++) for (let x = side === 'l' ? 3 : 0; x < (side === 'l' ? 16 : 13); x++) {
+    const trim = x === edge, inner = x === (side === 'l' ? 5 : 10), k = (x * 3 + (side === 'l' ? 0 : 5) + y * 5) % 16;
+    P(x, y, trim ? '#e0b84a' : inner ? '#8e6a20' : k === 0 ? RUBY_C[2] : y % 8 === 7 ? RUBY_C[0] : RUBY_C[1], a);
+  }
+}
+function dungeonWallTop(P, L = dungeonLook()) { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, (L.id === 'p' ? (x * 2 + y) % 13 === 0 : L.id === 'b' ? (x + y * 5) % 9 < 2 : (x + y * 3) % 7 === 0) ? L.topD : L.top); }
+
+function renderTile(c, v, mask, shadow, frame, snowy, dungeon, extra = '') {
   const r = rng(v * 7919 + c.charCodeAt(0) * 131 + 17);
   const ground = snowy ? 'snow' : 'grass';
   return makeTile((P, get) => {
     switch (c) {
       case '.': groundFill(P, ground, r); break;
-      case 'f': groundFill(P, 'grass', r);
+      case 'f': if (extra !== 'muck') groundFill(P, 'grass', r);
         for (const [x, y] of [[3, 3], [10, 5], [5, 10], [12, 12]]) { const sway = frame % 2 && (x + y) % 2 ? 1 : 0; P(x + sway, y, v % 2 ? '#ffe060' : '#ff90b8'); P(x - 1 + sway, y + 1, v % 2 ? '#ffe060' : '#ff90b8'); P(x + 1 + sway, y + 1, v % 2 ? '#ffe060' : '#ff90b8'); P(x + sway, y + 1, '#ffffff'); P(x, y + 2, COL.grassD); P(x, y + 3, COL.grassD); }
         break;
       case 's':
@@ -585,17 +621,18 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         break;
       case 'n': groundFill(P, 'snow', r); break;
       case '~': case 'w': case 'U': {
-        const base = c === '~' ? COL.water : COL.deep, light = c === '~' ? COL.waterL : COL.deepL;
+        const murk = dungeon && dungeonLook().id === 'b';   // the Barrow's water is old and green
+        const base = murk ? '#12403f' : c === '~' ? COL.water : COL.deep, light = murk ? '#2a7a70' : c === '~' ? COL.waterL : COL.deepL, rim = murk ? '#071e1e' : COL.waterD, foam = murk ? '#6aa89a' : COL.waterH;
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, base);
         // drifting wave crests
         for (let y = 2; y < T; y += 5) for (let x = 0; x < T; x++) { const ph = (x + frame * 2 + y * 3 + v * 5) % 12; if (ph < 4) P(x, y + (ph === 1 || ph === 2 ? -1 : 0), light); }
         if ((frame + v) % 4 === 0) P(4 + v % 8, 8, COL.waterH);
         if (mask) {
           // shoreline: dark rim + foam that laps in and out
-          if (mask[0] === '1') for (let x = 0; x < T; x++) { P(x, 0, COL.waterD); P(x, 1, COL.waterD, 140); if ((x + frame) % 3 === 0) P(x, 2 + (frame % 2), COL.waterH); }
-          if (mask[1] === '1') for (let x = 0; x < T; x++) { P(x, T - 1, COL.waterD); if ((x + frame) % 4 === 0) P(x, T - 2, COL.waterH); }
-          if (mask[2] === '1') for (let y = 0; y < T; y++) { P(0, y, COL.waterD); if ((y + frame) % 4 === 0) P(1, y, COL.waterH); }
-          if (mask[3] === '1') for (let y = 0; y < T; y++) { P(T - 1, y, COL.waterD); if ((y + frame) % 4 === 0) P(T - 2, y, COL.waterH); }
+          if (mask[0] === '1') for (let x = 0; x < T; x++) { P(x, 0, rim); P(x, 1, rim, 140); if ((x + frame) % 3 === 0) P(x, 2 + (frame % 2), foam); }
+          if (mask[1] === '1') for (let x = 0; x < T; x++) { P(x, T - 1, rim); if ((x + frame) % 4 === 0) P(x, T - 2, foam); }
+          if (mask[2] === '1') for (let y = 0; y < T; y++) { P(0, y, rim); if ((y + frame) % 4 === 0) P(1, y, foam); }
+          if (mask[3] === '1') for (let y = 0; y < T; y++) { P(T - 1, y, rim); if ((y + frame) % 4 === 0) P(T - 2, y, foam); }
         }
         if (c === 'U') {
           for (let y = 2; y < 14; y++) for (let x = 0; x < T; x++) P(x, y, x % 4 === 0 ? '#6b4322' : y === 2 ? '#c89058' : '#a8703c');
@@ -603,7 +640,7 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         }
         break;
       }
-      case 'b': groundFill(P, ground, r);
+      case 'b': if (extra !== 'muck') groundFill(P, ground, r);
         ball(P, 8, 8.5, 7, 6.5, ['#a8e070', '#58b840', '#388828', '#205818'], r, { noise: 0.9 });
         for (let i = 0; i < 6; i++) { const x = 3 + Math.floor(r() * 10), y = 4 + Math.floor(r() * 8); if (get(x, y)) P(x, y, '#205818'); }
         break;
@@ -614,17 +651,17 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         const deep = mask[0] === '1' && mask[1] === '1';
         if (snowy) groundFill(P, 'snow', r);
         else if (deep) for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, '#2a6a24');
-        else groundFill(P, 'grass', r);
+        else if (extra !== 'muck') groundFill(P, 'grass', r);
         if (bottom) { for (let y = 11; y < 16; y++) for (let x = 6; x < 10; x++) P(x, y, x === 6 ? '#4a2a12' : x === 9 ? '#5a3418' : '#7a4a22'); P(5, 15, OUTLINE); P(10, 15, OUTLINE); }
         const ramp = snowy ? ['#ffffff', '#d8e6f0', '#3a7060', '#24483c'] : ['#78c858', '#48a038', '#2e7a2a', '#1a5018'];
         ball(P, 8, bottom ? 6.5 : 8, 8, bottom ? 6.5 : 8, ramp, r, { noise: 1.1 });
         for (let i = 0; i < 5; i++) { const x = 3 + Math.floor(r() * 10), y = 3 + Math.floor(r() * 7); if (get(x, y)) { P(x, y, ramp[3]); P(x + 1, y - 1, ramp[2]); } }
         break; }
-      case '#': groundFill(P, G.map.arena ? '#8a7a5a' : dungeon ? '#6070a0' : snowy ? 'snow' : 'grass', r);
+      case '#': groundFill(P, G.map.arena ? '#8a7a5a' : dungeon ? dungeonLook().floor : snowy ? 'snow' : 'grass', r);
         ball(P, 8, 9, 7, 6, ['#d8d8e4', '#a0a0b4', '#74748a', '#4a4a5c'], r, { noise: 0.4 });
         P(6, 8, '#4a4a5c'); P(7, 9, '#4a4a5c'); P(7, 10, '#4a4a5c'); P(10, 7, '#4a4a5c');
         break;
-      case 'O': for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, dungeon ? '#5b6b8c' : G.map.interior ? '#a26c38' : G.map.dark ? '#3a2c22' : COL.grass);
+      case 'O': if (dungeon) dungeonFloor(P, 0, +extra[0]); else for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, G.map.interior ? '#a26c38' : G.map.dark ? '#3a2c22' : COL.grass);
         ball(P, 8, 10, 6, 5, ['#e0a070', '#b8784a', '#8a5432', '#5a3420'], r, { noise: 0.2 });
         for (let x = 5; x < 11; x++) { P(x, 4, OUTLINE); P(x, 5, '#3a2014'); } P(4, 5, OUTLINE); P(11, 5, OUTLINE);
         for (let x = 5; x < 11; x++) P(x, 9, '#5a3420');
@@ -669,34 +706,60 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         break;
       case '_': {
         // dungeon floor: 8x8 slabs with a bevel
-        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#7888b8' : lx === 7 || ly === 7 ? '#48548a' : '#6070a0'); }
-        if (v % 5 === 0) { P(4, 5, '#48548a'); P(5, 5, '#48548a'); P(11, 12, '#48548a'); }
+        const L = dungeonLook(); dungeonFloor(P, v, +extra[0], L);
+        if (L.id === 's' && v % 5 === 0) { P(4, 5, L.lo); P(5, 5, L.lo); P(11, 12, L.lo); }
+        if (extra[1]) paintCarpet(P, extra[1], false);
         break; }
       case 'i':
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#d8f4ff' : lx === 7 || ly === 7 ? '#88c4e4' : '#aedcf4'); }
+        if (extra[1]) paintCarpet(P, extra[1], true);
         { const g0 = (frame * 3 + v * 5) % 24; for (let k = 0; k < 4; k++) { const x = g0 - k, y = 2 + k; if (x >= 0 && x < 16) P(x, y, '#ffffff'); } }
         break;
       case 'W': {
-        const faceVisible = mask[0] !== '1';
-        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const g = (x + y * 3) % 7 === 0; P(x, y, g ? '#222c48' : '#2a3656'); }
+        const faceVisible = mask[0] !== '1', L = dungeonLook();
+        dungeonWallTop(P, L);
         if (faceVisible) {
           // wall face with bricks, darker toward the floor
           for (let y = 4; y < T; y++) for (let x = 0; x < T; x++) {
             const row = Math.floor((y - 4) / 4), bx = (x + (row % 2) * 4) % 8;
             const mortar = (y - 4) % 4 === 3 || bx === 0;
-            P(x, y, mortar ? '#1a2238' : y < 8 ? '#5a6890' : y < 12 ? '#4a5880' : '#3c4870');
+            P(x, y, mortar ? L.seam : L.face[y < 8 ? 0 : y < 12 ? 1 : 2]);
           }
-          for (let x = 0; x < T; x++) { P(x, 3, '#7888b8'); P(x, 15, '#141a2c'); }
+          for (let x = 0; x < T; x++) { P(x, 3, L.lip); P(x, 15, L.foot); }
+          wallDetail(P, L, v, extra);
         }
         break; }
       case 'v':
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, '#05060a');
-        if (mask[1] !== '1') for (let x = 0; x < T; x++) { P(x, 0, '#48548a'); P(x, 1, '#2a3550'); P(x, 2, '#151a28'); }
+        if (mask[1] !== '1') for (let x = 0; x < T; x++) { P(x, 0, dungeonLook().lo); P(x, 1, dungeonLook().id === 'b' ? '#1c2a24' : '#2a3550'); P(x, 2, '#151a28'); }
         break;
       default: return null;
     }
     if (shadow) for (let y = 0; y < 3; y++) for (let x = 0; x < T; x++) P(x, y, '#000000', 70 - y * 20);
   });
+}
+// ruby arches round the doorways and along the palace walls; moss, drips and old runes in the Barrow
+function wallDetail(P, L, v, extra) {
+  const col = (x0, hi) => { for (let y = 0; y < T; y++) for (let k = 0; k < 4; k++) P(x0 + k, y, k === hi ? RUBY_C[2] : k === 3 - hi ? RUBY_C[3] : RUBY_C[1]); for (let k = -1; k < 5; k++) { P(x0 + k, 2, '#e0b84a'); P(x0 + k, 14, '#c9a24a'); } };
+  if (L.id === 'p') {
+    if (extra === 'e') return col(12, 0);
+    if (extra === 'w') return col(0, 0);
+    if (v === 1 && !extra) for (let y = 4; y < 14; y++) for (let x = 3; x < 13; x++) {   // a small pointed window
+      const d = Math.abs(x - 7.5), top = 4 + Math.max(0, d - 1.5); if (y < top) continue;
+      P(x, y, d > 3.6 || y < top + 1.2 ? RUBY_C[d > 3.6 && x < 8 ? 2 : 1] : y > 12 ? '#e0b84a' : d < 0.6 ? '#1a2a5a' : (x + y) % 3 ? '#3a62c0' : '#7a3ab0');
+    }
+    else for (let x = v; x < T; x += 5) for (let k = 0; k < 2 + (x * 3 + v) % 3; k++) P(x, 4 + k, '#ffffff');   // icicles
+  } else if (L.id === 'b') {
+    for (let x = 0; x < T; x++) { const h = (x * 7 + v * 11) % 9; if (h < 5) for (let k = 0; k < (h % 3) + (v % 2); k++) P(x, 3 + k, k ? '#3f6232' : '#6a9a4a'); }
+    if (v === 2) for (const [x, y] of [[7, 6], [7, 7], [7, 8], [7, 9], [7, 10], [7, 11], [8, 7], [9, 8], [8, 9], [6, 9], [5, 8]]) P(x, y, '#8fc0a0');   // a worn rune
+    if (v === 3) for (let y = 7; y < 15; y++) P(11, y, y % 3 ? '#2c4a4c' : '#5f9a94');   // water running down
+  }
+}
+// a bush, a flower or a lone tree standing in the muck stands on muck, not on its own little lawn (read from the map, so chopping changes nothing around it)
+function inMuck(tx, ty) {
+  const rows = G.map && G.map.rows; if (!rows || !G.map.outdoor) return false;
+  let n = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if ((x || y) && (rows[ty + y] || '')[tx + x] === '%') n++;
+  return n >= 3;
 }
 // wall/pit/etc. masks use their own neighbor rule
 function tileMaskFor(c, tx, ty) {
@@ -710,9 +773,13 @@ function drawTileArt(c, ox, oy, tx, ty) {
   const v = hash(tx, ty) % 4;
   const animated = '~wUi'.includes(c) || c === 'f';
   const frame = animated ? Math.floor(G.t * (c === 'f' ? 2 : 4)) % 8 : 0;
-  const key = `${c}|${v}|${mask}|${k.shadow}|${frame}|${snowy ? 1 : 0}|${dungeon ? 1 : 0}|${G.map.arena ? 1 : 0}|${G.map.interior ? 1 : G.map.dark ? 2 : 0}`;
+  let extra = '';
+  if (dungeon && '_iO'.includes(c)) extra = (tx + ty) % 2 + carpetAt(tx, ty);
+  else if (dungeon && c === 'W' && mask[0] !== '1') { const open = x => !'Wt'.includes(tile(x, ty)); extra = (open(tx - 1) ? 'w' : '') + (open(tx + 1) ? 'e' : ''); }
+  else if ('bfT'.includes(c) && inMuck(tx, ty)) { extra = 'muck'; drawTileSnes('%', ox, oy, tx, ty); }
+  const key = `${c}|${v}|${mask}|${k.shadow}|${frame}|${extra}|${dungeon ? dungeonLook().id : ''}|${snowy ? 1 : 0}|${G.map.arena ? 1 : 0}|${G.map.interior ? 1 : G.map.dark ? 2 : 0}`;
   let img = TILE_CACHE.get(key);
-  if (img === undefined) { img = renderTile(c, v, mask, k.shadow, frame, snowy, dungeon); TILE_CACHE.set(key, img); }
+  if (img === undefined) { img = renderTile(c, v, mask, k.shadow, frame, snowy, dungeon, extra); TILE_CACHE.set(key, img); }
   if (!img) return false;
   ctx.drawImage(img, ox, oy);
   return true;
@@ -725,7 +792,7 @@ function drawDungeonLight() {
   const g = LIGHT.getContext('2d'), p = G.player;
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH);
   const red = G.map.redeye;
-  g.fillStyle = red ? 'rgba(6,2,10,0.74)' : 'rgba(4,6,24,0.5)'; g.fillRect(0, 0, VW, VH);
+  g.fillStyle = red ? 'rgba(6,2,10,0.74)' : dungeonLook().dark; g.fillRect(0, 0, VW, VH);
   g.globalCompositeOperation = 'destination-out';
   const hole = (x, y, r) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
   hole(p.x - G.cam.x, p.y - G.cam.y - 6, red ? 68 : 96);

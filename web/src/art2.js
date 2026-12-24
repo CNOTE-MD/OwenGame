@@ -10,8 +10,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
   return makeTile((P) => {
     const fill = (col) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, col); };
     const rect = (x, y, w, h, col, a) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) P(xx, yy, col, a); };
-    const slab = () => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#7888b8' : lx === 7 || ly === 7 ? '#48548a' : '#6070a0'); } };
-    const wallTop = () => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, (x + y * 3) % 7 === 0 ? '#222c48' : '#2a3656'); };
+    const look = dungeonLook(), slab = () => dungeonFloor(P, v, (tx + ty) % 2, look), wallTop = () => dungeonWallTop(P, look);
     const cliff = () => {
       for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const band = (y + Math.floor((x + v * 3) / 6) * 2) % 6; P(x, y, band === 0 ? '#c09868' : band === 1 ? '#5a3c22' : band === 2 ? '#7a5634' : '#94704a'); }
     };
@@ -29,7 +28,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
       case 'L': case 'K': {   // wooden door in the wall: small-key lock, or the ornate boss door
         wallTop();
         const boss = c === 'K';
-        rect(1, 1, 14, 15, boss ? '#c9a227' : '#7888b8'); rect(0, 0, 16, 1, OUTLINE);
+        rect(1, 1, 14, 15, boss ? '#c9a227' : look.id === 'p' ? '#b0142c' : look.hi); rect(0, 0, 16, 1, OUTLINE);
         rect(2, 2, 12, 14, boss ? '#5a2a6a' : '#7a4a22');
         for (let x = 2; x < 14; x += 3) rect(x, 2, 1, 14, boss ? '#3a1848' : '#5a3418');
         rect(2, 5, 12, 1, '#3a3a4a'); rect(2, 12, 12, 1, '#3a3a4a');
@@ -42,7 +41,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
         break; }
       case 'h':     // shutter: iron bars when closed, plain floor when open
         if (extra === 'o') { slab(); break; }
-        wallTop(); rect(0, 0, 16, 2, '#7888b8');
+        wallTop(); rect(0, 0, 16, 2, look.hi);
         for (let x = 1; x < 16; x += 4) { rect(x, 2, 2, 14, '#9aa0b4'); rect(x, 2, 1, 14, '#d0d4e0'); rect(x + 2, 2, 1, 14, '#141a2c'); }
         rect(0, 8, 16, 2, '#6a7088'); rect(0, 8, 16, 1, '#b0b6c8');
         break;
@@ -51,7 +50,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
         if (extra === 'u') {
           rect(1, 1, 14, 14, OUTLINE); rect(2, 2, 12, 9, '#f08a2a'); rect(2, 2, 12, 2, '#ffc070'); rect(2, 11, 12, 3, '#9c4f0d');
           rect(5, 4, 6, 5, '#e07b1a'); rect(6, 5, 4, 3, '#ffb15c');
-        } else { rect(2, 2, 12, 12, '#cf6f12'); rect(3, 3, 10, 10, '#6070a0'); rect(3, 3, 10, 1, '#48548a'); }
+        } else { rect(2, 2, 12, 12, '#cf6f12'); rect(3, 3, 10, 10, look.floor); rect(3, 3, 10, 1, look.lo); }
         break;
       case 'E': {   // cave mouth in the cliff
         cliff();
@@ -167,7 +166,7 @@ function drawTileB(c, ox, oy, tx, ty) {
   const frame = c === 't' || c === 'p' ? Math.floor(G.t * 9) % 4 : c === 'l' ? Math.floor(G.t * 4) % 8 : c === 'X' ? Math.floor(G.t * 3) % 4 : 0;
   const extra = c === 'h' ? (shutterClosed(tx, ty) ? 'c' : 'o') : c === 'G' ? (gatesDown() ? 'd' : 'u') : '';
   const nbKey = 'YrVZQCk'.includes(c) ? [tile(tx, ty - 1), tile(tx, ty + 1), tile(tx - 1, ty), tile(tx + 1, ty)].join('') + (ty === 0 ? 't' : '') + (tx % 5) + (tx % 4) + G.mapId : '';
-  const key = `B${c}|${v}|${frame}|${extra}|${snowy ? 1 : 0}|${nbKey}`;
+  const key = `B${c}|${v}|${frame}|${extra}|${'tLKhG'.includes(c) ? dungeonLook().id + (tx + ty) % 2 : ''}|${snowy ? 1 : 0}|${nbKey}`;
   let img = TILE_CACHE.get(key);
   if (img === undefined) { img = renderTileB(c, v, frame, extra, tx, ty, snowy); TILE_CACHE.set(key, img); }
   ctx.drawImage(img, ox, oy);
