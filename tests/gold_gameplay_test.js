@@ -101,6 +101,11 @@ const path = require('path');
   await check('hearts refill between waves', await ev(() => { G.player.hp = 1; endWave(); return G.player.hp === G.save.maxHp; }));
   await check('Penguin Knights wait until wave 8', await ev(() => [1, 5, 6, 7].every(w => waveSpec(w).knightChance === 0) && waveSpec(8).knightChance > 0 && waveSpec(15).knightChance < 0.06));
   await check('the King\'s waves are a step up, not a wall: fewer minions, and his health climbs 12, 16, 20', await ev(() => { const hp = [5, 10, 15].map(w => { A.wave = w; G.ents = []; arenaSpawn('king', 200, 200, true); return G.ents[0].hp; }); G.ents = []; return hp.join() === '12,16,20' && waveSpec(5).every > waveSpec(4).every && waveSpec(9).touchAdd === 0 && waveSpec(10).touchAdd === 1; }));
+  await check('PAUSE: a tap on the screen goes on, and quitting takes a second press and keeps the best wave', await ev(() => {
+    localStorage.removeItem(ARENA_BEST_KEY); startArena(); G.talk = null; A.wave = 6; nextWave(); H.press('menu'); const paused = G.state === 'arenapause';
+    H.press('tap'); const tapped = G.state === 'play'; H.press('menu'); H.press('b'); const asked = G.state === 'arenapause'; H.press('b'); const twice = G.state === 'arenapause';
+    H.press('a'); const on = G.state === 'play'; H.press('menu'); H.press('b'); H.step(0.5); H.press('b');
+    return paused && tapped && asked && twice && on && G.state === 'title' && arenaBest() === 7; }));
   const hit = d => ev(d => { setDifficulty(d, true); startArena(); G.talk = null; nextWave(); G.player.inv = 0; const hp = G.player.hp; hurtPlayer(2, null); const r = [hp - G.player.hp, isEasy()]; setDifficulty('normal', true); return r; }, d);
   await check('MODE: EASY counts in the Arena: hits cost half', (await hit('easy')).join() === '1,true' && (await hit('normal')).join() === '2,false');
   await check('the Magnet Rune earns its price: more hearts drop', await ev(() => { startArena(); G.talk = null; nextWave(); const n = m => { A.owned.magnet = m; let h = 0; for (let i = 0; i < 4000; i++) { G.ents = []; arenaKill({ type: 'penguin', x: 0, y: 0 }); h += G.ents.filter(e => e.what === 'heart').length; } G.ents = []; return h; }; const none = n(0), three = n(3); return three > none * 2 && !LEVEL_UPS.some(l => /Pickup/.test(l.name)); }));
@@ -111,6 +116,28 @@ const path = require('path');
   await check(`Homing Jon hits and comes straight home (${homed.t.toFixed(2)} s, a plain throw ${plain.t.toFixed(2)} s)`, homed.dmg > 0 && homed.t < 0.5 && homed.t < plain.t);
   await check('...still reaches the palace crystal across the pit, which a plain throw cannot', await ev(() => { const r = [false, true].map(h => { H.fresh(['intro:cavern']); G.save.items.homing = h; H.go('cavern', 20, 22); H.clear(); G.player.fx = 0; G.player.fy = -1; edge.b = true; H.step(1.5); return flag('cavern:gates'); }); return !r[0] && r[1]; }));
   await check('...and at level 7 still ricochets to a second foe, then comes home', await ev(() => { H.fresh(); G.save.items.homing = true; G.save.jon.lvl = 7; H.go('overworld', 20, 22); H.clear(); const p = G.player; p.fx = 1; p.fy = 0; const a = makeEnemy('penguin', p.x + 40, p.y), c = makeEnemy('penguin', p.x + 40, p.y + 60); for (const e of [a, c]) { e.hp = 6; e.speed = 0; G.ents.push(e); } edge.b = true; H.step(1.2); return a.hp < 6 && c.hp < 6 && G.jon.mode === 'follow'; }));
+
+  // ---- SWING always answers ----
+  const field = `H.fresh(); H.go('overworld', 20, 22); H.clear(); let n = 0; const p = G.player, s0 = G.jon.swing; G.jon.swing = a => { n++; s0(a); };`;
+  const run = body => pg.evaluate(`(() => { ${field} ${body} })()`);
+  await check('mashing SWING at 4 and 6 a second keeps Jon swinging with no dead presses', await run(`H.step(3, i => { if (i % 15 === 0) edge.a = true; }); const four = n; n = 0; H.step(5, i => { if (i % 10 === 0) edge.a = true; }); return four === 12 && n >= 24;`));
+  await check('one press is one swing', await run(`H.press('a'); H.step(1); return n === 1;`));
+  await check('SWING calls a thrown Jon back, and he swings when he lands', await run(`p.fx = 1; p.fy = 0; H.press('b'); H.step(0.3); const out = G.jon.mode === 'out'; H.press('a'); const back = G.jon.mode === 'back' && G.jon.called; let t = 0; while (!n && t < 1) { H.step(1 / 60); t += 1 / 60; } H.step(0.8); return out && back && t < 0.3 && n === 1;`));
+  await check('...but a mash right after the throw does not spoil it', await run(`p.fx = 1; p.fy = 0; H.press('b'); H.press('a'); H.step(0.05); return G.jon.mode === 'out' && !G.jon.called;`));
+  await check('...and never calls Homing Jon off the palace crystal', await ev(() => { H.fresh(['intro:cavern']); G.save.items.homing = true; H.go('cavern', 20, 22); H.clear(); G.player.fx = 0; G.player.fy = -1; H.press('b'); H.step(1.5, i => { if (i % 10 === 0) edge.a = true; }); return flag('cavern:gates'); }));
+  await check('no stray swing after a conversation: neither the press that opened it nor the one that closed it', await run(`H.press('a'); H.step(0.1); H.press('a'); n = 0; say([['Jon', 'Hi.']]); H.step(0.5); H.press('a'); if (G.state === 'talk') H.press('a'); const closed = G.state === 'play'; H.step(1); return closed && n === 0;`));
+  await check('...nor after talking to someone, or after the gear menu', await run(`const e = { x: p.x, y: p.y + 14, kind: 'sign', solid: true, talk: true, def: { text: 'nothing' } }; G.ents.push(e); p.fx = 0; p.fy = 1; H.press('a'); H.step(0.6); for (let i = 0; i < 9 && G.state === 'talk'; i++) { H.press('a'); H.step(0.1); } const talked = G.state === 'play'; G.ents = G.ents.filter(o => o !== e); H.step(0.5); const a = n; H.press('a'); H.step(0.05); H.press('a'); n = 0; H.press('menu'); H.step(0.3); H.press('menu'); H.step(0.5); return talked && a === 0 && n === 0;`));
+  await check('the spin charge fires once, with no extra swing', await run(`G.save.jon.lvl = 3; let spins = 0, was = ''; keys.KeyZ = true; H.press('a'); H.step(0.9); keys.KeyZ = false; H.step(1, () => { if (G.jon.mode === 'spin' && was !== 'spin') spins++; was = G.jon.mode; }); return n === 1 && spins === 1;`));
+
+  // ---- the mix ----
+  const mix = await ev(async () => {
+    const render = async (sec, f) => { const oc = new OfflineAudioContext(1, 48000 * sec, 48000), ac = Sound.ac, m = Sound.muted; Sound.ac = oc; Sound.muted = false; f(oc); const d = (await oc.startRendering()).getChannelData(0); Sound.ac = ac; Sound.muted = m; let pk = 0, loud = 0, sum = 0; for (const v of d) { pk = Math.max(pk, Math.abs(v)); sum += v * v; } for (let i = 0; i + 2400 < d.length; i += 480) { let s = 0; for (let j = i; j < i + 2400; j++) s += d[j] * d[j]; loud = Math.max(loud, s / 2400); } return { pk, loud: 10 * Math.log10(loud), avg: 10 * Math.log10(sum / d.length) }; };
+    const song = await render(8, oc => { const c = Music.compile('palace'), keep = [Music.bus, Music.name, Music.noise]; Music.name = 'palace'; Music.noise = null; Music.bus = oc.createGain(); Music.bus.gain.value = MUSIC_LEVEL * c.gain; Music.bus.connect(Sound.out()); for (const e of c.ev) if (e.t < 7.5) Music.note(e, e.t); [Music.bus, Music.name, Music.noise] = keep; });
+    const hit = await render(1, () => Sound.play('hit')), pile = await render(2, () => { for (let i = 0; i < 25; i++) for (const n of ['hit', 'kill', 'clank', 'thunder']) Sound.play(n); });
+    return { song, hit, pile };
+  });
+  await check(`a hit (${mix.hit.loud.toFixed(1)} dB) is heard over the loudest song (${mix.song.avg.toFixed(1)} dB)`, mix.hit.loud > mix.song.avg && mix.song.pk < 1);
+  await check('a hundred sounds at once never clip', mix.pile.pk > 0.8 && mix.pile.pk <= 1);
 
   // ---- the story's numbers ----
   await check('kills fill the rune meter with any rune, not only Thunder', await ev(() => { const r = [null, 'fire', 'thunder'].map(id => { H.fresh(); if (id) G.save.items[id] = true; H.go('overworld', 8, 34); H.clear(); G.save.rune = 0; for (let i = 0; i < 4; i++) { const e = makeEnemy('penguin', G.player.x + 60, G.player.y); G.ents.push(e); killEnemy(e); } return G.save.rune; }); return r[0] === 0 && r[1] >= 4 && r[2] >= 4; }));

@@ -7897,7 +7897,7 @@ function drawThing(e) {
 const ARENA_WAVES = 20;
 const ARENA_BEST_KEY = 'jontuka-arena-best';
 const A = { wave: 0, t: 0, len: 0, spawnT: 0, kills: 0, xp: 0, lvl: 1, pendingLv: 0, owned: {}, cards: [], sel: 0,
-  rerolls: 0, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], regenT: 0, frostT: 0, marks: [], won: false, choices: [], guard: 0, guardT: 0 };
+  rerolls: 0, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], regenT: 0, frostT: 0, marks: [], won: false, choices: [], guard: 0, guardT: 0, quitAsk: false, quitT: 0 };
 
 const ARENA_CARDS = [
   { id: 'orbit', name: 'Ghost Jon', desc: 'A ghost axe circles you', price: 30, max: 4, apply: () => { A.orbit++; } },
@@ -8140,6 +8140,7 @@ function rollCards() {
 const rerollCost = () => 3 + A.wave + A.rerolls * 2;
 
 function leaveArena() {
+  A.quitAsk = false;
   G.mode = 'story'; G.st = baseStats(); G.state = 'title'; G.titleOpts = null;
   G.menuSel = titleOptions().findIndex(o => o.id === 'arena');   // ready for another go
 }
@@ -8174,8 +8175,12 @@ function updateArenaMenus() {
     return;
   }
   if (G.state === 'arenapause') {
-    if (just('menu') || just('a')) G.state = 'play';
-    if (just('b')) leaveArena();
+    if (A.quitAsk) A.quitT += 1 / 60;
+    if (just('menu') || just('a') || just('tap')) { A.quitAsk = false; G.state = 'play'; return; }
+    if (just('b')) {   // quitting ends the run, so it takes a second press (a double tap is not one)
+      if (!A.quitAsk) { A.quitAsk = true; A.quitT = 0; Sound.play('clank'); }
+      else if (A.quitT > 0.4) { recordBest(A.wave); leaveArena(); }
+    }
     return;
   }
   if (G.state === 'arenaover') {
@@ -8183,11 +8188,11 @@ function updateArenaMenus() {
   }
 }
 
+function recordBest(wave) { try { if (wave > arenaBest()) localStorage.setItem(ARENA_BEST_KEY, String(wave)); } catch (e) {} }
 function arenaOver(won) {
   A.won = won;
   G.state = 'arenaover'; guardMenu();
-  const reached = won ? ARENA_WAVES : A.wave;
-  try { if (reached > arenaBest()) localStorage.setItem(ARENA_BEST_KEY, String(reached)); } catch (e) {}
+  recordBest(won ? ARENA_WAVES : A.wave);
   Sound.play(won ? 'secret' : 'hurt');
 }
 
@@ -8282,7 +8287,8 @@ function drawArenaMenus() {
     const owned = Object.entries(A.owned).map(([id, n]) => ARENA_CARDS.find(c => c.id === id).name + (n > 1 ? ' x' + n : ''));
     text('BUILD', 16, 92, '#ffd84a');
     wrap(owned.join(', ') || 'Nothing yet', 222).slice(0, 9).forEach((l, i) => text(l, 16, 106 + i * 11, '#cfe', 'left', false));
-    text(forTouch('Enter: resume   X: quit to title'), 16, 208, '#8a8ab0', 'left', false);
+    if (A.quitAsk) text(`End this run? ${BTN.b} again: quit`, 16, 208, '#ffd84a', 'left', false);
+    else text(forTouch('Enter: resume   X: quit to title'), 16, 208, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'arenaover') {
