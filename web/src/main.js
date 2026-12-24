@@ -93,7 +93,7 @@ function update(dt) {
       if (just('down')) { G.menuSel = (G.menuSel + 1) % opts.length; G.confirmErase = false; Sound.play('menu'); }
       G.menuSel = clamp(G.menuSel, 0, opts.length - 1);
       const tapped = tappedRow(222 - (14 + opts.length * 13) - 12 + 5, 13, opts.length);
-      if (tapped >= 0 && tapped !== G.menuSel) { G.menuSel = tapped; G.confirmErase = false; }
+      if (tapped >= 0 ? tapped !== G.menuSel : just('tap')) { if (tapped >= 0) G.menuSel = tapped; G.confirmErase = false; }
       if (just('a') || just('menu') || tapped >= 0) {
         G.titleOpts = null;
         const o = opts[G.menuSel];
@@ -102,8 +102,9 @@ function update(dt) {
         if (o.id === 'mode') { setDifficulty(defaultDiff() === 'easy' ? 'normal' : 'easy'); G.titleOpts = null; return; }   // return, not break: nothing below may run on the title screen
         if (o.id === 'continue') continueGame();
         else if (o.id === 'new') {
-          if (readSave() && !G.confirmErase) { G.confirmErase = true; return; }
-          try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+          // a double tap is not a yes, and the old save stays until the new game first saves (after the flight)
+          if (readSave() && !G.confirmErase) { G.confirmErase = true; G.confirmAt = performance.now(); Sound.play('clank'); return; }
+          if (G.confirmErase && performance.now() - G.confirmAt < 900) return;
           newGame();
         }
       }
@@ -224,6 +225,7 @@ function frame(now) {
   try { runFrame(now); } catch (err) { console.error(err); }   // fixed 60 Hz steps; see tech.js
   requestAnimationFrame(frame);
 }
-(document.fonts && document.fonts.load ? document.fonts.load('8px "Press Start 2P"').catch(() => {}) : Promise.resolve())
-  .then(() => requestAnimationFrame(t => { last = t; frame(t); }));
+requestAnimationFrame(t => { last = t; frame(t); });
+// the page's own lettering (the game draws its own font): fetched after the game is running, so weak Wi-Fi never holds the game up
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap'; document.head.appendChild(l); }
 window.__game = G;

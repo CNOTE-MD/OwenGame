@@ -143,7 +143,11 @@ function tapMenu() {
   }
   if (page === 0 && x > 170 && y > 131 && y < 156) { if (y < 144) openOptions(); else toggleDifficulty(); return true; }
   const pickRow = (y0, h, n) => { const i = Math.floor((y - y0) / h); return x > 14 && x < 242 && i >= 0 && i < n ? i : -1; };
-  if (page === 3) { const i = pickRow(49, 10, jukeList().length); if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
+  if (page === 3) {
+    const n = jukeList().length, top = jukeTop(n);
+    if (y < 49 && x > 170 && top > 0) { G.jukeTop = Math.max(0, top - JUKE_ROWS); G.jukeSel = clamp(G.jukeSel, G.jukeTop, G.jukeTop + JUKE_ROWS - 1); Sound.play('menu'); return true; }                 // "more", up and down
+    if (y >= 189 && y < 203 && x > 170 && top + JUKE_ROWS < n) { G.jukeTop = Math.min(n - JUKE_ROWS, top + JUKE_ROWS); G.jukeSel = clamp(G.jukeSel, G.jukeTop, G.jukeTop + JUKE_ROWS - 1); Sound.play('menu'); return true; }
+    const k = pickRow(49, 10, Math.min(JUKE_ROWS, n)), i = k < 0 ? -1 : top + k; if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
   if (page === 4) { const i = pickRow(75, 24, SPELL_ORDER.length); if (i < 0) return false; const k = knownSpells().indexOf(SPELL_ORDER[i]); if (k >= 0) { G.spellSel = k; edge.a = true; updateSpellsPage(); edge.a = false; } return true; }
   if (page === 5) {
     const n = bagEntries().length, top = bagTop(n);
@@ -250,7 +254,7 @@ function drawTitle() {
     if (sel) text('▶', VW / 2 - 52, y, '#ffd84a', 'left', false);
     text(o.label, VW / 2 - 42, y, o.disabled ? '#55577a' : sel ? '#ffd84a' : '#f6f0dc', 'left', true);
   });
-  if (G.confirmErase) text('Pick NEW GAME again to erase your save', VW / 2, 220, '#ff8a8a', 'center', 'outline');
+  if (G.confirmErase) { R(20, 104, 216, 34, '#0a0812'); drawPanel(22, 106, 212, 30, { plain: true, field: '#5a1420', top: '#7a2030' }); text('This ERASES your saved game!', VW / 2, 119, '#ffffff', 'center', false); text('Pick NEW GAME again if you are sure.', VW / 2, 130, '#ffd0d0', 'center', false); }
   else { const best = G.titleBest || 0; if (best) text('Arena best: wave ' + best, VW - 6, 220, '#a79fc4', 'right', true); }
 }
 function titleOptions() {
