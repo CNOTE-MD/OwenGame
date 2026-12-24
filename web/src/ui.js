@@ -119,7 +119,7 @@ function objective() {
   if (!flag('met_astrid') && (!flag('exchanged') || flag('d1done'))) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
   if (!flag('exchanged') && !flag('d1done')) return 'Chapter 2: find the subway station south-west of the airstrip. Exchange your dollars for kroner.';
   if (flag('giant_woke') && !flag('log_chopped')) return 'Chapter 2: the log was the Forest Giant of the North. Dodge the club. When it sticks in the muck, chop him. Fire burns him.';
-  if (!flag('log_chopped') && !flag('d1done')) return flag('forest_arrival') ? 'Chapter 2: take a taxi to the Muck Forest. Trudge east. Something is in the way.' : 'Chapter 2: take the taxi in the subway station to the Muck Forest. It costs 20 kroner.';
+  if (!flag('log_chopped') && !flag('d1done')) return flag('forest_arrival') ? 'Chapter 2: trudge east through the Muck Forest. Something is in the way. (The taxi goes there.)' : 'Chapter 2: take the taxi in the subway station to the Muck Forest. It costs 20 kroner.';
   if (!s.items.homing && !flag('d1done')) return 'Chapter 2: Jjorvic Palace is through the deep forest, east of the Muck Forest. Find the treasure behind the Penguin Knight.';
   if (!flag('d1done')) return 'Chapter 2: destroy Jjorvic Palace. Whatever rules it sits on the throne at the top.';
   if (!flag('d2done')) {
