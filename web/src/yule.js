@@ -39,5 +39,5 @@ if (YULE) {
     if (!flag('yule_gift')) { R(x + 7, y + 1, 8, 7, '#0a0812'); R(x + 8, y + 2, 6, 5, '#2f8a4a'); R(x + 10, y + 2, 2, 5, '#ffd84a'); R(x + 9, y, 4, 2, '#ffd84a'); }
   };
   const _drawTitleY = drawTitle;
-  drawTitle = function () { _drawTitleY(); text('GOD JUL!', VW / 2, 137, '#ff8a7a', 'center', 'outline'); };
+  drawTitle = function () { _drawTitleY(); if (!G.confirmErase) text('GOD JUL!', VW / 2, 137, '#ff8a7a', 'center', 'outline'); };
 }

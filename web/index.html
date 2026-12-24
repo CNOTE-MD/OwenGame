@@ -15,7 +15,6 @@
 <title>Jöntuka</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   /* Layout: one centered 8:7 game screen, a short key legend under it, touch pad only on touch devices. */
   :root {
@@ -71,6 +70,10 @@
   body.theater .stick, body.theater .ab .btn { opacity: 0.55; }
   body.theater .stick.on, body.theater .ab .btn.on { opacity: 0.95; }
   body.theater #exitfs { display: block; position: fixed; top: max(8px, env(safe-area-inset-top, 0px)); right: 8px; opacity: 0.6; z-index: 2; }
+  body.theater #exitfs { min-width: 44px; min-height: 44px; }
+  /* while people talk, the buttons that do nothing then step back so they don't cover the words */
+  body.theater.talking .ab .btn:not([data-a="a"]):not([data-a="b"]) { opacity: 0.12; }
+  canvas:focus { outline: none; }
   #exitfs { display: none; }
   /* Jon's pop-up lines. With the device upright in the full-window layout there is empty space above
      the game screen, so his bubble goes there instead of over the game. */
@@ -111,6 +114,7 @@
   .row.wrap { flex-wrap: wrap; }
   .grow { flex: 1; }
   .line { display: grid; grid-template-columns: minmax(84px, 130px) 1fr auto; gap: 6px; align-items: start; }
+  .script input, .script textarea { font-size: 16px !important; }   /* under 16px an iPhone zooms the page in */
   .line input, .line textarea, .ptitle { background: #0f0d1e; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 7px 8px; font: inherit; min-width: 0; }
   .line textarea { resize: vertical; }
   .line input { color: var(--gold); font-weight: 700; }
@@ -3175,11 +3179,12 @@ const stick = { active: false, x: 0, y: 0 };
     for (const k in want) { if (want[k] && !dirs[k]) edge[k] = true; dirs[k] = want[k]; virt[k] = want[k]; }
   };
   const end = e => {
-    if (e.pointerId !== id) return;
+    if (e && e.pointerId !== id) return;
     id = null; base.classList.remove('on'); knob.style.transform = '';
     stick.active = false; stick.x = stick.y = 0;
     for (const k in dirs) { dirs[k] = false; virt[k] = false; }
   };
+  stick.release = () => end(null);
   base.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; base.setPointerCapture(id); base.classList.add('on'); Sound.unlock(); move(e); });
   base.addEventListener('pointermove', e => { if (e.pointerId === id) { e.preventDefault(); move(e); } });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => base.addEventListener(t, end));
@@ -3225,8 +3230,10 @@ window.addEventListener('gamepadconnected', () => setPadNote(true));
 // ---------- full screen / theater ----------
 function enterTheater() {
   document.body.classList.add('theater');
+  // iPad's own full screen closes when a finger drags down, which is what the thumbstick does; the layout already fills the window there
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   const el = document.documentElement;
-  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const req = !coarse && (el.requestFullscreen || el.webkitRequestFullscreen);
   if (req) { try { const r = req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) { /* not allowed here; theater layout still applies */ } }
   cv.focus();
 }
@@ -3255,8 +3262,16 @@ function exitTheater() {
     if (ok) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   } catch (e) { /* no offline copy; the game is unaffected */ }
 })();
-// iOS pauses sound when the app goes to the background; pick it back up on return
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Sound.ac) Sound.unlock(); });
+// Leaving the app (home button, another app, closing the tab): keep what has happened since the last save,
+// and rest the sound; iOS can leave it dead otherwise. Coming back picks it up again.
+function leavingApp() {
+  quickSave(); if (typeof SCRIPT !== 'undefined' && SCRIPT.flush) SCRIPT.flush();
+  if (Sound.ac && Sound.ac.state === 'running') Sound.ac.suspend().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) leavingApp(); else if (Sound.ac) Sound.unlock(); });
+window.addEventListener('pagehide', leavingApp);
+// Safari only lets sound start when a finger lifts, not when it lands
+for (const t of ['pointerup', 'touchend']) window.addEventListener(t, () => Sound.unlock(), true);
 
 function inputVec() {
   if (PAD.active) return { x: PAD.x, y: PAD.y };
@@ -3275,7 +3290,7 @@ window.addEventListener('keydown', e => {
   Sound.unlock();
 });
 window.addEventListener('keyup', e => { if (!typing(e)) keys[e.code] = false; });
-window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in virt) virt[k] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in virt) virt[k] = false; if (stick.release) stick.release(); });
 cv.addEventListener('pointerdown', e => { cv.focus(); Sound.unlock(); edge.tap = true; const r = cv.getBoundingClientRect(); G.tapX = r.width ? (e.clientX - r.left) / r.width : 0.5; G.tapY = r.height ? (e.clientY - r.top) / r.height : 0.5; });
 document.querySelectorAll('.btn[data-a]').forEach(b => {
   const a = b.dataset.a;
@@ -3684,10 +3699,27 @@ function writeSave() {
   if (G.mode === 'arena') return;
   const s = G.save, p = G.player;
   if (p) { s.x = p.x; s.y = p.y; s.hp = p.hp; s.map = G.mapId; }
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* storage blocked: progress lives for this visit only */ }
+  storeSave(s);
 }
+function storeSave(s) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); }
+  catch (e) { if (!G.noStore) { G.noStore = true; G.banner = 'THIS DEVICE IS NOT SAVING'; G.bannerT = 6; } }   // storage full or blocked: say so once
+}
+// everything earned since the last save, but back at that save's spot, so nobody returns in the middle of a fight
+function quickSave() {
+  if (G.mode === 'story' && G.save && G.save.x && (G.state === 'play' || G.state === 'menu')) storeSave(G.save);
+}
+// a damaged save should cost as little as possible: anything of the wrong kind goes back to its starting value
 function readSave() {
-  try { const s = localStorage.getItem(SAVE_KEY); return s ? Object.assign(newSave(), JSON.parse(s)) : null; } catch (e) { return null; }
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!raw || typeof raw !== 'object') return null;
+    const d = newSave(), s = Object.assign({}, d, raw);
+    for (const k in d) if (d[k] !== null && (typeof s[k] !== typeof d[k] || s[k] === null || (typeof d[k] === 'number' && !isFinite(s[k])))) s[k] = d[k];
+    if (!s.jon.perks || typeof s.jon.perks !== 'object') s.jon.perks = {};
+    const M = MAPS[s.map];
+    if (!M || s.x < 0 || s.y < 0 || s.x >= M.rows[0].length * T || s.y >= M.rows.length * T) { s.map = 'overworld'; s.x = 20 * T + 8; s.y = 36 * T + 8; }   // the airstrip
+    return s;
+  } catch (e) { return null; }
 }
 const flag = k => !!G.save.flags[k];
 const setFlag = k => { G.save.flags[k] = true; };
@@ -6254,6 +6286,7 @@ function jonFaceNow() {
 const JCAP = { el: document.getElementById('jonline'), mq: typeof matchMedia === 'function' ? matchMedia('(max-aspect-ratio: 3/4)') : null, x: 128, line: null, tail: -1, on: false };
 const jonCaptionMode = () => !!(JCAP.el && JCAP.mq && JCAP.mq.matches && document.body.classList.contains('theater'));
 function syncJonCaption() {
+  const talking = G.state === 'talk'; if (talking !== JCAP.talking) { JCAP.talking = talking; document.body.classList.toggle('talking', talking); }
   const el = JCAP.el; if (!el) return;
   const show = jonCaptionMode() && JT.t > 0 && !!JT.line && G.state === 'play';
   if (show !== JCAP.on) { JCAP.on = show; el.classList.toggle('on', show); if (!show) JCAP.line = null; }
@@ -8313,7 +8346,11 @@ function tapMenu() {
   }
   if (page === 0 && x > 170 && y > 131 && y < 156) { if (y < 144) openOptions(); else toggleDifficulty(); return true; }
   const pickRow = (y0, h, n) => { const i = Math.floor((y - y0) / h); return x > 14 && x < 242 && i >= 0 && i < n ? i : -1; };
-  if (page === 3) { const i = pickRow(49, 10, jukeList().length); if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
+  if (page === 3) {
+    const n = jukeList().length, top = jukeTop(n);
+    if (y < 49 && x > 170 && top > 0) { G.jukeTop = Math.max(0, top - JUKE_ROWS); G.jukeSel = clamp(G.jukeSel, G.jukeTop, G.jukeTop + JUKE_ROWS - 1); Sound.play('menu'); return true; }                 // "more", up and down
+    if (y >= 189 && y < 203 && x > 170 && top + JUKE_ROWS < n) { G.jukeTop = Math.min(n - JUKE_ROWS, top + JUKE_ROWS); G.jukeSel = clamp(G.jukeSel, G.jukeTop, G.jukeTop + JUKE_ROWS - 1); Sound.play('menu'); return true; }
+    const k = pickRow(49, 10, Math.min(JUKE_ROWS, n)), i = k < 0 ? -1 : top + k; if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
   if (page === 4) { const i = pickRow(75, 24, SPELL_ORDER.length); if (i < 0) return false; const k = knownSpells().indexOf(SPELL_ORDER[i]); if (k >= 0) { G.spellSel = k; edge.a = true; updateSpellsPage(); edge.a = false; } return true; }
   if (page === 5) {
     const n = bagEntries().length, top = bagTop(n);
@@ -8420,7 +8457,7 @@ function drawTitle() {
     if (sel) text('▶', VW / 2 - 52, y, '#ffd84a', 'left', false);
     text(o.label, VW / 2 - 42, y, o.disabled ? '#55577a' : sel ? '#ffd84a' : '#f6f0dc', 'left', true);
   });
-  if (G.confirmErase) text('Pick NEW GAME again to erase your save', VW / 2, 220, '#ff8a8a', 'center', 'outline');
+  if (G.confirmErase) { R(20, 104, 216, 34, '#0a0812'); drawPanel(22, 106, 212, 30, { plain: true, field: '#5a1420', top: '#7a2030' }); text('This ERASES your saved game!', VW / 2, 119, '#ffffff', 'center', false); text('Pick NEW GAME again if you are sure.', VW / 2, 130, '#ffd0d0', 'center', false); }
   else { const best = G.titleBest || 0; if (best) text('Arena best: wave ' + best, VW - 6, 220, '#a79fc4', 'right', true); }
 }
 function titleOptions() {
@@ -8846,7 +8883,9 @@ function saveLocal() { try { localStorage.setItem('jontuka-script', JSON.stringi
       SCRIPT.edits = edits; applyEdits(); saveLocal(); SCRIPT.status = 'Saved for good. Works on any device.'; renderScript();
     }, () => { clearTimeout(timer); SCRIPT.status = 'Could not reach the save. Edits stay in this browser.'; renderScript(); });
     db.collection('chapter4').onSnapshot(snap => {
-      SCRIPT.ch4 = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p && Array.isArray(p.lines)).sort((a, b) => (a.order || 0) - (b.order || 0));
+      const drafts = SCRIPT.ch4.filter(p => p.draft);   // pages with words not stored yet win over the stored copy
+      SCRIPT.ch4 = snap.docs.map(d => drafts.find(p => p.id === d.id) || { id: d.id, ...d.data() }).filter(p => p && Array.isArray(p.lines));
+      SCRIPT.ch4.push(...drafts.filter(p => !SCRIPT.ch4.includes(p))); SCRIPT.ch4.sort((a, b) => (a.order || 0) - (b.order || 0));
       saveLocal(); renderScript();
     }, () => {});
   }).catch(() => {});
@@ -8868,7 +8907,8 @@ async function storePage(page) {
   if (i >= 0) SCRIPT.ch4[i] = page; else SCRIPT.ch4.push(page);
   saveLocal();
   if (!SCRIPT.db) return;
-  try { await SCRIPT.db.doc('chapter4/' + page.id).set({ order: page.order, title: page.title, lines: page.lines, updatedAt: new Date().toISOString() }); } catch (e) { SCRIPT.status = 'Saved in this browser; the shared save did not take.'; }
+  const sent = JSON.stringify([page.title, page.lines]);
+  try { await SCRIPT.db.doc('chapter4/' + page.id).set({ order: page.order, title: page.title, lines: page.lines, updatedAt: new Date().toISOString() }); if (JSON.stringify([page.title, page.lines]) === sent) delete page.draft; } catch (e) { SCRIPT.status = 'Saved in this browser; the shared save did not take.'; }
 }
 async function removePage(id) {
   SCRIPT.ch4 = SCRIPT.ch4.filter(p => p.id !== id); saveLocal();
@@ -8884,13 +8924,27 @@ function openScript(tab) {
   if (document.body.classList.contains('theater')) exitTheater();
   $('script').hidden = false; renderScript(); $('script').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function closeScript() { SCRIPT.open = false; $('script').hidden = true; cv.focus(); }
+// Nothing typed is ever lost: leaving a page, a tab or the panel (or the app) stores it, Save button or not.
+SCRIPT.flush = () => {
+  if (!SCRIPT.open) return;
+  if (SCRIPT.keep) SCRIPT.keep();
+  if (SCRIPT.tab === 'ch4') {
+    SCRIPT.ch4 = SCRIPT.ch4.filter(p => (p.title || '').trim() || p.lines.some(l => (l.text || '').trim()) || !p.draft);
+    for (const p of SCRIPT.ch4) if (p.draft) { storePage(p); if (!SCRIPT.db) delete p.draft; }
+    saveLocal();
+  }
+};
+function showTab(t) { SCRIPT.flush(); SCRIPT.keep = null; SCRIPT.typing = false; SCRIPT.tab = t; renderScript(); }
+function closeScript() { SCRIPT.flush(); SCRIPT.keep = null; SCRIPT.open = false; $('script').hidden = true; cv.focus(); }
 function draftLines(id) { return (SCRIPT.edits[id] || sceneGet(id, STORY_ORIG) || []).map(l => Array.isArray(l) ? { who: l[0], text: l[1] } : { who: l.who, text: l.text }); }
 function renderScript() {
   const box = $('script'); if (!box || box.hidden) return;
   $('st-status').textContent = SCRIPT.status;
   for (const t of ['scenes', 'ch4', 'notebook', 'music']) $('tab-' + t).setAttribute('aria-selected', SCRIPT.tab === t);
   const body = $('st-body');
+  // a save arriving from elsewhere must not redraw the box someone is typing in
+  const at = document.activeElement; if (SCRIPT.typing && at && body.contains(at) && /^(INPUT|TEXTAREA)$/.test(at.tagName)) return;
+  SCRIPT.typing = false; SCRIPT.keep = null;
   if (SCRIPT.tab === 'ch4') return renderCh4(body);
   if (SCRIPT.tab === 'notebook') return renderNotebookTab(body);
   if (SCRIPT.tab === 'music') return renderMusicTab(body);
@@ -8907,10 +8961,18 @@ function renderScript() {
     `<label class="note"><span>Owen's note <i>(optional: shows on notebook paper after this scene when notes are on)</i></span><textarea id="st-note" rows="2" placeholder="Why I wrote it this way, a secret, a joke…">${esc(NOTES.map[id] || '')}</textarea></label>` +
     `<div class="row wrap"><button class="ghost" id="st-add">+ Add a line</button><span class="grow"></span>${SCRIPT.edits[id] ? '<button class="ghost" id="st-reset">Put back the original</button>' : ''}<button class="ghost" id="st-play">▶ Play it</button><button id="st-save">Save</button></div>`;
   const pull = () => d.forEach((l, i) => { l.who = $('who-' + i).value.trim(); l.text = $('txt-' + i).value; });
-  $('st-back').onclick = () => { SCRIPT.sel = null; renderScript(); };
+  const was = JSON.stringify([d, NOTES.map[id] || '']);
+  const saveScene = async () => {
+    pull(); const note = $('st-note').value, lines = d.filter(l => l.text.trim());
+    const orig = JSON.stringify((sceneGet(id, STORY_ORIG) || []).map(l => [l[0], l[1]]));
+    if (lines.length && (SCRIPT.edits[id] || JSON.stringify(lines.map(l => [l.who, l.text])) !== orig)) await storeScene(id, lines);
+    await storeNote(id, note);
+  };
+  SCRIPT.keep = () => { if (!$('st-note')) return; pull(); if (JSON.stringify([d, $('st-note').value]) !== was) saveScene(); };
+  $('st-back').onclick = () => { SCRIPT.keep(); SCRIPT.keep = null; SCRIPT.sel = null; renderScript(); };
   $('st-add').onclick = () => { pull(); d.push({ who: 'Jon', text: '' }); renderScript(); $('txt-' + (d.length - 1)).focus(); };
   body.querySelectorAll('.x').forEach(b => b.onclick = () => { pull(); d.splice(+b.dataset.i, 1); renderScript(); });
-  $('st-save').onclick = async () => { pull(); const note = $('st-note').value; const lines = d.filter(l => l.text.trim()); SCRIPT.draft = lines; $('st-save').textContent = 'Saving…'; const orig = JSON.stringify((sceneGet(id, STORY_ORIG) || []).map(l => [l[0], l[1]])); if (SCRIPT.edits[id] || JSON.stringify(lines.map(l => [l.who, l.text])) !== orig) await storeScene(id, lines); await storeNote(id, note); renderScript(); flashSaved(); };
+  $('st-save').onclick = async () => { $('st-save').textContent = 'Saving…'; await saveScene(); SCRIPT.draft = d.filter(l => l.text.trim()); SCRIPT.typing = false; renderScript(); flashSaved(); };
   if ($('st-reset')) $('st-reset').onclick = async () => { await storeScene(id, null); SCRIPT.draft = draftLines(id); renderScript(); flashSaved('Original back'); };
   $('st-play').onclick = () => { pull(); playLines(d.filter(l => l.text.trim()).map(l => [l.who, l.text])); };
 }
@@ -8922,10 +8984,11 @@ function renderCh4(body) {
       p.lines.map((l, i) => `<div class="line"><input class="pw" data-i="${i}" value="${esc(l.who || '')}" placeholder="Narration" list="speakers" aria-label="Who, line ${i + 1}"><textarea class="pt" data-i="${i}" rows="2" aria-label="Line ${i + 1}">${esc(l.text || '')}</textarea></div>`).join('') +
       `<div class="row wrap"><button class="ghost padd">+ Add a line</button><span class="grow"></span><button class="ghost pplay">▶ Play it</button><button class="psave">Save page</button></div></section>`).join('') +
     '<div class="row"><button id="ch4-new">+ New page</button></div>';
-  $('ch4-new').onclick = () => { const p = { id: 'p' + Date.now().toString(36), order: Date.now(), title: '', lines: [{ who: '', text: '' }] }; SCRIPT.ch4.push(p); renderScript(); };
+  $('ch4-new').onclick = () => { const p = { id: 'p' + Date.now().toString(36), order: Date.now(), title: '', lines: [{ who: '', text: '' }], draft: true }; SCRIPT.ch4.push(p); SCRIPT.typing = false; renderScript(); };
   body.querySelectorAll('.page').forEach(sec => {
     const p = SCRIPT.ch4.find(x => x.id === sec.dataset.id);
     const pull = () => { p.title = sec.querySelector('.ptitle').value; sec.querySelectorAll('.pw').forEach(w => p.lines[+w.dataset.i].who = w.value.trim()); sec.querySelectorAll('.pt').forEach(t => p.lines[+t.dataset.i].text = t.value); };
+    sec.addEventListener('input', () => { pull(); p.draft = true; saveLocal(); });
     sec.querySelector('.padd').onclick = () => { pull(); p.lines.push({ who: 'Jon', text: '' }); renderScript(); };
     sec.querySelector('.psave').onclick = async () => { pull(); p.lines = p.lines.filter(l => l.text.trim()); if (!p.lines.length) p.lines = [{ who: '', text: '' }]; await storePage(p); renderScript(); flashSaved(); };
     sec.querySelector('.pplay').onclick = () => { pull(); playLines(p.lines.filter(l => l.text.trim()).map(l => [l.who, l.text])); };
@@ -8941,10 +9004,9 @@ function playLines(lines) {
 (function wireScript() {
   const b = $('scriptbtn'); if (b) b.addEventListener('click', () => SCRIPT.open ? closeScript() : openScript());
   const c = $('st-close'); if (c) c.addEventListener('click', closeScript);
-  $('tab-scenes').addEventListener('click', () => { SCRIPT.tab = 'scenes'; renderScript(); });
-  $('tab-ch4').addEventListener('click', () => { SCRIPT.tab = 'ch4'; renderScript(); });
-  $('tab-notebook').addEventListener('click', () => { SCRIPT.tab = 'notebook'; renderScript(); });
-  $('tab-music').addEventListener('click', () => { SCRIPT.tab = 'music'; renderScript(); });
+  for (const t of ['scenes', 'ch4', 'notebook', 'music']) $('tab-' + t).addEventListener('click', () => showTab(t));
+  $('st-body').addEventListener('input', () => { SCRIPT.typing = true; });
+  $('st-body').addEventListener('click', e => { if (e.target.closest('button')) SCRIPT.typing = false; }, true);   // iPad leaves the text box focused when a button is tapped
   const dl = document.createElement('datalist'); dl.id = 'speakers';
   dl.innerHTML = ['Owen', 'Jon', 'Astrid', 'Hank', 'Fluffy', 'Walter', 'Chilly', 'Lars', 'Sven', 'Bjarne', 'Ingrid', 'Penguin King', 'Forest Giant', 'Baron Blubber', 'Knörvic', 'Elf'].map(n => `<option value="${n}">`).join('');
   document.body.appendChild(dl);
@@ -10199,14 +10261,21 @@ const OPTION_ROWS = [
   { name: 'Sound', get: () => (Sound.muted ? 'OFF' : 'ON'), set: () => { Sound.muted = !Sound.muted; }, help: 'Everything. (M)' },
   { name: 'Music', get: () => (Music.on ? 'ON' : 'OFF'), set: () => { Music.on = !Music.on; }, help: 'Just the music. (N)' },
   { name: 'Old TV look', get: () => (G.crt ? 'ON' : 'OFF'), set: () => { G.crt = !G.crt; try { localStorage.setItem('jontuka-crt', G.crt ? '1' : '0'); } catch (e) {} }, help: 'Scan lines, like a 90s TV. (Y)' },
+  { name: 'Save and quit', get: () => '', act: () => quitToTitle(), help: 'Saves, then back to the title and the Arena.' },
 ];
+function quitToTitle() {
+  if (G.mode === 'story' && G.save && G.save.x) writeSave();
+  G.opt = null; G.jukebox = null; G.menuPage = 0; G.state = 'title'; G.menuSel = 0; G.titleOpts = null; G.confirmErase = false; Sound.play('save');
+}
+const OPT_H = 14;   // height of a row
+function setOption(i, side) { const r = OPTION_ROWS[i]; if (r.act) { if (!side) r.act(); return; } r.set(); saveOptions(); Sound.play('menu'); }
 function openOptions() { G.opt = { sel: 0 }; Sound.play('menu'); }
 function updateOptions() {
   const o = G.opt, n = OPTION_ROWS.length;
   if (just('down')) { o.sel = (o.sel + 1) % n; Sound.play('menu'); }
   if (just('up')) { o.sel = (o.sel + n - 1) % n; Sound.play('menu'); }
-  if (just('a') || just('left') || just('right')) { OPTION_ROWS[o.sel].set(); saveOptions(); Sound.play('menu'); }
-  if (just('tap') && G.tapY !== undefined) { const row = Math.floor((G.tapY * VH - 50) / 15); if (row >= 0 && row < n) { o.sel = row; OPTION_ROWS[row].set(); saveOptions(); Sound.play('menu'); } else if (G.tapY * VH > 190) G.opt = null; }
+  if (just('a') || just('left') || just('right')) { setOption(o.sel, !just('a')); if (!G.opt) return; }
+  if (just('tap') && G.tapY !== undefined) { const row = Math.floor((G.tapY * VH - 47) / OPT_H); if (row >= 0 && row < n) { o.sel = row; setOption(row); if (!G.opt) return; } else if (G.tapY * VH > 190) G.opt = null; }
   if (just('c') || just('b') || just('menu')) { G.opt = null; Sound.play('menu'); }
 }
 function drawOptions() {
@@ -10215,8 +10284,8 @@ function drawOptions() {
   text('OPTIONS', 128, 28, '#ffd84a', 'center', 'outline', 2);
   R(16, 38, 224, 1, '#3a3f80');
   OPTION_ROWS.forEach((r, i) => {
-    const y = 60 + i * 15, on = i === G.opt.sel;
-    if (on) { R(16, y - 10, 224, 14, 'rgba(255,216,74,.16)'); text('▶', 20, y, '#ffd84a', 'left', false); }
+    const y = 57 + i * OPT_H, on = i === G.opt.sel;
+    if (on) { R(16, y - 10, 224, OPT_H, 'rgba(255,216,74,.16)'); text('▶', 20, y, '#ffd84a', 'left', false); }
     text(r.name, 34, y, on ? '#ffd84a' : '#f6f0dc', 'left', true);
     text(r.get(), 232, y, on ? '#ffd84a' : '#9be08a', 'right', true);
   });
@@ -10910,7 +10979,7 @@ if (YULE) {
     if (!flag('yule_gift')) { R(x + 7, y + 1, 8, 7, '#0a0812'); R(x + 8, y + 2, 6, 5, '#2f8a4a'); R(x + 10, y + 2, 2, 5, '#ffd84a'); R(x + 9, y, 4, 2, '#ffd84a'); }
   };
   const _drawTitleY = drawTitle;
-  drawTitle = function () { _drawTitleY(); text('GOD JUL!', VW / 2, 137, '#ff8a7a', 'center', 'outline'); };
+  drawTitle = function () { _drawTitleY(); if (!G.confirmErase) text('GOD JUL!', VW / 2, 137, '#ff8a7a', 'center', 'outline'); };
 }
 
 // ===== mymusic.js =====
@@ -11133,13 +11202,16 @@ updateJukebox = function () {
   if (just('a')) { if (mymIs(id) || songFound(id)) { G.jukebox = G.jukebox === id ? null : id; Sound.play('coin'); } else Sound.play('clank'); }
   if (just('c') && mymIs(id)) { mymKeep(id); Sound.play('coin'); }
 };
+// the list stays put under a finger: it only scrolls when the picked song would be off screen
+const JUKE_ROWS = 14;
+function jukeTop(n) { const sel = G.jukeSel || 0; return (G.jukeTop = clamp(clamp(G.jukeTop || 0, sel - JUKE_ROWS + 1, sel), 0, Math.max(0, n - JUKE_ROWS))); }
 drawJukebox = function () {
-  const list = jukeList(), mine = MYM.songs.length, sel = G.jukeSel || 0, ROWS = 14;
+  const list = jukeList(), mine = MYM.songs.length, sel = G.jukeSel || 0, ROWS = JUKE_ROWS;
   R(0, 0, VW, VH, 'rgba(5,5,20,.92)'); drawPanel(8, 8, 240, 208);
   text('◀ MAP', 20, 26, '#8a8ab0', 'left', false); text('JUKEBOX', 128, 26, '#ffe64d', 'center'); text('GEAR ▶', 236, 26, '#8a8ab0', 'right', false);
   const game = list.slice(mine), heard = game.filter(id => songFound(id)).length;
   text(`${heard} of ${game.length} songs found` + (mine ? ` · ${mine} of yours` : ''), 128, 44, '#a79fc4', 'center', false);
-  const top = clamp(sel - Math.floor(ROWS / 2), 0, Math.max(0, list.length - ROWS));
+  const top = jukeTop(list.length);
   list.slice(top, top + ROWS).forEach((id, k) => {
     const i = top + k, y = 57 + k * 10, on = i === sel, my = mymIs(id), got = my || songFound(id), playing = G.jukebox === id;
     const nm = my ? SCORE[id].name : got ? SCORE[id].name.replace(/ \(.*\)$/, '') : '???';
@@ -11148,8 +11220,8 @@ drawJukebox = function () {
     if (playing) { const b = Math.floor(G.t * 8) % 4; text('♪'.repeat(1 + b), 230, y, '#9be08a', 'right', false); }
     else if (my && MYM.keep === id) text('EVERYWHERE', 230, y, '#7fd4ff', 'right', false);
   });
-  if (top > 0) text('▲', 240, 52, '#8a8ab0', 'right', false);
-  if (top + ROWS < list.length) text('▼', 240, 57 + (ROWS - 1) * 10, '#8a8ab0', 'right', false);
+  if (top > 0) text('more ▲', 236, 47, '#c8e8ff', 'right', false);
+  if (top + ROWS < list.length) text('more ▼', 236, 199, '#c8e8ff', 'right', false);
   const c = TOUCH ? btnName('RUNE') : 'C';
   const cur = SCORE[list[sel]], known = cur && cur.by && songFound(list[sel]);
   text(mymIs(list[sel]) ? `${BTN.a} plays · ${c} plays it everywhere` : known ? `by ${cur.by} · played by Jon's band` : mine ? `${BTN.a} plays` : forTouch('Find songs in the world · Z plays'), 128, 210, known ? '#c8e8ff' : '#8a8ab0', 'center', false);
@@ -11169,7 +11241,7 @@ function renderMusicTab(body) {
   f.onchange = () => { const files = f.files; if (files && files.length) mymAddFiles(files); };
   body.querySelectorAll('.mym-play').forEach(b => b.onclick = () => { Sound.unlock(); MYM.preview = MYM.preview === b.dataset.id ? null : b.dataset.id; renderScript(); });
   body.querySelectorAll('.mym-keep').forEach(b => b.onclick = () => { mymKeep(b.dataset.id); renderScript(); });
-  body.querySelectorAll('.mym-rm').forEach(b => b.onclick = () => { mymRemove(b.dataset.id); renderScript(); });
+  body.querySelectorAll('.mym-rm').forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Remove it? Tap again'; return; } mymRemove(b.dataset.id); renderScript(); });
 }
 mymLoad();
 
@@ -11328,7 +11400,7 @@ function update(dt) {
       if (just('down')) { G.menuSel = (G.menuSel + 1) % opts.length; G.confirmErase = false; Sound.play('menu'); }
       G.menuSel = clamp(G.menuSel, 0, opts.length - 1);
       const tapped = tappedRow(222 - (14 + opts.length * 13) - 12 + 5, 13, opts.length);
-      if (tapped >= 0 && tapped !== G.menuSel) { G.menuSel = tapped; G.confirmErase = false; }
+      if (tapped >= 0 ? tapped !== G.menuSel : just('tap')) { if (tapped >= 0) G.menuSel = tapped; G.confirmErase = false; }
       if (just('a') || just('menu') || tapped >= 0) {
         G.titleOpts = null;
         const o = opts[G.menuSel];
@@ -11337,8 +11409,9 @@ function update(dt) {
         if (o.id === 'mode') { setDifficulty(defaultDiff() === 'easy' ? 'normal' : 'easy'); G.titleOpts = null; return; }   // return, not break: nothing below may run on the title screen
         if (o.id === 'continue') continueGame();
         else if (o.id === 'new') {
-          if (readSave() && !G.confirmErase) { G.confirmErase = true; return; }
-          try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+          // a double tap is not a yes, and the old save stays until the new game first saves (after the flight)
+          if (readSave() && !G.confirmErase) { G.confirmErase = true; G.confirmAt = performance.now(); Sound.play('clank'); return; }
+          if (G.confirmErase && performance.now() - G.confirmAt < 900) return;
           newGame();
         }
       }
@@ -11459,8 +11532,9 @@ function frame(now) {
   try { runFrame(now); } catch (err) { console.error(err); }   // fixed 60 Hz steps; see tech.js
   requestAnimationFrame(frame);
 }
-(document.fonts && document.fonts.load ? document.fonts.load('8px "Press Start 2P"').catch(() => {}) : Promise.resolve())
-  .then(() => requestAnimationFrame(t => { last = t; frame(t); }));
+requestAnimationFrame(t => { last = t; frame(t); });
+// the page's own lettering (the game draws its own font): fetched after the game is running, so weak Wi-Fi never holds the game up
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap'; document.head.appendChild(l); }
 window.__game = G;
 
 </script>

@@ -125,7 +125,9 @@ function saveLocal() { try { localStorage.setItem('jontuka-script', JSON.stringi
       SCRIPT.edits = edits; applyEdits(); saveLocal(); SCRIPT.status = 'Saved for good. Works on any device.'; renderScript();
     }, () => { clearTimeout(timer); SCRIPT.status = 'Could not reach the save. Edits stay in this browser.'; renderScript(); });
     db.collection('chapter4').onSnapshot(snap => {
-      SCRIPT.ch4 = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p && Array.isArray(p.lines)).sort((a, b) => (a.order || 0) - (b.order || 0));
+      const drafts = SCRIPT.ch4.filter(p => p.draft);   // pages with words not stored yet win over the stored copy
+      SCRIPT.ch4 = snap.docs.map(d => drafts.find(p => p.id === d.id) || { id: d.id, ...d.data() }).filter(p => p && Array.isArray(p.lines));
+      SCRIPT.ch4.push(...drafts.filter(p => !SCRIPT.ch4.includes(p))); SCRIPT.ch4.sort((a, b) => (a.order || 0) - (b.order || 0));
       saveLocal(); renderScript();
     }, () => {});
   }).catch(() => {});
@@ -147,7 +149,8 @@ async function storePage(page) {
   if (i >= 0) SCRIPT.ch4[i] = page; else SCRIPT.ch4.push(page);
   saveLocal();
   if (!SCRIPT.db) return;
-  try { await SCRIPT.db.doc('chapter4/' + page.id).set({ order: page.order, title: page.title, lines: page.lines, updatedAt: new Date().toISOString() }); } catch (e) { SCRIPT.status = 'Saved in this browser; the shared save did not take.'; }
+  const sent = JSON.stringify([page.title, page.lines]);
+  try { await SCRIPT.db.doc('chapter4/' + page.id).set({ order: page.order, title: page.title, lines: page.lines, updatedAt: new Date().toISOString() }); if (JSON.stringify([page.title, page.lines]) === sent) delete page.draft; } catch (e) { SCRIPT.status = 'Saved in this browser; the shared save did not take.'; }
 }
 async function removePage(id) {
   SCRIPT.ch4 = SCRIPT.ch4.filter(p => p.id !== id); saveLocal();
@@ -163,13 +166,27 @@ function openScript(tab) {
   if (document.body.classList.contains('theater')) exitTheater();
   $('script').hidden = false; renderScript(); $('script').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function closeScript() { SCRIPT.open = false; $('script').hidden = true; cv.focus(); }
+// Nothing typed is ever lost: leaving a page, a tab or the panel (or the app) stores it, Save button or not.
+SCRIPT.flush = () => {
+  if (!SCRIPT.open) return;
+  if (SCRIPT.keep) SCRIPT.keep();
+  if (SCRIPT.tab === 'ch4') {
+    SCRIPT.ch4 = SCRIPT.ch4.filter(p => (p.title || '').trim() || p.lines.some(l => (l.text || '').trim()) || !p.draft);
+    for (const p of SCRIPT.ch4) if (p.draft) { storePage(p); if (!SCRIPT.db) delete p.draft; }
+    saveLocal();
+  }
+};
+function showTab(t) { SCRIPT.flush(); SCRIPT.keep = null; SCRIPT.typing = false; SCRIPT.tab = t; renderScript(); }
+function closeScript() { SCRIPT.flush(); SCRIPT.keep = null; SCRIPT.open = false; $('script').hidden = true; cv.focus(); }
 function draftLines(id) { return (SCRIPT.edits[id] || sceneGet(id, STORY_ORIG) || []).map(l => Array.isArray(l) ? { who: l[0], text: l[1] } : { who: l.who, text: l.text }); }
 function renderScript() {
   const box = $('script'); if (!box || box.hidden) return;
   $('st-status').textContent = SCRIPT.status;
   for (const t of ['scenes', 'ch4', 'notebook', 'music']) $('tab-' + t).setAttribute('aria-selected', SCRIPT.tab === t);
   const body = $('st-body');
+  // a save arriving from elsewhere must not redraw the box someone is typing in
+  const at = document.activeElement; if (SCRIPT.typing && at && body.contains(at) && /^(INPUT|TEXTAREA)$/.test(at.tagName)) return;
+  SCRIPT.typing = false; SCRIPT.keep = null;
   if (SCRIPT.tab === 'ch4') return renderCh4(body);
   if (SCRIPT.tab === 'notebook') return renderNotebookTab(body);
   if (SCRIPT.tab === 'music') return renderMusicTab(body);
@@ -186,10 +203,18 @@ function renderScript() {
     `<label class="note"><span>Owen's note <i>(optional: shows on notebook paper after this scene when notes are on)</i></span><textarea id="st-note" rows="2" placeholder="Why I wrote it this way, a secret, a joke…">${esc(NOTES.map[id] || '')}</textarea></label>` +
     `<div class="row wrap"><button class="ghost" id="st-add">+ Add a line</button><span class="grow"></span>${SCRIPT.edits[id] ? '<button class="ghost" id="st-reset">Put back the original</button>' : ''}<button class="ghost" id="st-play">▶ Play it</button><button id="st-save">Save</button></div>`;
   const pull = () => d.forEach((l, i) => { l.who = $('who-' + i).value.trim(); l.text = $('txt-' + i).value; });
-  $('st-back').onclick = () => { SCRIPT.sel = null; renderScript(); };
+  const was = JSON.stringify([d, NOTES.map[id] || '']);
+  const saveScene = async () => {
+    pull(); const note = $('st-note').value, lines = d.filter(l => l.text.trim());
+    const orig = JSON.stringify((sceneGet(id, STORY_ORIG) || []).map(l => [l[0], l[1]]));
+    if (lines.length && (SCRIPT.edits[id] || JSON.stringify(lines.map(l => [l.who, l.text])) !== orig)) await storeScene(id, lines);
+    await storeNote(id, note);
+  };
+  SCRIPT.keep = () => { if (!$('st-note')) return; pull(); if (JSON.stringify([d, $('st-note').value]) !== was) saveScene(); };
+  $('st-back').onclick = () => { SCRIPT.keep(); SCRIPT.keep = null; SCRIPT.sel = null; renderScript(); };
   $('st-add').onclick = () => { pull(); d.push({ who: 'Jon', text: '' }); renderScript(); $('txt-' + (d.length - 1)).focus(); };
   body.querySelectorAll('.x').forEach(b => b.onclick = () => { pull(); d.splice(+b.dataset.i, 1); renderScript(); });
-  $('st-save').onclick = async () => { pull(); const note = $('st-note').value; const lines = d.filter(l => l.text.trim()); SCRIPT.draft = lines; $('st-save').textContent = 'Saving…'; const orig = JSON.stringify((sceneGet(id, STORY_ORIG) || []).map(l => [l[0], l[1]])); if (SCRIPT.edits[id] || JSON.stringify(lines.map(l => [l.who, l.text])) !== orig) await storeScene(id, lines); await storeNote(id, note); renderScript(); flashSaved(); };
+  $('st-save').onclick = async () => { $('st-save').textContent = 'Saving…'; await saveScene(); SCRIPT.draft = d.filter(l => l.text.trim()); SCRIPT.typing = false; renderScript(); flashSaved(); };
   if ($('st-reset')) $('st-reset').onclick = async () => { await storeScene(id, null); SCRIPT.draft = draftLines(id); renderScript(); flashSaved('Original back'); };
   $('st-play').onclick = () => { pull(); playLines(d.filter(l => l.text.trim()).map(l => [l.who, l.text])); };
 }
@@ -201,10 +226,11 @@ function renderCh4(body) {
       p.lines.map((l, i) => `<div class="line"><input class="pw" data-i="${i}" value="${esc(l.who || '')}" placeholder="Narration" list="speakers" aria-label="Who, line ${i + 1}"><textarea class="pt" data-i="${i}" rows="2" aria-label="Line ${i + 1}">${esc(l.text || '')}</textarea></div>`).join('') +
       `<div class="row wrap"><button class="ghost padd">+ Add a line</button><span class="grow"></span><button class="ghost pplay">▶ Play it</button><button class="psave">Save page</button></div></section>`).join('') +
     '<div class="row"><button id="ch4-new">+ New page</button></div>';
-  $('ch4-new').onclick = () => { const p = { id: 'p' + Date.now().toString(36), order: Date.now(), title: '', lines: [{ who: '', text: '' }] }; SCRIPT.ch4.push(p); renderScript(); };
+  $('ch4-new').onclick = () => { const p = { id: 'p' + Date.now().toString(36), order: Date.now(), title: '', lines: [{ who: '', text: '' }], draft: true }; SCRIPT.ch4.push(p); SCRIPT.typing = false; renderScript(); };
   body.querySelectorAll('.page').forEach(sec => {
     const p = SCRIPT.ch4.find(x => x.id === sec.dataset.id);
     const pull = () => { p.title = sec.querySelector('.ptitle').value; sec.querySelectorAll('.pw').forEach(w => p.lines[+w.dataset.i].who = w.value.trim()); sec.querySelectorAll('.pt').forEach(t => p.lines[+t.dataset.i].text = t.value); };
+    sec.addEventListener('input', () => { pull(); p.draft = true; saveLocal(); });
     sec.querySelector('.padd').onclick = () => { pull(); p.lines.push({ who: 'Jon', text: '' }); renderScript(); };
     sec.querySelector('.psave').onclick = async () => { pull(); p.lines = p.lines.filter(l => l.text.trim()); if (!p.lines.length) p.lines = [{ who: '', text: '' }]; await storePage(p); renderScript(); flashSaved(); };
     sec.querySelector('.pplay').onclick = () => { pull(); playLines(p.lines.filter(l => l.text.trim()).map(l => [l.who, l.text])); };
@@ -220,10 +246,9 @@ function playLines(lines) {
 (function wireScript() {
   const b = $('scriptbtn'); if (b) b.addEventListener('click', () => SCRIPT.open ? closeScript() : openScript());
   const c = $('st-close'); if (c) c.addEventListener('click', closeScript);
-  $('tab-scenes').addEventListener('click', () => { SCRIPT.tab = 'scenes'; renderScript(); });
-  $('tab-ch4').addEventListener('click', () => { SCRIPT.tab = 'ch4'; renderScript(); });
-  $('tab-notebook').addEventListener('click', () => { SCRIPT.tab = 'notebook'; renderScript(); });
-  $('tab-music').addEventListener('click', () => { SCRIPT.tab = 'music'; renderScript(); });
+  for (const t of ['scenes', 'ch4', 'notebook', 'music']) $('tab-' + t).addEventListener('click', () => showTab(t));
+  $('st-body').addEventListener('input', () => { SCRIPT.typing = true; });
+  $('st-body').addEventListener('click', e => { if (e.target.closest('button')) SCRIPT.typing = false; }, true);   // iPad leaves the text box focused when a button is tapped
   const dl = document.createElement('datalist'); dl.id = 'speakers';
   dl.innerHTML = ['Owen', 'Jon', 'Astrid', 'Hank', 'Fluffy', 'Walter', 'Chilly', 'Lars', 'Sven', 'Bjarne', 'Ingrid', 'Penguin King', 'Forest Giant', 'Baron Blubber', 'Knörvic', 'Elf'].map(n => `<option value="${n}">`).join('');
   document.body.appendChild(dl);

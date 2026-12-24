@@ -49,11 +49,12 @@ const stick = { active: false, x: 0, y: 0 };
     for (const k in want) { if (want[k] && !dirs[k]) edge[k] = true; dirs[k] = want[k]; virt[k] = want[k]; }
   };
   const end = e => {
-    if (e.pointerId !== id) return;
+    if (e && e.pointerId !== id) return;
     id = null; base.classList.remove('on'); knob.style.transform = '';
     stick.active = false; stick.x = stick.y = 0;
     for (const k in dirs) { dirs[k] = false; virt[k] = false; }
   };
+  stick.release = () => end(null);
   base.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; base.setPointerCapture(id); base.classList.add('on'); Sound.unlock(); move(e); });
   base.addEventListener('pointermove', e => { if (e.pointerId === id) { e.preventDefault(); move(e); } });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => base.addEventListener(t, end));
@@ -99,8 +100,10 @@ window.addEventListener('gamepadconnected', () => setPadNote(true));
 // ---------- full screen / theater ----------
 function enterTheater() {
   document.body.classList.add('theater');
+  // iPad's own full screen closes when a finger drags down, which is what the thumbstick does; the layout already fills the window there
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   const el = document.documentElement;
-  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const req = !coarse && (el.requestFullscreen || el.webkitRequestFullscreen);
   if (req) { try { const r = req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) { /* not allowed here; theater layout still applies */ } }
   cv.focus();
 }
@@ -129,8 +132,16 @@ function exitTheater() {
     if (ok) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   } catch (e) { /* no offline copy; the game is unaffected */ }
 })();
-// iOS pauses sound when the app goes to the background; pick it back up on return
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Sound.ac) Sound.unlock(); });
+// Leaving the app (home button, another app, closing the tab): keep what has happened since the last save,
+// and rest the sound; iOS can leave it dead otherwise. Coming back picks it up again.
+function leavingApp() {
+  quickSave(); if (typeof SCRIPT !== 'undefined' && SCRIPT.flush) SCRIPT.flush();
+  if (Sound.ac && Sound.ac.state === 'running') Sound.ac.suspend().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) leavingApp(); else if (Sound.ac) Sound.unlock(); });
+window.addEventListener('pagehide', leavingApp);
+// Safari only lets sound start when a finger lifts, not when it lands
+for (const t of ['pointerup', 'touchend']) window.addEventListener(t, () => Sound.unlock(), true);
 
 function inputVec() {
   if (PAD.active) return { x: PAD.x, y: PAD.y };
@@ -149,7 +160,7 @@ window.addEventListener('keydown', e => {
   Sound.unlock();
 });
 window.addEventListener('keyup', e => { if (!typing(e)) keys[e.code] = false; });
-window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in virt) virt[k] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in virt) virt[k] = false; if (stick.release) stick.release(); });
 cv.addEventListener('pointerdown', e => { cv.focus(); Sound.unlock(); edge.tap = true; const r = cv.getBoundingClientRect(); G.tapX = r.width ? (e.clientX - r.left) / r.width : 0.5; G.tapY = r.height ? (e.clientY - r.top) / r.height : 0.5; });
 document.querySelectorAll('.btn[data-a]').forEach(b => {
   const a = b.dataset.a;

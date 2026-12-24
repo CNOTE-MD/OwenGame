@@ -81,6 +81,7 @@ function jonFaceNow() {
 const JCAP = { el: document.getElementById('jonline'), mq: typeof matchMedia === 'function' ? matchMedia('(max-aspect-ratio: 3/4)') : null, x: 128, line: null, tail: -1, on: false };
 const jonCaptionMode = () => !!(JCAP.el && JCAP.mq && JCAP.mq.matches && document.body.classList.contains('theater'));
 function syncJonCaption() {
+  const talking = G.state === 'talk'; if (talking !== JCAP.talking) { JCAP.talking = talking; document.body.classList.toggle('talking', talking); }
   const el = JCAP.el; if (!el) return;
   const show = jonCaptionMode() && JT.t > 0 && !!JT.line && G.state === 'play';
   if (show !== JCAP.on) { JCAP.on = show; el.classList.toggle('on', show); if (!show) JCAP.line = null; }

@@ -19,14 +19,21 @@ const OPTION_ROWS = [
   { name: 'Sound', get: () => (Sound.muted ? 'OFF' : 'ON'), set: () => { Sound.muted = !Sound.muted; }, help: 'Everything. (M)' },
   { name: 'Music', get: () => (Music.on ? 'ON' : 'OFF'), set: () => { Music.on = !Music.on; }, help: 'Just the music. (N)' },
   { name: 'Old TV look', get: () => (G.crt ? 'ON' : 'OFF'), set: () => { G.crt = !G.crt; try { localStorage.setItem('jontuka-crt', G.crt ? '1' : '0'); } catch (e) {} }, help: 'Scan lines, like a 90s TV. (Y)' },
+  { name: 'Save and quit', get: () => '', act: () => quitToTitle(), help: 'Saves, then back to the title and the Arena.' },
 ];
+function quitToTitle() {
+  if (G.mode === 'story' && G.save && G.save.x) writeSave();
+  G.opt = null; G.jukebox = null; G.menuPage = 0; G.state = 'title'; G.menuSel = 0; G.titleOpts = null; G.confirmErase = false; Sound.play('save');
+}
+const OPT_H = 14;   // height of a row
+function setOption(i, side) { const r = OPTION_ROWS[i]; if (r.act) { if (!side) r.act(); return; } r.set(); saveOptions(); Sound.play('menu'); }
 function openOptions() { G.opt = { sel: 0 }; Sound.play('menu'); }
 function updateOptions() {
   const o = G.opt, n = OPTION_ROWS.length;
   if (just('down')) { o.sel = (o.sel + 1) % n; Sound.play('menu'); }
   if (just('up')) { o.sel = (o.sel + n - 1) % n; Sound.play('menu'); }
-  if (just('a') || just('left') || just('right')) { OPTION_ROWS[o.sel].set(); saveOptions(); Sound.play('menu'); }
-  if (just('tap') && G.tapY !== undefined) { const row = Math.floor((G.tapY * VH - 50) / 15); if (row >= 0 && row < n) { o.sel = row; OPTION_ROWS[row].set(); saveOptions(); Sound.play('menu'); } else if (G.tapY * VH > 190) G.opt = null; }
+  if (just('a') || just('left') || just('right')) { setOption(o.sel, !just('a')); if (!G.opt) return; }
+  if (just('tap') && G.tapY !== undefined) { const row = Math.floor((G.tapY * VH - 47) / OPT_H); if (row >= 0 && row < n) { o.sel = row; setOption(row); if (!G.opt) return; } else if (G.tapY * VH > 190) G.opt = null; }
   if (just('c') || just('b') || just('menu')) { G.opt = null; Sound.play('menu'); }
 }
 function drawOptions() {
@@ -35,8 +42,8 @@ function drawOptions() {
   text('OPTIONS', 128, 28, '#ffd84a', 'center', 'outline', 2);
   R(16, 38, 224, 1, '#3a3f80');
   OPTION_ROWS.forEach((r, i) => {
-    const y = 60 + i * 15, on = i === G.opt.sel;
-    if (on) { R(16, y - 10, 224, 14, 'rgba(255,216,74,.16)'); text('▶', 20, y, '#ffd84a', 'left', false); }
+    const y = 57 + i * OPT_H, on = i === G.opt.sel;
+    if (on) { R(16, y - 10, 224, OPT_H, 'rgba(255,216,74,.16)'); text('▶', 20, y, '#ffd84a', 'left', false); }
     text(r.name, 34, y, on ? '#ffd84a' : '#f6f0dc', 'left', true);
     text(r.get(), 232, y, on ? '#ffd84a' : '#9be08a', 'right', true);
   });
