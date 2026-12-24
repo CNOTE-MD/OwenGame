@@ -82,7 +82,7 @@ function drawJukebox() {
     text((sel ? '> ' : '  ') + nm, 22, y, !got ? '#55577a' : sel ? '#ffd84a' : '#f3ecd2', 'left', false);
     if (playing) { const b = Math.floor(G.t * 8) % 4; text('♪'.repeat(1 + b), 230, y, '#9be08a', 'right', false); }
   });
-  text('Find songs in the world · Z plays', 128, 210, '#8a8ab0', 'center', false);
+  text(forTouch('Find songs in the world · Z plays'), 128, 210, '#8a8ab0', 'center', false);
 }
 
 // ---------------- Snow Penguins and Royal Guards ----------------

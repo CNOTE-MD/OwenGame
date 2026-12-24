@@ -19,8 +19,8 @@ const path = require('path');
   // locked until chapter 1 is done
   await ev(() => { loadMap('overworld', 29 * 16 + 8, 35 * 16 + 8); G.state = 'play'; });
   await place(29, 34, 0, -1); await pg.keyboard.press('KeyZ'); await wait(80); await talkThrough(); await wait(800);
-  await check('cargo hold stays shut before the Thunder Rune', await ev(() => G.mapId === 'overworld'));
-  await ev(() => { setFlag('d1done'); G.save.items.thunder = true; G.save.items.homing = true; });
+  await check('no bench and no dream before the palace falls', await ev(() => G.mapId === 'overworld' && !G.ents.some(e => e.kind === 'cargo')));
+  await ev(() => { setFlag('d1done'); G.save.items.thunder = true; G.save.items.homing = true; loadMap('overworld', 29 * 16 + 8, 35 * 16 + 8); G.state = 'play'; G.talk = null; });
   await place(29, 34, 0, -1); await pg.keyboard.press('KeyZ'); await wait(80); await talkThrough(); await wait(900);
   await check('after chapter 1 the cargo hold leads into the Red-Eye', await ev(() => G.mapId === 'redeye'));
   await check('Red-Eye plays the creepy theme', await ev(() => musicFor() === 'creepy'));
@@ -55,7 +55,7 @@ const path = require('path');
   await wait(2500);
   await check('she cycles hide -> reveal -> dash -> daze', ['hide', 'reveal', 'dash', 'daze'].includes((await att()).st));
   await ev(() => { const a = G.ents.find(e => e.type === 'attendant'); a.st = 'daze'; a.t = 0; a.flash = 0; damageEnemy(a, 1, G.player, 'swing'); });
-  await check('she takes damage while dazed', (await att()).hp === 11);
+  await check('she takes damage while dazed', [11, 10.5].includes((await att()).hp));   // 10.5 when the chop lands on the beat
   await ev(() => { const a = G.ents.find(e => e.type === 'attendant'); a.hp = 6; a.st = 'hide'; a.t = 1.29; });
   await wait(200);
   await check('below half health she throws peanuts', await ev(() => RE.shots.length >= 1));

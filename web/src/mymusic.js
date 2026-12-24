@@ -234,9 +234,9 @@ drawJukebox = function () {
   });
   if (top > 0) text('▲', 240, 52, '#8a8ab0', 'right', false);
   if (top + ROWS < list.length) text('▼', 240, 57 + (ROWS - 1) * 10, '#8a8ab0', 'right', false);
-  const c = TOUCH ? 'RUNE' : 'C';
+  const c = TOUCH ? btnName('RUNE') : 'C';
   const cur = SCORE[list[sel]], known = cur && cur.by && songFound(list[sel]);
-  text(mymIs(list[sel]) ? `${BTN.a} plays · ${c} plays it everywhere` : known ? `by ${cur.by} · played by Jon's band` : mine ? `${BTN.a} plays` : 'Find songs in the world · Z plays', 128, 210, known ? '#c8e8ff' : '#8a8ab0', 'center', false);
+  text(mymIs(list[sel]) ? `${BTN.a} plays · ${c} plays it everywhere` : known ? `by ${cur.by} · played by Jon's band` : mine ? `${BTN.a} plays` : forTouch('Find songs in the world · Z plays'), 128, 210, known ? '#c8e8ff' : '#8a8ab0', 'center', false);
 };
 
 // ---------------- the "My music" tab under the game ----------------

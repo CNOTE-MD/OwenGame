@@ -349,7 +349,7 @@ function drawArenaMenus() {
       text(c.name, 26, y + 2, sel ? '#9be08a' : '#fff');
     });
     statLines().forEach((l, i) => text(l, 16, 168 + i * 12, '#a79fc4', 'left', false));
-    text('Z: choose', 16, 208, '#8a8ab0', 'left', false);
+    text(forTouch('Z: choose'), 16, 208, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'shop') {
@@ -359,13 +359,13 @@ function drawArenaMenus() {
       const y = 40 + i * 30, sel = i === A.sel, price = cardPrice(c), afford = G.save.kr >= price;
       R(16, y - 10, 224, 26, sel ? '#3a2e5a' : '#1e1838'); if (sel) R(16, y - 10, 3, 26, '#ffd84a');
       text(c.name + (A.owned[c.id] ? ` (${A.owned[c.id]})` : ''), 24, y + 1, c.sold ? '#555' : '#fff');
-      text(c.desc, 24, y + 12, c.sold ? '#444' : '#a79fc4', 'left', false);
+      text(forTouch(c.desc), 24, y + 12, c.sold ? '#444' : '#a79fc4', 'left', false);
       text(c.sold ? 'SOLD' : price + ' kr', 234, y + 1, c.sold ? '#555' : afford ? '#ffd84a' : '#ff6b6b', 'right');
     });
     const ny = 40 + A.cards.length * 30, nsel = A.sel === A.cards.length;
     R(16, ny - 10, 224, 18, nsel ? '#2a5a3a' : '#1e3828'); text('NEXT WAVE ▶', 128, ny + 2, nsel ? '#9be08a' : '#cfe', 'center');
     statLines().forEach((l, i) => text(l, 16, 176 + i * 11, '#a79fc4', 'left', false));
-    text(`Z buy · X reroll (${rerollCost()} kr) · Enter next wave`, 16, 210, '#8a8ab0', 'left', false);
+    text(forTouch(`Z buy · X reroll (${rerollCost()} kr) · Enter next wave`), 16, 210, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'arenapause') {
@@ -373,8 +373,8 @@ function drawArenaMenus() {
     statLines().forEach((l, i) => text(l, 16, 44 + i * 12, '#fff', 'left', false));
     const owned = Object.entries(A.owned).map(([id, n]) => ARENA_CARDS.find(c => c.id === id).name + (n > 1 ? ' x' + n : ''));
     text('BUILD', 16, 92, '#ffd84a');
-    wrap(owned.join(', ') || 'Nothing yet', 222).slice(0, 6).forEach((l, i) => text(l, 16, 106 + i * 11, '#cfe', 'left', false));
-    text('Enter: resume   X: quit to title', 16, 208, '#8a8ab0', 'left', false);
+    wrap(owned.join(', ') || 'Nothing yet', 222).slice(0, 9).forEach((l, i) => text(l, 16, 106 + i * 11, '#cfe', 'left', false));
+    text(forTouch('Enter: resume   X: quit to title'), 16, 208, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'arenaover') {
@@ -382,8 +382,8 @@ function drawArenaMenus() {
     text(A.won ? 'All 20 waves. Chilly is furious.' : `You reached wave ${A.wave}.`, 128, 56, '#fff', 'center');
     text(`Kills ${A.kills}   Level ${A.lvl}   Best: wave ${arenaBest()}`, 128, 76, '#a79fc4', 'center', false);
     const owned = Object.entries(A.owned).map(([id, n]) => ARENA_CARDS.find(c => c.id === id).name + (n > 1 ? ' x' + n : ''));
-    text('BUILD', 16, 102, '#ffd84a');
-    wrap(owned.join(', ') || 'Nothing! Bold.', 222).slice(0, 6).forEach((l, i) => text(l, 16, 116 + i * 11, '#cfe', 'left', false));
-    text('Press Z for the title screen', 128, 204, '#ffd84a', 'center');
+    text('BUILD', 16, 92, '#ffd84a');
+    wrap(owned.join(', ') || 'Nothing! Bold.', 222).slice(0, 9).forEach((l, i) => text(l, 16, 104 + i * 11, '#cfe', 'left', false));
+    text(forTouch('Press Z for the title screen'), 128, 204, '#ffd84a', 'center');
   }
 }

@@ -5,7 +5,7 @@ function say(lines, done) {
   done = typeof noteAfter === 'function' ? noteAfter(lines, done) : done;
   G.talk = { paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
   if (G.talk.back !== 'play' && G.talk.back !== 'cutscene') G.talk.back = 'play';
-  G.talk.queue = G.talk.queue.flatMap(l => fitTalk(l, G.talk.paper));
+  G.talk.queue = G.talk.queue.flatMap(l => fitTalk([l[0], forTouch(String(l[1]))], G.talk.paper));
   G.state = 'talk';
   nextLine();
 }
@@ -103,20 +103,31 @@ function drawHud() {
 }
 
 // ---------- gear menu ----------
+// after Owen's last page: the first thing in Norway he hasn't done yet
+function whatIsLeft() {
+  const next = !flag('sven_done') ? (flag('got:ship') ? 'bring Sven his toy longship.' : flag('quest_sven') ? 'Sven lost a toy longship in the Muck Forest.' : 'Sven, at the market, lost something.')
+    : !flag('bjarne_done') ? (flag('got:sheet') ? 'bring Bjarne his sheet music.' : 'Bjarne in Fjordvik lost his sheet music.')
+    : !flag('lion_done') ? 'something huge is asleep on the beach.'
+    : !flag('riddle_done') ? 'look closer at the penguins\' throne.'
+    : !flag('baron_met') ? 'a NO PENGUINS sign on the volcano road.'
+    : tabletsFound() < TABLET_TOTAL ? 'more rune tablets. The MAP page counts them.' : null;
+  return next ? 'That\'s every page Owen has written so far! Next: ' + next : 'You did all of it. Valhalla Arena is on the title screen. Owen has the next page.';
+}
 function objective() {
   const s = G.save;
   if (G.mapId === 'home') return 'Read what Jon carved, then leave through the door.';
-  if (!flag('met_astrid')) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
+  if (!flag('met_astrid') && (!flag('exchanged') || flag('d1done'))) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
   if (!flag('exchanged') && !flag('d1done')) return 'Chapter 2: find the subway station south-west of the airstrip. Exchange your dollars for kroner.';
   if (flag('giant_woke') && !flag('log_chopped')) return 'Chapter 2: the log was the Forest Giant of the North. Dodge the club. When it sticks in the muck, chop him. Fire burns him.';
-  if (!flag('log_chopped') && !flag('d1done')) return 'Chapter 2: take a taxi (or walk) to the Muck Forest. Trudge east. Something is in the way.';
+  if (!flag('log_chopped') && !flag('d1done')) return flag('forest_arrival') ? 'Chapter 2: take a taxi to the Muck Forest. Trudge east. Something is in the way.' : 'Chapter 2: take the taxi in the subway station to the Muck Forest. It costs 20 kroner.';
   if (!s.items.homing && !flag('d1done')) return 'Chapter 2: Jjorvic Palace is through the deep forest, east of the Muck Forest. Find the treasure behind the Penguin Knight.';
   if (!flag('d1done')) return 'Chapter 2: destroy Jjorvic Palace. Whatever rules it sits on the throne at the top.';
   if (!flag('d2done')) {
-    if (!s.items.dash) return 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.';
+    if (!s.items.dash) return 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. ' + (s.items.mend ? 'Find what the Draugr Captain guards.' : 'See Astrid first.');
     return 'Chapter 3: use the Voodoo Dash to cross the water and barriers. Find the big key and free Hank\'s ghost.';
   }
-  if (!SCRIPT.ch4.length) return 'Chapter 4: Walter\'s Forge is on the volcano road, and it opens when Owen writes it. Open OWEN\'S SCRIPT under the screen.';
+  if (flag(SCRIPT.ch4.length ? 'ch4_read' : 'credits_seen')) return whatIsLeft();
+  if (!SCRIPT.ch4.length) return 'Chapter 4: Walter\'s Forge. Owen writes it! Press OWEN\'S SCRIPT under the screen.';
   return 'Chapter 4: Walter\'s Forge, east on the volcano road. Read Owen\'s pages at the forge door.';
 }
 const MENU_TABS = ['GEAR', 'JON', 'MAP', 'MUSIC', 'SPELLS', 'BAG'];
@@ -134,8 +145,13 @@ function tapMenu() {
   const pickRow = (y0, h, n) => { const i = Math.floor((y - y0) / h); return x > 14 && x < 242 && i >= 0 && i < n ? i : -1; };
   if (page === 3) { const i = pickRow(49, 10, jukeList().length); if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
   if (page === 4) { const i = pickRow(75, 24, SPELL_ORDER.length); if (i < 0) return false; const k = knownSpells().indexOf(SPELL_ORDER[i]); if (k >= 0) { G.spellSel = k; edge.a = true; updateSpellsPage(); edge.a = false; } return true; }
-  if (page === 5) { const i = pickRow(55, 24, bagEntries().length); if (i < 0) return false; G.bagSel = i; edge.a = true; updateBagPage(); edge.a = false; return true; }
-  if (page === 6 && y > 52 && y < 180) { const rows = Math.ceil(TROPHIES.length / 2), i = pickRow(53, 11, rows); if (i >= 0) { const t = i + (x > 130 ? rows : 0); if (t < TROPHIES.length) G.wallSel = t; } return true; }
+  if (page === 5) {
+    const n = bagEntries().length, top = bagTop(n);
+    if (top > 0 && y < 55 && x > 170) { G.bagTop = top - BAG_ROWS; G.bagSel = top - 1; Sound.play('menu'); return true; }              // "more", up and down
+    if (top + BAG_ROWS < n && y >= 175 && y < 200) { G.bagTop = G.bagSel = top + BAG_ROWS; Sound.play('menu'); return true; }
+    const i = pickRow(55, 24, Math.min(BAG_ROWS, n - top)); if (i < 0) return false; G.bagSel = top + i; edge.a = true; updateBagPage(); edge.a = false; return true;
+  }
+  if (page === 6 && y > 52 && y < 186) { const rows = Math.ceil(TROPHIES.length / 2), i = pickRow(54, 10, rows); if (i >= 0) { const t = i + (x > 130 ? rows : 0); if (t < TROPHIES.length) G.wallSel = t; } return true; }
   return false;
 }
 function drawMenuTabs(active) {
@@ -165,7 +181,7 @@ function drawMenu() {
   slots.forEach(([label, icon, have, custom], i) => {
     const y = 46 + i * 15;
     R(19, y - 9, 20, 17, '#0a0812'); R(20, y - 8, 18, 15, '#232860');
-    if (have) { if (custom) custom(); else drawItemIcon(icon, 29, y); text(label, 44, y + 4, '#f6f0dc'); }
+    if (have) { if (custom) custom(); else drawItemIcon(icon, 29, y); text(forTouch(label), 44, y + 4, '#f6f0dc'); }
     else text('???', 44, y + 4, '#55577a');
   });
   const sq = (n, start, done) => flag(start) ? n + (flag(done) ? ' ✓' : ' …') : null;
@@ -173,11 +189,11 @@ function drawMenu() {
   text('Next heart: ' + s.pieces + '/4 pieces', 20, 140, '#f2ebcc');
   text('Voodoo bond ' + (s.voodoo ? 'ready' : 'used'), 20, 151, s.voodoo ? '#9be08a' : '#c9a0f0');
   if (side.length) text('Side quests ' + side.join('  '), 20, 162, '#c8e8ff', 'left', false);
-  text('OPTIONS (C)', 236, 140, '#ffd84a', 'right', false);
-  text((isEasy() ? 'EASY' : 'NORMAL') + ' (X)', 236, 151, isEasy() ? '#9be08a' : '#8a8ab0', 'right', false);
+  text(forTouch('OPTIONS (C)'), 236, 140, '#ffd84a', 'right', false);
+  text(forTouch((isEasy() ? 'EASY' : 'NORMAL') + ' (X)'), 236, 151, isEasy() ? '#9be08a' : '#8a8ab0', 'right', false);
   R(16, 169, 224, 1, '#3a3f80');
   text('QUEST', 20, 180, '#ffd84a');
-  wrap(objective(), 216).slice(0, 3).forEach((l, i) => text(l, 20, 191 + i * 10, '#f6f0dc', 'left', false));
+  wrap(forTouch(objective()), 216).slice(0, 3).forEach((l, i) => text(l, 20, 191 + i * 10, '#f6f0dc', 'left', false));
 }
 
 // ---------- title ----------

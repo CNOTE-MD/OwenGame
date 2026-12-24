@@ -7,7 +7,7 @@ const SONG_OF = { fire: 'aero', frost: 'cold', thunder: 'zep', mend: 'journey', 
 const SONG_LINES = {
   fire: 'Walk This Fjord! Da na na na! I KNEW I knew that one.',
   frost: 'Cold as fjooord... I remember this! It was carved right next to the frost.',
-  thunder: 'Stairway to Valhalla. All of it. Every note. Astrid was right: I remember who I am.',
+  thunder: 'Stairway to Valhalla. All of it. Every note. I remember who I AM.',
   mend: 'Don\'t stop choppin\'... hold on to that feeling. That one makes me feel better. Literally.',
   leaf: 'We will, we will, CHOP you! Stomp stomp clap. The plants are stomping along.',
 };
@@ -76,4 +76,4 @@ giveItem = function (id, after) {
   return _giveItem(id, after);
 };
 MEMORIES.push({ id: 'songs', ok: () => songsKnown() >= 2 && songsKnown() < 5, line: () => `I remember ${songsKnown()} songs now. There are more runes out there. I can feel the gaps.` });
-MEMORIES.push({ id: 'allsongs', ok: () => songsKnown() >= 5, line: () => 'All five songs. I remember EVERYTHING. Walter, the forge, the lake... mostly the lake.' });
+MEMORIES.push({ id: 'allsongs', ok: () => songsKnown() >= 5, line: () => 'All five songs. I remember EVERYTHING. The forge, the lake... mostly the lake.' });

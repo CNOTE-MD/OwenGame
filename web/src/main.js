@@ -20,8 +20,9 @@ function continueGame(fromCheckpoint) {
   if (fromCheckpoint && G.save.cp) { G.save.voodoo = true; G.save.voodoo2 = jonHas('bff'); loadMap(G.save.cp.map, G.save.cp.x, G.save.cp.y); writeSave(); return; }
   loadMap(G.save.map, G.save.x, G.save.y);
 }
-// saves from before this was recorded: the king's room is clear, or his Thunder Rune is in the pack, so the palace is done
-function palaceDone(s) { if (s && s.flags && !s.flags.d1done && (s.flags['clear:cavern:1,0'] || s.flags['chest:cv_thunder'])) s.flags.d1done = true; return s; }
+// saves from before this was recorded: the king's room is clear, or his Thunder Rune is in the pack, so the palace is done.
+// A log chopped before the Forest Giant existed counts as the giant dealt with, or Owen's pages 9 and 10 would never play.
+function palaceDone(s) { if (s && s.flags && s.flags.log_chopped) s.flags.giant_done = true; if (s && s.flags && !s.flags.d1done && (s.flags['clear:cavern:1,0'] || s.flags['chest:cv_thunder'])) s.flags.d1done = true; return s; }
 
 function startWarp(to, dest) {
   const M = MAPS[to] || {};
@@ -51,6 +52,8 @@ function onEnterScreen() {
   if (has('giant') && G.ents.find(e => e.type === 'giant').st === 'intro') { Sound.play('boss'); showBossCard('giant'); say(flag('intro:giant') ? [['Forest Giant', 'BACK FOR MORE, TREE-CHOPPER?']] : giantIntroLines()); setFlag('intro:giant'); }
   if (has('king')) { Sound.play('boss'); showBossCard('king'); say(flag('intro:king') ? [['Penguin King', 'AK! Back for more?']] : STORY.king); setFlag('intro:king'); }
   jonBossMemory();
+  // an old save can already be in the forest without the taxi ride: Owen's muck line still plays
+  if (G.mapId === 'overworld' && G.scr.x === 1 && G.scr.y === 0 && G.state === 'play' && !flag('forest_arrival') && !flag('log_chopped')) { setFlag('forest_arrival'); say(STORY.forest_arrival.slice(1)); }
   if (G.mapId === 'overworld' && flag('d2done') && !flag('chapter2_banner') && G.scr.x === 0 && G.scr.y === 0) {
     setFlag('chapter2_banner'); G.banner = 'CHAPTER 3 COMPLETE'; G.bannerT = 4; Sound.play('secret'); writeSave();
     G.creditsDue = true;   // the end of what is built so far: credits roll once the banner clears
@@ -196,7 +199,7 @@ function render() {
     text('GAME OVER', VW / 2, 92, '#ff6b6b', 'center', 'outline', 2);
     text('Even zombies need a nap.', VW / 2, 112, '#f6f0dc', 'center', true);
     drawJonSprite(VW / 2, 128, Math.sin(G.t * 2) * 0.15, false, 'worried');
-    text('Tap or press Z to continue', VW / 2, 150, '#ffd84a', 'center', true);
+    text(forTouch('Tap or press Z to continue'), VW / 2, 150, '#ffd84a', 'center', true);
     text('from your last runestone', VW / 2, 162, '#ffd84a', 'center', true);
   }
 }

@@ -559,7 +559,7 @@ check_block("home", HOME)
 HOME_ENT = [
     {"t": "start", "at": [3, 4]},
     {"t": "plaque", "at": [12, 2]},
-    {"t": "sign", "at": [2, 10], "text": "sign_poster"},
+    {"t": "sign", "at": [2, 10], "text": "poster"},
     {"t": "flight", "at": [7, 13]}, {"t": "flight", "at": [8, 13]},
 ]
 

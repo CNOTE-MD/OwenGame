@@ -1180,7 +1180,7 @@ const MAPS = {
 2,
 10
 ],
-"text": "sign_poster"
+"text": "poster"
 },
 {
 "t": "flight",

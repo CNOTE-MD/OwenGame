@@ -41,9 +41,9 @@ function drawOptions() {
     text(r.get(), 232, y, on ? '#ffd84a' : '#9be08a', 'right', true);
   });
   R(16, 178, 224, 1, '#3a3f80');
-  wrap(OPTION_ROWS[G.opt.sel].help, 216).slice(0, 1).forEach(l => text(l, 128, 190, '#c8e8ff', 'center', false));
-  text('In a talk, hold THROW (X) to fast-forward.', 128, 201, '#8a8ab0', 'center', false);
-  text('Z: change    C: back', 128, 212, '#8a8ab0', 'center', false);
+  wrap(forTouch(OPTION_ROWS[G.opt.sel].help), 216).slice(0, 1).forEach(l => text(l, 128, 190, '#c8e8ff', 'center', false));
+  text(forTouch('In a talk, hold THROW (X) to fast-forward.'), 128, 201, '#8a8ab0', 'center', false);
+  text(forTouch('Z: change    C: back'), 128, 212, '#8a8ab0', 'center', false);
 }
 
 // ---------------- fast-forward a conversation ----------------
@@ -65,7 +65,7 @@ function drawSkipHint() { if (G.state === 'talk' && G.skipT > 0.45) text('▶▶
 const freedTotal = () => { const f = (G.save && G.save.freed) || {}; return (f.wombat || 0) + (f.squirrel || 0) + (f.cdog || 0); };
 const heartPieces = () => ['hp_forest', 'hp_grave', 'c_cave', 'hp_bjarne', 'hp_squirrels', 'hp_lion', 'hp_riddle', 'hp_baron'].filter(k => flag('got:' + k) || flag('chest:' + k)).length;
 const TROPHIES = [
-  { id: 'norway', name: 'Unfinished Business', short: 'Hello, Norway', desc: 'Land in Norway.', ok: () => flag('met_astrid') },
+  { id: 'norway', name: 'Unfinished Business', short: 'Hello, Norway', desc: 'Land in Norway.', ok: () => flag('seen:1,2') },
   { id: 'doohickey', name: 'Exchangy Doohickey', short: 'The Doohickey', desc: 'Work the exchange machine in the subway.', ok: () => flag('exchanged') },
   { id: 'peace', name: 'Peace-Giving Speech', short: 'Peace Speech', desc: 'Talk your way past the Forest Giant.', ok: () => flag('giant_peace') },
   { id: 'timber', name: 'TIMBER!', desc: 'Beat the Forest Giant the hard way.', ok: () => flag('giant_done') && !flag('giant_peace'), secret: true },
@@ -132,15 +132,15 @@ function drawWall() {
   text("JON'S TROPHY WALL", 20, 46, '#ffd84a'); text(`${have}/${n}  ${Math.round(100 * have / n)}%`, 236, 46, have === n ? '#9be08a' : '#c8e8ff', 'right');
   const rows = Math.ceil(n / 2);
   TROPHIES.forEach((t, i) => {
-    const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 18 + col * 114, y = 62 + row * 11, on = i === sel, h = !!got[t.id];
-    if (on) R(x - 3, y - 9, 113, 11, 'rgba(255,216,74,.16)');
+    const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 18 + col * 114, y = 62 + row * 10, on = i === sel, h = !!got[t.id];
+    if (on) R(x - 3, y - 8, 113, 10, 'rgba(255,216,74,.16)');
     drawCup(x + 4, y - 3, h);
     text(h || !t.secret ? (t.short || t.name) : '???', x + 14, y, h ? '#f6f0dc' : '#6a6c94', 'left', false);
   });
-  R(16, 192, 224, 1, '#3a3f80');
+  R(16, 188, 224, 1, '#3a3f80');
   const s = TROPHIES[sel], known = got[s.id] || !s.secret;
-  text(known ? s.name : '???', 20, 203, got[s.id] ? '#ffd84a' : '#8a8ab0', 'left', false);
-  text(known ? s.desc : 'A secret. Keep exploring.', 20, 213, '#c8e8ff', 'left', false);
+  text(known ? s.name : '???', 20, 199, got[s.id] ? '#ffd84a' : '#8a8ab0', 'left', false);
+  text(known ? s.desc : 'A secret. Keep exploring.', 20, 210, '#c8e8ff', 'left', false);
 }
 
 // ---------------- the ending: credits, with what you did ----------------
@@ -171,7 +171,7 @@ function creditLines() {
   line(`Time played: ${mins} min`); line(`Chops: ${d.kills || 0}    Best combo: x${d.combo || 0}`); line(`Naps: ${d.deaths || 0}    Animals freed: ${freedTotal()}`);
   line(`Trophies: ${trophyCount()} of ${TROPHIES.length}`); gap(8);
   line('Jon says you are a', '#8a8ab0'); line(jonRank().toUpperCase(), '#ffd84a'); gap(26);
-  head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And whoever said "How can I be of service?"'); gap(26);
+  head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And one very helpful elf.'); gap(26);
   big('TO BE CONTINUED...'); line('when Owen writes the next page', '#c8e8ff'); gap(40);
   return L;
 }
@@ -200,12 +200,41 @@ function drawCredits() {
     y += l.h;
   }
   R(0, 0, VW, 10, '#070818'); R(0, VH - 12, VW, 12, '#2b2459');
-  text('hold Z: faster', 250, VH - 3, '#55577a', 'right', false);
+  text(forTouch('hold Z: faster'), 250, VH - 3, '#55577a', 'right', false);
 }
 
 // ---------------- prompts: show the control where it is needed ----------------
 const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const BTN = { a: TOUCH ? 'SWING' : 'Z', b: TOUCH ? 'THROW' : 'X', menu: TOUCH ? 'GEAR' : 'Enter', dash: TOUCH ? 'DASH' : 'Shift' };
+// The game's words are written for a keyboard. On a tablet or phone forTouch() swaps them for its buttons, from this one
+// table; with a controller connected to that tablet the on-screen buttons are hidden, so it names the controller's.
+const PAD_NAMES = { SWING: 'A', THROW: 'B', RUNE: 'X', HORN: 'Y', DASH: 'RB', GEAR: 'START' };
+const TOUCH_WORDS = [
+  // things people say
+  ['press Z to buy', 'press SWING to buy'], ['Throw Jon with X.', 'Throw Jon with THROW.'], ['press C,', 'press RUNE,'], ['Press C ', 'Press RUNE '],
+  ['Press Shift (or F) and', 'Press DASH and'], ['Blow it with V.', 'Blow it with HORN.'], ['Swing me! (Z)', 'Swing me! (SWING)'],
+  ['Equip it in the SPELLS page or cycle with Q.', 'To use it, press GEAR and tap it on the SPELLS page.'],
+  ['Cycle spells with Q or the left shoulder button. See them in the SPELLS page.', 'To switch spells, press GEAR and tap one on the SPELLS page.'],
+  ['Z swings me, X throws me. Enter pauses.', 'SWING swings me, THROW throws me. GEAR pauses.'],
+  ["Press OWEN'S SCRIPT under the screen.", "Tap the ✕ up top, then OWEN'S SCRIPT."], ["Open OWEN'S SCRIPT under the screen and", "Tap the ✕ up top, then OWEN'S SCRIPT, and"],
+  // menus
+  [' (swing Z)', ' (SWING)'], [' (throw X)', ' (THROW)'], ['Rune Spells (C)', 'Rune Spells (RUNE)'], ['Horn (V)', 'Horn (HORN)'], ['Dash (Shift/F)', 'Dash (DASH)'],
+  ['OPTIONS (C)', 'OPTIONS'], ['EASY (X)', 'EASY'], ['NORMAL (X)', 'NORMAL'], [' (M)', ''], [' (N)', ''], [' (Y)', ''],
+  ['hold THROW (X)', 'hold THROW'], ['Z: change    C: back', 'Tap to change    THROW: back'], ['hold Z: faster', 'hold SWING: faster'],
+  ['Hold Z after a swing', 'Hold SWING after a swing'], ['Cast with C. Cycle with Q.', 'Cast: RUNE button. Tap a rune to equip.'],
+  ['Z: equip     ★', 'Tap a rune to equip it     ★'], ['Z eat or wear · ★ worn · one charm at a time', 'Tap to eat or wear · ★ worn · one charm'],
+  ['· Z plays', '· tap to play'], ['◀  Z  ▶  on the beat', 'Tap the lane on the beat'], ['Z: play    X: not now', 'Tap: play    THROW: not now'],
+  ['Tap or press Z to continue', 'Tap to continue'],
+  // the arena
+  ['Shift/F: dash', 'DASH: dash'], ['C: strike', 'RUNE: strike'], ['Z: choose', 'Tap to choose'], ['Z buy · X reroll', 'Tap a card · THROW reroll'], ['Enter next wave', 'GEAR next'],
+  ['Enter: resume   X: quit', 'GEAR: resume   THROW: quit'], ['Press Z for the title', 'Tap for the title'],
+];
+const btnName = w => (TOUCH && PAD.on ? PAD_NAMES[w] : w);
+function forTouch(s) {
+  if (!TOUCH) return s;
+  for (const [key, words] of TOUCH_WORDS) if (s.includes(key)) s = s.replace(key, words.replace(/\b(SWING|THROW|RUNE|HORN|DASH|GEAR)\b/g, btnName));
+  return s;
+}
+const BTN = { get a() { return TOUCH ? btnName('SWING') : 'Z'; }, get b() { return TOUCH ? btnName('THROW') : 'X'; }, get menu() { return TOUCH ? btnName('GEAR') : 'Enter'; } };
 function interactTarget() {
   const p = G.player; if (!p || G.state !== 'play' || G.mode === 'arena') return null;
   const f = facing4(p), px = p.x + f.x * 13, py = p.y + f.y * 13;
