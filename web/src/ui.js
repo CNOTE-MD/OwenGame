@@ -45,7 +45,7 @@ function drawPortrait(who, x, y) {
   // x, y: centre of a 30x30 window
   const blink = G.t % 3.4 < 0.12;
   ctx.save(); ctx.translate(x, y); ctx.scale(2, 2);
-  if (who === 'Jon') drawJonSprite(0, 1, 0, blink, typeof jonFaceNow === 'function' ? jonFaceNow() : null);
+  if (who === 'Jon') drawJonSprite(0, typeof YULE !== 'undefined' && YULE ? 5 : 1, 0, blink, typeof jonFaceNow === 'function' ? jonFaceNow() : null);
   else if (who === 'Owen') { const key = G.save && (G.save.voodoo || G.mode === 'arena') ? 'owen' : 'zombie'; spr(SPR[key + '_down_w0'], 0, 7); }
   else if (who === 'Penguin King') { spr(SPR.peng_down_0, 0, 6); spr(SPR.crown, 0, -6); }
   else if (who === 'Forest Giant') { ctx.scale(0.5, 0.5); spr(SPR.giant, 0, 16); }

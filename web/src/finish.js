@@ -114,6 +114,7 @@ function updateTrophies(dt) {
 function drawToasts() {
   const a = TOASTS[0]; if (!a) return;
   if (G.state !== 'play' || G.bossCard || G.chapterCard || G.bannerT > 0 || G.trans) return;   // wait for a quiet moment
+  if (a.t === 0 && JT.t > 0 && JT.line && JT.strip === JT.line) return;                          // ...and for Jon's strip, which may be at the top
   if (a.t === 0) { Sound.play('secret'); jonSay('trophy', { face: 'excited' }); }
   a.t += 1 / 60;
   const life = 3.2, k = Math.min(1, a.t / 0.25), out = Math.max(0, (a.t - (life - 0.3)) / 0.3);
