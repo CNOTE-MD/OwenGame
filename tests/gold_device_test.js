@@ -51,6 +51,15 @@ const WEB = path.resolve(__dirname, '../web'), FILE = 'file://' + path.join(WEB,
       check('a tap anywhere else calls it off', await ev(() => !G.confirmErase));
       await tap(128, NEW); await wait(1000); await tap(128, NEW); await wait(150);
       check('asking, waiting, then choosing it again starts a new game, and the old save is still there until the new one saves', await ev(() => G.state !== 'title' && readSave().kr === 55));
+      // ---- the title screen owns nobody's progress ----
+      const mode = await ev(async START => { eval('(' + START + ')()'); const step = () => new Promise(r => setTimeout(r, 40)); const kr = () => [readSave().kr, readSave().map, readSave().diff]; const out = {};
+        G.save.kr = 321; writeSave(); G.state = 'title'; startArena(); await step(); leaveArena(); await step(); setDifficulty('easy'); await step(); out.arena = kr();
+        startArena(); await step(); out.again = G.mode === 'arena' && !!G.player && G.player.hp > 0; leaveArena(); await step();
+        continueGame(); await step(); out.cont = G.save.kr; openOptions(); quitToTitle(); await step(); setDifficulty('normal'); await step(); out.quit = kr();
+        newGame(); await step(); G.talk = null; G.state = 'play'; quitToTitle(); setDifficulty('easy'); await step(); out.bedroom = kr(); return out; }, START.toString());
+      check('MODE on the title never replaces the story save: after the Arena, after quitting, after a new game left in the bedroom', ['arena', 'quit', 'bedroom'].every(k => mode[k][0] === 321 && mode[k][1] === 'overworld') && mode.again && mode.cont === 321, mode);
+      check('...and it does change the mode of the game CONTINUE opens', mode.arena[2] === 'easy' && mode.quit[2] === 'normal', mode);
+      check('saving while falling into a pit keeps the last safe spot', await ev(() => { continueGame(); G.talk = null; const x = G.save.x; writeSave(); const safe = readSave().x; G.player.x += 50; G.player.falling = 0.4; writeSave(); const r = readSave().x === safe; G.player.falling = 0; return r; }));
       // ---- damaged saves ----
       const bad = await ev(() => { const good = { map: 'overworld', x: 328, y: 584, maxHp: 6, hp: 6, kr: 9, flags: { met_astrid: true } }; const out = [];
         for (const [n, m] of [['flags', { flags: null }], ['map', { map: 'nowhere' }], ['spot', { x: 99999 }], ['perks', { jon: { lvl: 2, xp: 0 } }], ['number', { kr: 'lots' }], ['items', { items: null }]]) { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...good, ...m })); let r; try { continueGame(); r = !!G.map && G.state !== 'title' && !blocked(G.player.x, G.player.y, 5, 'player', G.player); } catch (e) { r = e.message; } if (r !== true) out.push([n, r]); }
@@ -77,6 +86,10 @@ const WEB = path.resolve(__dirname, '../web'), FILE = 'file://' + path.join(WEB,
       check('a scene edit survives going back to the list', await ev(() => STORY.lars[0][1] === 'Fish! Fresh fish!' && SCRIPT.sel === null));
       await ev(() => [...document.querySelectorAll('.scene')].find(x => x.dataset.id === 'sven_quest').click()); await pg.tap('#st-back'); await wait(50);
       check('only looking at a scene does not mark it as edited', await ev(() => !SCRIPT.edits.sven_quest));
+      await ev(() => [...document.querySelectorAll('.scene')].find(x => x.dataset.id === 'ingrid').click()); await pg.fill('#txt-0', 'Shh. The fish hear you.'); await pg.tap('#st-add'); await pg.tap('#st-back'); await wait(80);
+      check('a scene edit followed by "+ Add a line" is kept too', await ev(() => STORY.ingrid[0][1] === 'Shh. The fish hear you.'));
+      await ev(() => openScript('ch4')); await pg.tap('#ch4-new'); await ev(() => leavingApp()); await pg.fill('.page:last-of-type .pt', 'Back from a nap.'); await pg.tap('#st-close'); await wait(50);
+      check('a new page survives the iPad sleeping before the first word', await ev(() => SCRIPT.ch4.some(p => p.lines[0].text === 'Back from a nap.')));
       const type = await ev(() => { openScript('ch4'); const t = document.querySelector('.pt'); t.focus(); t.value = 'half a wor'; t.dispatchEvent(new Event('input', { bubbles: true })); renderScript(); return document.activeElement === t && t.isConnected; });
       check('a redraw from elsewhere never interrupts typing', type);
       await ctx.close();

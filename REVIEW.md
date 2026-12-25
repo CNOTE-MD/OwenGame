@@ -120,6 +120,6 @@ Seven agents worked the build: a design director, a story editor, a QA lead, a d
 | Robustness | 86 | 89 | See below |
 | **Overall** | **74, no ship** | **83, ship** | |
 
-What would have spoiled Christmas morning, now fixed: no sound on the first tap; a double tap on NEW GAME erasing the save; everything since the last save lost when the app closed; Chapter 4 writing vanishing; a blank page on weak Wi-Fi; Arena upgrades leaking into the next run; a mashing thumb buying Arena cards; an early save never reaching pages 6 to 10.
+What would have spoiled Christmas morning, now fixed: no sound on the first tap; a double tap on NEW GAME erasing the save; everything since the last save lost when the app closed; Chapter 4 writing vanishing; a blank page on weak Wi-Fi; Arena upgrades leaking into the next run; a mashing thumb buying Arena cards; an early save never reaching pages 6 to 10. And the worst, found by the device tester on the second pass and present since the Arena was added: losing in the Arena, then tapping MODE on the title, replaced the whole story save with an empty one.
 
 What the evaluator says would raise it most from here: Owen's Chapter 4 as a playable place; more life in the bosses; and a person's ear on the mix, on a real iPad.

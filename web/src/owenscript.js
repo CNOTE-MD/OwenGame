@@ -12,6 +12,7 @@ function setDifficulty(d, silent) {
   if (G.save) G.save.diff = d;
   try { localStorage.setItem(DIFF_KEY, d); } catch (e) {}
   if (!silent) { Sound.play('menu'); if (G.save && G.mode === 'story' && G.player) writeSave(); }
+  if (G.state === 'title') { const s = readSave(); if (s) { s.diff = d; storeSave(s); } }   // MODE on the title goes for the game CONTINUE opens, too
 }
 function toggleDifficulty() { setDifficulty(isEasy() || (!G.save && defaultDiff() === 'easy') ? 'normal' : 'easy'); }
 
@@ -193,7 +194,7 @@ function renderScript() {
   if (!SCRIPT.sel) {
     body.innerHTML = '<p class="hint">Pick a scene. Change any words you want; they play in the game right away.</p><ul class="scenes">' +
       SCENE_ORDER.map(id => `<li><button class="scene" data-id="${esc(id)}"><span>${esc(SCENE_NAMES[id])}</span>${SCRIPT.edits[id] ? '<em>edited</em>' : NOTES.map[id] ? '<em>note</em>' : ''}</button></li>`).join('') + '</ul>';
-    body.querySelectorAll('.scene').forEach(b => b.onclick = () => { SCRIPT.sel = b.dataset.id; SCRIPT.draft = draftLines(SCRIPT.sel); renderScript(); });
+    body.querySelectorAll('.scene').forEach(b => b.onclick = () => { SCRIPT.was = null; SCRIPT.sel = b.dataset.id; SCRIPT.draft = draftLines(SCRIPT.sel); renderScript(); });
     return;
   }
   const id = SCRIPT.sel, d = SCRIPT.draft;
@@ -203,19 +204,19 @@ function renderScript() {
     `<label class="note"><span>Owen's note <i>(optional: shows on notebook paper after this scene when notes are on)</i></span><textarea id="st-note" rows="2" placeholder="Why I wrote it this way, a secret, a joke…">${esc(NOTES.map[id] || '')}</textarea></label>` +
     `<div class="row wrap"><button class="ghost" id="st-add">+ Add a line</button><span class="grow"></span>${SCRIPT.edits[id] ? '<button class="ghost" id="st-reset">Put back the original</button>' : ''}<button class="ghost" id="st-play">▶ Play it</button><button id="st-save">Save</button></div>`;
   const pull = () => d.forEach((l, i) => { l.who = $('who-' + i).value.trim(); l.text = $('txt-' + i).value; });
-  const was = JSON.stringify([d, NOTES.map[id] || '']);
+  if (!SCRIPT.was) SCRIPT.was = JSON.stringify([d, NOTES.map[id] || '']);   // as it was when the scene was opened or last saved; adding a line redraws, but is still a change
   const saveScene = async () => {
     pull(); const note = $('st-note').value, lines = d.filter(l => l.text.trim());
     const orig = JSON.stringify((sceneGet(id, STORY_ORIG) || []).map(l => [l[0], l[1]]));
     if (lines.length && (SCRIPT.edits[id] || JSON.stringify(lines.map(l => [l.who, l.text])) !== orig)) await storeScene(id, lines);
     await storeNote(id, note);
   };
-  SCRIPT.keep = () => { if (!$('st-note')) return; pull(); if (JSON.stringify([d, $('st-note').value]) !== was) saveScene(); };
+  SCRIPT.keep = () => { if (!$('st-note')) return; pull(); if (JSON.stringify([d, $('st-note').value]) !== SCRIPT.was) { SCRIPT.was = JSON.stringify([d, $('st-note').value]); saveScene(); } };
   $('st-back').onclick = () => { SCRIPT.keep(); SCRIPT.keep = null; SCRIPT.sel = null; renderScript(); };
   $('st-add').onclick = () => { pull(); d.push({ who: 'Jon', text: '' }); renderScript(); $('txt-' + (d.length - 1)).focus(); };
   body.querySelectorAll('.x').forEach(b => b.onclick = () => { pull(); d.splice(+b.dataset.i, 1); renderScript(); });
-  $('st-save').onclick = async () => { $('st-save').textContent = 'Saving…'; await saveScene(); SCRIPT.draft = d.filter(l => l.text.trim()); SCRIPT.typing = false; renderScript(); flashSaved(); };
-  if ($('st-reset')) $('st-reset').onclick = async () => { await storeScene(id, null); SCRIPT.draft = draftLines(id); renderScript(); flashSaved('Original back'); };
+  $('st-save').onclick = async () => { $('st-save').textContent = 'Saving…'; await saveScene(); SCRIPT.was = null; SCRIPT.draft = d.filter(l => l.text.trim()); SCRIPT.typing = false; renderScript(); flashSaved(); };
+  if ($('st-reset')) $('st-reset').onclick = async () => { await storeScene(id, null); SCRIPT.was = null; SCRIPT.draft = draftLines(id); renderScript(); flashSaved('Original back'); };
   $('st-play').onclick = () => { pull(); playLines(d.filter(l => l.text.trim()).map(l => [l.who, l.text])); };
 }
 function renderCh4(body) {
@@ -230,7 +231,9 @@ function renderCh4(body) {
   body.querySelectorAll('.page').forEach(sec => {
     const p = SCRIPT.ch4.find(x => x.id === sec.dataset.id);
     const pull = () => { p.title = sec.querySelector('.ptitle').value; sec.querySelectorAll('.pw').forEach(w => p.lines[+w.dataset.i].who = w.value.trim()); sec.querySelectorAll('.pt').forEach(t => p.lines[+t.dataset.i].text = t.value); };
-    sec.addEventListener('input', () => { pull(); p.draft = true; saveLocal(); });
+    // the page on screen is the page: put it back if leaving the app tidied it away, or a shared copy arrived while typing
+    const mine = () => { const i = SCRIPT.ch4.findIndex(x => x.id === p.id); if (i < 0) SCRIPT.ch4.push(p); else SCRIPT.ch4[i] = p; };
+    sec.addEventListener('input', () => { mine(); pull(); p.draft = true; saveLocal(); });
     sec.querySelector('.padd').onclick = () => { pull(); p.lines.push({ who: 'Jon', text: '' }); renderScript(); };
     sec.querySelector('.psave').onclick = async () => { pull(); p.lines = p.lines.filter(l => l.text.trim()); if (!p.lines.length) p.lines = [{ who: '', text: '' }]; await storePage(p); renderScript(); flashSaved(); };
     sec.querySelector('.pplay').onclick = () => { pull(); playLines(p.lines.filter(l => l.text.trim()).map(l => [l.who, l.text])); };

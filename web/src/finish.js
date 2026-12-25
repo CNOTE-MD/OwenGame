@@ -23,7 +23,8 @@ const OPTION_ROWS = [
 ];
 function quitToTitle() {
   if (G.mode === 'story' && G.save && G.save.x) writeSave();
-  G.opt = null; G.jukebox = null; G.menuPage = 0; G.state = 'title'; G.menuSel = 0; G.titleOpts = null; G.confirmErase = false; Sound.play('save');
+  G.opt = null; G.jukebox = null; G.menuPage = 0; G.state = 'title'; G.menuSel = 0; G.titleOpts = null; G.confirmErase = false; G.creditsDue = false; Sound.play('save');
+  G.save = null; G.player = null;   // the title screen owns nobody's progress, so nothing done there can change it
 }
 const OPT_H = 14;   // height of a row
 function setOption(i, side) { const r = OPTION_ROWS[i]; if (r.act) { if (!side) r.act(); return; } r.set(); saveOptions(); Sound.play('menu'); }

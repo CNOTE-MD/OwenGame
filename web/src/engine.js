@@ -183,7 +183,7 @@ const Sound = {
     inp.connect(sh); sh.connect(ac.destination);
     this.outAc = ac; this.outNode = inp; return inp;
   },
-  unlock() { try { if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state !== 'running') this.ac.resume(); } catch (e) { this.ac = null; } },
+  unlock() { if (document.hidden) return; try { if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state !== 'running') this.ac.resume(); } catch (e) { this.ac = null; } },
   tone(seq, vol = 0.08) {
     if (this.muted || !this.ac) return;
     vol *= this.boost;

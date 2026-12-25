@@ -21,7 +21,8 @@ G.st = baseStats();
 function writeSave() {
   if (G.mode === 'arena') return;
   const s = G.save, p = G.player;
-  if (p) { s.x = p.x; s.y = p.y; s.hp = p.hp; s.map = G.mapId; }
+  // never mark the spot in mid-air: over a pit or on a dash, the last safe spot stands
+  if (p && !(s.x && (p.falling > 0 || p.launching || p.dashing > 0))) { s.x = p.x; s.y = p.y; s.hp = p.hp; s.map = G.mapId; }
   storeSave(s);
 }
 function storeSave(s) {
@@ -40,7 +41,7 @@ function readSave() {
     for (const k in d) if (d[k] !== null && (typeof s[k] !== typeof d[k] || s[k] === null || (typeof d[k] === 'number' && !isFinite(s[k])))) s[k] = d[k];
     if (!s.jon.perks || typeof s.jon.perks !== 'object') s.jon.perks = {};
     const M = MAPS[s.map];
-    if (!M || s.x < 0 || s.y < 0 || s.x >= M.rows[0].length * T || s.y >= M.rows.length * T) { s.map = 'overworld'; s.x = 20 * T + 8; s.y = 36 * T + 8; }   // the airstrip
+    if (!M || M.arena || s.x < 0 || s.y < 0 || s.x >= M.rows[0].length * T || s.y >= M.rows.length * T) { s.map = 'overworld'; s.x = 20 * T + 8; s.y = 36 * T + 8; }   // the airstrip
     return s;
   } catch (e) { return null; }
 }

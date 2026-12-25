@@ -14,5 +14,10 @@ print("web/index.html", len(html), "bytes")
 #   python3 tools/build_web.py --artifact /path/to/jontuka.html
 if "--artifact" in sys.argv:
     out = pathlib.Path(sys.argv[sys.argv.index("--artifact") + 1])
+    head = ('<!DOCTYPE html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            '<title>Jöntuka</title>\n<meta name="claude:search" content="A 16-bit style action-adventure game that plays in the browser: a boy who is a voodoo zombie and Jon, his flying, talking Viking axe, explore Norway, solve dungeon puzzles and fight possessed penguins. '
+            'It has a story mode, Valhalla Arena (a wave survival mode), a jukebox, touch, keyboard and controller controls, and a script panel for rewriting the scenes.">\n'
+            '<style>:root { padding-top: env(safe-area-inset-top, 0px); }</style>\n')
+    page = head + page.replace("<title>Jöntuka</title>\n", "", 1)
     out.write_text(page)
-    print(out, len(page), "bytes (artifact page, no document head)")
+    print(out, len(page), "bytes (artifact page, with its own small head)")

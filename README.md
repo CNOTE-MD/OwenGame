@@ -64,7 +64,7 @@ On an iPad or a phone it opens straight into the fill-the-window layout: the gam
 | `web/sw.js` | The offline copy (network first, so a new build always wins when online; a host's notice page is never kept in place of the game) |
 | `index.html`, `.nojekyll` (repo root) | For GitHub Pages: the short address redirects to `web/`, and Pages serves the files as they are |
 
-The claude.ai artifact wraps the page in its own document, so it is published from the page without `head.html`: `python3 tools/build_web.py --artifact /some/path/jontuka.html`, then publish that file to the artifact's URL.
+The claude.ai artifact is published from the same page with a small head of its own: `python3 tools/build_web.py --artifact /some/path/jontuka.html`, then publish that file to the artifact's URL.
 
 `tests/ipad_test.js` checks all of this in an emulated iPad (Chromium with touch at iPad sizes). That is not Safari on a real iPad; the first real run is still a test.
 

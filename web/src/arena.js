@@ -249,6 +249,7 @@ const rerollCost = () => 3 + A.wave + A.rerolls * 2;
 function leaveArena() {
   A.quitAsk = false;
   G.mode = 'story'; G.st = baseStats(); G.state = 'title'; G.titleOpts = null;
+  G.save = null; G.player = null;   // the Arena's borrowed Owen: left here, MODE on the title would have written him over the story save
   G.menuSel = titleOptions().findIndex(o => o.id === 'arena');   // ready for another go
 }
 function updateArenaMenus() {
