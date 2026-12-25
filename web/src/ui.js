@@ -139,13 +139,13 @@ function objective() {
   const s = G.save;
   if (G.mapId === 'home') return 'Read what Jon carved, then leave through the door.';
   if (!flag('met_astrid') && (!flag('exchanged') || flag('d1done'))) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
-  if (!flag('exchanged') && !flag('d1done')) return 'Chapter 2: find the subway station south-west of the airstrip. Exchange your dollars for kroner.';
+  if (!flag('exchanged') && !flag('forest_arrival') && !flag('d1done')) return 'Chapter 2: find the subway station south-west of the airstrip. Exchange your dollars for kroner.';
   if (flag('giant_woke') && !flag('log_chopped')) return 'Chapter 2: the log was the Forest Giant of the North. Dodge the club. When it sticks in the muck, chop him. Fire burns him.';
   if (!flag('log_chopped') && !flag('d1done')) return flag('forest_arrival') ? 'Chapter 2: trudge east through the Muck Forest. Something is in the way. (The taxi goes there.)' : 'Chapter 2: take the taxi in the subway station to the Muck Forest. It costs 20 kroner.';
   if (!s.items.homing && !flag('d1done')) return 'Chapter 2: Jjorvic Palace is through the deep forest, east of the Muck Forest. Find the treasure behind the Penguin Knight.';
   if (!flag('d1done')) return 'Chapter 2: destroy Jjorvic Palace. Whatever rules it sits on the throne at the top.';
   if (!flag('d2done')) {
-    if (!s.items.dash) return s.items.mend ? 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.' : 'Chapter 3: the Drowned Barrow has opened. First, get the healing rune in the chest in Astrid\'s house.';
+    if (!s.items.dash) return s.items.mend || G.mapId === 'barrow' ? 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.' : 'Chapter 3: the Drowned Barrow has opened. First, get the healing rune in the chest in Astrid\'s house.';
     return 'Chapter 3: use the Voodoo Dash to cross the water and barriers. Find the big key and free Hank\'s ghost.';
   }
   if (flag(SCRIPT.ch4.length ? 'ch4_read' : 'credits_seen')) return whatIsLeft();

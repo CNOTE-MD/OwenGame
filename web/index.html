@@ -4105,6 +4105,8 @@ function swingLater(p) {
   if (!j.called) { j.called = true; Sound.play('call'); puff(j.x, j.y, '#fff6c0', 4); }
   p.swingBuf = 0.4;   // long enough for him to arrive
 }
+// a boss's way out opens once his prize is picked up, or Owen could be whisked off without it
+const prizeLeft = () => G.ents.some(e => (e.kind === 'chest' && !e.open) || e.what === 'container');
 function updatePlayer(dt) {
   const p = G.player, s = G.save;
   p.swingBuf = Math.max(0, (p.swingBuf || 0) - dt);
@@ -4163,6 +4165,7 @@ function updatePlayer(dt) {
 
   // warps and triggers
   for (const e of G.ents) {
+    if (e.portal && prizeLeft()) continue;
     if (e.kind === 'warp' && Math.abs(e.x - p.x) < 8 && Math.abs(e.y - p.y) < 8) return startWarp(e.def.to, e.def.dest);
     if (e.kind === 'flight' && Math.abs(e.x - p.x) < 9 && Math.abs(e.y - p.y) < 10) return startFlight();
   }
@@ -4521,7 +4524,7 @@ function killEnemy(e) {
   if (e.boss) { JT.queued = 'boss'; bossDefeated(e); }
   if (!e.boss) maybeDrop(e.x, e.y, 0.65);
   if (e.type === 'giant') { giantOnKill(e); return; }
-  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, () => { setFlag('d1done'); checkRoomClear(); writeSave(); }); return; }
+  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; for (const w of G.ents.filter(o => o.type === 'penguin' && o.alive)) killEnemy(w); say(STORY.king_down, () => { setFlag('d1done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'hank') { G.shake = 0.6; HK.axes = []; for (const w of G.ents.filter(o => o.type === 'wisp')) killEnemy(w); say(STORY.hank_down, () => { setFlag('d2done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'attendant') { G.shake = 0.6; RE.shots = []; say(STORY.attendant_down, () => { setFlag('redeye_done'); checkRoomClear(); }); return; }
   checkRoomClear();
@@ -6521,12 +6524,13 @@ function jonXP(n) {
   if (d.lvl >= JON_MAX) return;
   d.xp += n;
   floatText(G.jon.x, G.jon.y - 10, '+' + n + ' XP', '#9be08a');
-  if (d.xp >= jonNeed(d.lvl)) { d.pending = (d.pending || 0) + 1; }
+  if (d.xp >= jonNeed(d.lvl)) { d.pending = 1; }
 }
 function maybeJonLevelUp() {
   const d = jonData();
   if (!d.pending || G.state !== 'play') return;
-  d.pending--; d.xp -= jonNeed(d.lvl); d.lvl++;
+  d.pending = 0; d.xp = Math.max(0, d.xp - jonNeed(d.lvl)); d.lvl++;
+  if (d.lvl < JON_MAX && d.xp >= jonNeed(d.lvl)) d.pending = 1;   // enough for the next one too
   if (d.lvl >= JON_MAX) d.xp = 0;
   Sound.play('item'); G.jon.spin = 0;
   setJonFace('excited', 3);
@@ -8547,13 +8551,13 @@ function objective() {
   const s = G.save;
   if (G.mapId === 'home') return 'Read what Jon carved, then leave through the door.';
   if (!flag('met_astrid') && (!flag('exchanged') || flag('d1done'))) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
-  if (!flag('exchanged') && !flag('d1done')) return 'Chapter 2: find the subway station south-west of the airstrip. Exchange your dollars for kroner.';
+  if (!flag('exchanged') && !flag('forest_arrival') && !flag('d1done')) return 'Chapter 2: find the subway station south-west of the airstrip. Exchange your dollars for kroner.';
   if (flag('giant_woke') && !flag('log_chopped')) return 'Chapter 2: the log was the Forest Giant of the North. Dodge the club. When it sticks in the muck, chop him. Fire burns him.';
   if (!flag('log_chopped') && !flag('d1done')) return flag('forest_arrival') ? 'Chapter 2: trudge east through the Muck Forest. Something is in the way. (The taxi goes there.)' : 'Chapter 2: take the taxi in the subway station to the Muck Forest. It costs 20 kroner.';
   if (!s.items.homing && !flag('d1done')) return 'Chapter 2: Jjorvic Palace is through the deep forest, east of the Muck Forest. Find the treasure behind the Penguin Knight.';
   if (!flag('d1done')) return 'Chapter 2: destroy Jjorvic Palace. Whatever rules it sits on the throne at the top.';
   if (!flag('d2done')) {
-    if (!s.items.dash) return s.items.mend ? 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.' : 'Chapter 3: the Drowned Barrow has opened. First, get the healing rune in the chest in Astrid\'s house.';
+    if (!s.items.dash) return s.items.mend || G.mapId === 'barrow' ? 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.' : 'Chapter 3: the Drowned Barrow has opened. First, get the healing rune in the chest in Astrid\'s house.';
     return 'Chapter 3: use the Voodoo Dash to cross the water and barriers. Find the big key and free Hank\'s ghost.';
   }
   if (flag(SCRIPT.ch4.length ? 'ch4_read' : 'credits_seen')) return whatIsLeft();
@@ -11565,7 +11569,7 @@ function newGame() {
 }
 function continueGame(fromCheckpoint) {
   G.mode = 'story'; resetJon();
-  G.save = forestReached(palaceDone(readSave() || newSave())); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
+  G.save = forestReached(palaceDone((fromCheckpoint && G.noStore && G.mode === 'story' && G.save) || readSave() || newSave())); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
   G.player = makePlayer(); G.jon = makeJon();
   G.player.hp = G.save.maxHp;
   G.state = 'play';
@@ -11735,7 +11739,7 @@ function render() {
   drawMap(); drawDecorGround();
   drawIceGlints();
   const p = G.player;
-  const list = G.ents.filter(e => e.kind !== 'warp' || e.portal).map(e => ({ y: e.y, f: () => drawThing(e) }));
+  const list = G.ents.filter(e => e.kind !== 'warp' || (e.portal && !prizeLeft())).map(e => ({ y: e.y, f: () => drawThing(e) }));
   const inScene = G.state === 'talk' && !!bossUp();   // while they talk, Owen is never hidden behind the giant
   list.push({ y: inScene ? 1e6 : p.y, f: () => drawOwen(p.x - G.cam.x, p.y - G.cam.y) });
   list.push(...bigDrawList(), ...decorSorted());

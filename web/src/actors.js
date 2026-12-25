@@ -107,6 +107,8 @@ function swingLater(p) {
   if (!j.called) { j.called = true; Sound.play('call'); puff(j.x, j.y, '#fff6c0', 4); }
   p.swingBuf = 0.4;   // long enough for him to arrive
 }
+// a boss's way out opens once his prize is picked up, or Owen could be whisked off without it
+const prizeLeft = () => G.ents.some(e => (e.kind === 'chest' && !e.open) || e.what === 'container');
 function updatePlayer(dt) {
   const p = G.player, s = G.save;
   p.swingBuf = Math.max(0, (p.swingBuf || 0) - dt);
@@ -165,6 +167,7 @@ function updatePlayer(dt) {
 
   // warps and triggers
   for (const e of G.ents) {
+    if (e.portal && prizeLeft()) continue;
     if (e.kind === 'warp' && Math.abs(e.x - p.x) < 8 && Math.abs(e.y - p.y) < 8) return startWarp(e.def.to, e.def.dest);
     if (e.kind === 'flight' && Math.abs(e.x - p.x) < 9 && Math.abs(e.y - p.y) < 10) return startFlight();
   }
@@ -523,7 +526,7 @@ function killEnemy(e) {
   if (e.boss) { JT.queued = 'boss'; bossDefeated(e); }
   if (!e.boss) maybeDrop(e.x, e.y, 0.65);
   if (e.type === 'giant') { giantOnKill(e); return; }
-  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, () => { setFlag('d1done'); checkRoomClear(); writeSave(); }); return; }
+  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; for (const w of G.ents.filter(o => o.type === 'penguin' && o.alive)) killEnemy(w); say(STORY.king_down, () => { setFlag('d1done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'hank') { G.shake = 0.6; HK.axes = []; for (const w of G.ents.filter(o => o.type === 'wisp')) killEnemy(w); say(STORY.hank_down, () => { setFlag('d2done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'attendant') { G.shake = 0.6; RE.shots = []; say(STORY.attendant_down, () => { setFlag('redeye_done'); checkRoomClear(); }); return; }
   checkRoomClear();
