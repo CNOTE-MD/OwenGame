@@ -18,20 +18,7 @@ function buildGiantArt() {
   SPR.fake_tree = SPR.giant; // the hiding trees use the normal big tree art; the real one shivers
 }
 function giantIntroLines() {
-  return [
-    ['Owen', '"Jon..." I stutter.'],
-    ['Jon', 'What, Señor? Oh...'],
-    ['', 'In front of you is a FIFTY FOOT TALL Forest Giant. These guys are known for hiding as trees and logs, and they absolutely HATE humans, because we chop down trees, which these guys basically worship.'],
-    ['', 'Oh. They also have a club the size of a narrow building.'],
-    ['Forest Giant', 'WHO AWAKENS THE FOREST GIANT OF THE NORTH?!'],
-    ['Owen', 'Um, we were looking for Jjorvic Palace.'],
-    ['Forest Giant', 'Ah. The penguins told me about you.'],
-    ['Owen', '(Gulp. That wasn\'t good.)'],
-    ['Jon', 'Señor, can we get to the big boss fight scene please?'],
-    ['Owen', 'Later, Jon.'],
-    ['', 'The giant raises his club.'],
-    ['Jon', 'Dodge the club! When it sticks in the muck, chop his ankles! And if you\'ve got fire... giants HATE fire.'],
-  ];
+  return STORY.giant_intro;
 }
 function wakeGiant(x, y) {
   setFlag('giant_woke');

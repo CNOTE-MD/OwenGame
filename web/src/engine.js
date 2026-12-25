@@ -49,11 +49,12 @@ const stick = { active: false, x: 0, y: 0 };
     for (const k in want) { if (want[k] && !dirs[k]) edge[k] = true; dirs[k] = want[k]; virt[k] = want[k]; }
   };
   const end = e => {
-    if (e.pointerId !== id) return;
+    if (e && e.pointerId !== id) return;
     id = null; base.classList.remove('on'); knob.style.transform = '';
     stick.active = false; stick.x = stick.y = 0;
     for (const k in dirs) { dirs[k] = false; virt[k] = false; }
   };
+  stick.release = () => end(null);
   base.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; base.setPointerCapture(id); base.classList.add('on'); Sound.unlock(); move(e); });
   base.addEventListener('pointermove', e => { if (e.pointerId === id) { e.preventDefault(); move(e); } });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => base.addEventListener(t, end));
@@ -99,8 +100,10 @@ window.addEventListener('gamepadconnected', () => setPadNote(true));
 // ---------- full screen / theater ----------
 function enterTheater() {
   document.body.classList.add('theater');
+  // iPad's own full screen closes when a finger drags down, which is what the thumbstick does; the layout already fills the window there
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   const el = document.documentElement;
-  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const req = !coarse && (el.requestFullscreen || el.webkitRequestFullscreen);
   if (req) { try { const r = req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) { /* not allowed here; theater layout still applies */ } }
   cv.focus();
 }
@@ -129,8 +132,16 @@ function exitTheater() {
     if (ok) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   } catch (e) { /* no offline copy; the game is unaffected */ }
 })();
-// iOS pauses sound when the app goes to the background; pick it back up on return
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Sound.ac) Sound.unlock(); });
+// Leaving the app (home button, another app, closing the tab): keep what has happened since the last save,
+// and rest the sound; iOS can leave it dead otherwise. Coming back picks it up again.
+function leavingApp() {
+  quickSave(); if (typeof SCRIPT !== 'undefined' && SCRIPT.flush) SCRIPT.flush();
+  if (Sound.ac && Sound.ac.state === 'running') Sound.ac.suspend().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) leavingApp(); else if (Sound.ac) Sound.unlock(); });
+window.addEventListener('pagehide', leavingApp);
+// Safari only lets sound start when a finger lifts, not when it lands
+for (const t of ['pointerup', 'touchend']) window.addEventListener(t, () => Sound.unlock(), true);
 
 function inputVec() {
   if (PAD.active) return { x: PAD.x, y: PAD.y };
@@ -149,7 +160,7 @@ window.addEventListener('keydown', e => {
   Sound.unlock();
 });
 window.addEventListener('keyup', e => { if (!typing(e)) keys[e.code] = false; });
-window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in virt) virt[k] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in virt) virt[k] = false; if (stick.release) stick.release(); });
 cv.addEventListener('pointerdown', e => { cv.focus(); Sound.unlock(); edge.tap = true; const r = cv.getBoundingClientRect(); G.tapX = r.width ? (e.clientX - r.left) / r.width : 0.5; G.tapY = r.height ? (e.clientY - r.top) / r.height : 0.5; });
 document.querySelectorAll('.btn[data-a]').forEach(b => {
   const a = b.dataset.a;
@@ -161,10 +172,21 @@ document.querySelectorAll('.btn[data-a]').forEach(b => {
 
 // ---------- sound: tiny chiptune effects ----------
 const Sound = {
-  ac: null, muted: false,
-  unlock() { try { if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state !== 'running') this.ac.resume(); } catch (e) { this.ac = null; } },
+  ac: null, muted: false, outAc: null, outNode: null, boost: 2,
+  // Everything (music, echo, effects) meets here. Quiet sums pass through untouched; past 0.7 the curve bends
+  // instead of clipping, so any number of sounds can land at once. One WaveShaper: next to nothing on an iPad.
+  out() {
+    if (this.outAc === this.ac && this.outNode) return this.outNode;
+    const ac = this.ac, n = 4097, c = new Float32Array(n), K = 0.7, TOP = 0.98, R = 6;   // R: loudest sum the curve covers
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * R, a = Math.abs(x); c[i] = Math.sign(x) * (a <= K ? a : K + (TOP - K) * Math.tanh((a - K) / (TOP - K))); }
+    const inp = ac.createGain(), sh = ac.createWaveShaper(); inp.gain.value = 1 / R; sh.curve = c;
+    inp.connect(sh); sh.connect(ac.destination);
+    this.outAc = ac; this.outNode = inp; return inp;
+  },
+  unlock() { if (document.hidden) return; try { if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state !== 'running') this.ac.resume(); } catch (e) { this.ac = null; } },
   tone(seq, vol = 0.08) {
     if (this.muted || !this.ac) return;
+    vol *= this.boost;
     let t = this.ac.currentTime;
     for (const [f, d, type = 'square', f2] of seq) {
       if (f > 0) {
@@ -172,24 +194,32 @@ const Sound = {
         o.type = type; o.frequency.setValueAtTime(f, t);
         if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
         g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-        o.connect(g).connect(this.ac.destination); o.start(t); o.stop(t + d + 0.02);
+        o.connect(g).connect(this.out()); o.start(t); o.stop(t + d + 0.02);
       }
       t += d;
     }
   },
   noise(d, vol = 0.12, lp = 1200) {
     if (this.muted || !this.ac) return;
+    vol *= this.boost;
     const n = Math.floor(this.ac.sampleRate * d), buf = this.ac.createBuffer(1, n, this.ac.sampleRate), ch = buf.getChannelData(0);
     for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = this.ac.createBufferSource(), f = this.ac.createBiquadFilter(), g = this.ac.createGain();
     f.type = 'lowpass'; f.frequency.value = lp; g.gain.value = vol;
-    s.buffer = buf; s.connect(f).connect(g).connect(this.ac.destination); s.start();
+    s.buffer = buf; s.connect(f).connect(g).connect(this.out()); s.start();
   },
+  // how far each effect is lifted over the music: fighting sounds most, the letter-by-letter blip least
+  LIFT: { hit: 7.5, swing: 5, throw: 5, clank: 6, kill: 6.5, hurt: 6, dash: 3, call: 5, boss: 4, thunder: 3, horn: 2, creep: 2, blip: 1.5 },
   play(name) {
+    this.boost = this.LIFT[name] || 2.5;
+    try { this.effect(name); } finally { this.boost = 2; }
+  },
+  effect(name) {
     switch (name) {
       case 'swing': this.tone([[700, 0.07, 'square', 200]], 0.04); break;
       case 'throw': this.tone([[300, 0.06, 'triangle', 600], [600, 0.06, 'triangle', 300]], 0.06); break;
-      case 'hit': this.tone([[240, 0.06, 'square', 120]], 0.07); break;
+      case 'hit': this.tone([[240, 0.06, 'square', 120]], 0.07); this.noise(0.05, 0.07, 3200); break;   // a thump and a crack
+      case 'call': this.tone([[900, 0.05, 'triangle', 1500], [1500, 0.05, 'triangle', 1200]], 0.05); break;
       case 'mud': this.tone([[140, 0.08, 'triangle', 60]], 0.04); break;
       case 'clank': this.tone([[1400, 0.04, 'triangle'], [900, 0.06, 'triangle']], 0.07); break;
       case 'hurt': this.tone([[420, 0.18, 'sawtooth', 90]], 0.07); break;

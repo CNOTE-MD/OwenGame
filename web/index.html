@@ -15,7 +15,6 @@
 <title>Jöntuka</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   /* Layout: one centered 8:7 game screen, a short key legend under it, touch pad only on touch devices. */
   :root {
@@ -71,6 +70,10 @@
   body.theater .stick, body.theater .ab .btn { opacity: 0.55; }
   body.theater .stick.on, body.theater .ab .btn.on { opacity: 0.95; }
   body.theater #exitfs { display: block; position: fixed; top: max(8px, env(safe-area-inset-top, 0px)); right: 8px; opacity: 0.6; z-index: 2; }
+  body.theater #exitfs { min-width: 44px; min-height: 44px; }
+  /* while people talk, the buttons that do nothing then step back so they don't cover the words */
+  body.theater.talking .ab .btn:not([data-a="a"]):not([data-a="b"]) { opacity: 0.12; }
+  canvas:focus { outline: none; }
   #exitfs { display: none; }
   /* Jon's pop-up lines. With the device upright in the full-window layout there is empty space above
      the game screen, so his bubble goes there instead of over the game. */
@@ -111,6 +114,7 @@
   .row.wrap { flex-wrap: wrap; }
   .grow { flex: 1; }
   .line { display: grid; grid-template-columns: minmax(84px, 130px) 1fr auto; gap: 6px; align-items: start; }
+  .script input, .script textarea { font-size: 16px !important; }   /* under 16px an iPhone zooms the page in */
   .line input, .line textarea, .ptitle { background: #0f0d1e; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 7px 8px; font: inherit; min-width: 0; }
   .line textarea { resize: vertical; }
   .line input { color: var(--gold); font-weight: 700; }
@@ -797,6 +801,41 @@ const MAPS = {
 ]
 },
 {
+"t": "roadblock",
+"at": [
+15,
+9
+]
+},
+{
+"t": "roadblock",
+"at": [
+22,
+14
+]
+},
+{
+"t": "roadblock",
+"at": [
+23,
+14
+]
+},
+{
+"t": "roadblock",
+"at": [
+24,
+14
+]
+},
+{
+"t": "roadblock",
+"at": [
+25,
+14
+]
+},
+{
 "t": "sign",
 "at": [
 60,
@@ -973,7 +1012,7 @@ const MAPS = {
 "id": "tab_volcano",
 "at": [
 49,
-15
+17
 ]
 },
 {
@@ -1659,7 +1698,7 @@ const MAPS = {
 "t": "switch",
 "id": "cv_gate",
 "at": [
-18,
+20,
 15
 ]
 },
@@ -1819,7 +1858,7 @@ const MAPS = {
 2,
 10
 ],
-"text": "sign_poster"
+"text": "poster"
 },
 {
 "t": "flight",
@@ -1896,14 +1935,14 @@ const MAPS = {
 "t": "sign",
 "at": [
 10,
-0
+1
 ],
 "text": "tapestry"
 },
 {
 "t": "sign",
 "at": [
-2,
+12,
 1
 ],
 "text": "bookshelf"
@@ -1985,7 +2024,7 @@ const MAPS = {
 "t": "sign",
 "at": [
 10,
-0
+1
 ],
 "text": "rush_poster"
 },
@@ -2677,17 +2716,21 @@ const MAPS = {
 const STORY = {
   intro: [
     ['Jon', 'Get up, you oaf!'],
-    ['Owen', 'Oh yeah. Jon is a flying axe that can talk. If you think that\'s weird, he can also recite Rush E note for note, from memory.'],
+    ['Owen', 'Jon is a flying axe that can talk. If you think that\'s weird, just know that he can recite Rush E note for note, from memory.'],
     ['Jon', 'Come look at the table! I carved you something!'],
   ],
   plaque: [
+    ['Jon', 'TA DA!'],
     ['', '"WORLD\'S BEST OWNER OF A FLYING AND TALKING AXE NAMED JON"'],
     ['Jon', 'Well?'],
     ['Owen', 'Very nice of you Jon, I appreciate it.'],
     ['Jon', 'Are you gonna put it in our room?!?'],
     ['Owen', 'Um, sure...'],
-    ['Jon', 'Well, I think we should get going. TO... (dramatic pause...) NORWAY!'],
-    ['Owen', 'WHAT?! Norway is where I got you. It\'s also where I was killed and brought back to life.'],
+    ['Jon', 'Well, I think we should get going.'],
+    ['Owen', 'Get going to where exactly?'],
+    ['Jon', 'TO... (dramatic pause...) Norway!'],
+    ['Owen', 'What?!?'],
+    ['', 'Norway was where I got Jon, but also where I was killed and brought back to life.'],
     ['Jon', 'Exactly. Unfinished business. Grab your stuff. Door\'s at the bottom.'],
   ],
   poster: [['', 'A poster of a Viking longship. Under it, in marker: "OWEN\'S ROOM. NO PENGUINS."']],
@@ -2695,15 +2738,16 @@ const STORY = {
     { art: 'plane', lines: [['', 'Flight 364. New York to Norway. Jon is in a checked bag down below.'], ['Owen', 'I tried not to think about my last time in Norway.'], ['Announcer', '"Flight 364, New York to Norway, now ending boarding."'], ['Owen', 'I almost puked.']] },
     { art: 'cabin', lines: [['Owen', '(The flight attendant gave me an odd look.)'], ['Attendant', 'Refreshments will come around once we reach a steady flying level.'], ['', 'Then she came by my seat.']] },
     { art: 'demon', lines: [['Owen', '"DEMON!!" my mind screamed.'], ['Attendant', 'Is everything alright, sir?'], ['Owen', 'Yep...']] },
-    { art: 'cabin', lines: [['', 'I fell asleep once she left. My dreams were incredibly weird. One was that I turned into a cow.'], ['', 'And the other one was...']] },
-    { art: 'demon', lines: [['Owen', '"DEMON!!" my mind screamed again.'], ['Owen', 'Eh!'], ['Attendant', 'Any refreshments, sir?'], ['Owen', 'Nah, I\'m good.'], ['', 'We conversed. Then her nails grew into talons. Her teeth into fangs.'], ['', '"Wonderful," she hissed.'], ['Owen', 'I tried to call Jon.']] },
+    { art: 'cabin', lines: [['', 'I fell asleep once she left. My dreams were incredibly weird.'], ['', 'One was that I turned into a cow, and the other was...']] },
+    { art: 'demon', lines: [['Owen', '"DEMON!?" my mind screamed again.'], ['Owen', 'Eh'], ['Attendant', 'Any refreshments, sir?'], ['Owen', 'Nah, I\'m good.'], ['', 'We conversed. Then, her nails grew into talons, her teeth into fangs.'], ['', '"Wonderful," she hissed.'], ['Owen', 'I tried to call Jon.']] },
     { art: 'land', lines: [['', '...and then the wheels hit the runway. Fjordvik, Norway.'], ['Owen', 'Was that a dream? It had to be a dream.']] },
   ],
   arrival: [
     ['Owen', 'When I got off the plane, the perfectly normal (it was a dream) flight attendant sent me off to the nearby subway station.'],
-    ['Owen', 'There I could exchange U.S. dollars for kroner and hitch a ride for the forest, to search for a palace filled with penguins (I know, right?) and destroy it.'],
+    ['Owen', 'There I could exchange U.S. dollars for kroner and hitch a ride for the forest,'],
+    ['Owen', 'to search for a palace filled with penguins (I know, right?) and destroy it.'],
     ['Jon', '*thump* Ow. Who packs an axe UNDER a cello? Hello Señor! NORWAY!'],
-    ['', 'The subway stairs are south-west, by the sign. Arrows/WASD move. Z swings Jon or talks. X throws Jon. Enter opens gear, Jon and the map.'],
+    ['', 'The subway stairs are south-west, by the sign. But first, say hello to Elder Astrid in the village. Follow the gold arrow!'],
   ],
   attendant_ok: [['Attendant', 'Welcome to Norway, sir! The subway station is just south-west. You can exchange your dollars there.'], ['Owen', '(Perfectly normal. Teeth: normal. Nails: normal. It was a dream. It was DEFINITELY a dream.)'], ['Attendant', 'Is everything alright, sir?'], ['Owen', 'Yep...']],
   commuter: [['Commuter', 'The train? Hasn\'t run since the penguins got in the tunnel. Take the taxi. Tell him Gunnar sent you. He won\'t care.']],
@@ -2712,7 +2756,7 @@ const STORY = {
     { art: 'taxi', lines: [['Driver', 'And the palace? Ha. Ice palace, full of penguins. My cousin saw it. He doesn\'t talk much now.'], ['Owen', 'I know, right?']] },
   ],
   taxi_back: [{ art: 'taxi_night', lines: [['Driver', 'Airport. Twenty kroner. Try not to bring any penguins.'], ['Jon', 'No promises.']] }],
-  forest_arrival: [['', 'The taxi drops you at the edge of the forest and leaves fast.'], ['Owen', 'I trudged through the muck and grime on the floor. For about two hours.'], ['Jon', 'Two hours. Of MUCK. My handle is never going to be the same.'], ['', 'Muck slows you down. Tall grass hides things. Jon can cut both.']],
+  forest_arrival: [['', 'The taxi drops you at the edge of the forest and leaves fast.'], ['Owen', 'I trudged through the muck and grime on the floor. For about two hours.'], ['Jon', 'Two hours. Of MUCK. My handle is never going to be the same.'], ['', 'Muck slows you down. Tall grass hides things. Jon can cut the grass. Nobody can cut muck.']],
   log_scene: [
     ['', 'A log. Too high to step over and too low to duck under.'],
     ['Jon', 'Hello Señor! Ooh, that\'s a big log, want me to chop it?'],
@@ -2747,6 +2791,33 @@ const STORY = {
   giant_hide: [['Forest Giant', 'ENOUGH. You will never find me among my brothers.'], ['', 'He steps backward into the forest and is gone. Three trees stand where there were none.'], ['Jon', 'One of those trees is HIM. Throw me at the one that can\'t hold still!']],
   giant_down: [['Forest Giant', 'The penguins... said... you were small...'], ['', 'The Forest Giant of the North topples, slowly, like a tree. Then he shrinks, and stiffens, and turns back into a log.'], ['', 'The log rolls off the path, bumps into a bush, and starts to snore.'], ['Jon', 'TIMBER! For REAL this time! Did you see that? Did you SEE that?'], ['Owen', 'I saw it, Jon.'], ['Jon', 'Big boss fight scene: complete. Jjorvic Palace is east, through the snow. Let\'s go wreck it.']],
   roadblock: [['', 'Muck. Deep, sucking, boot-stealing muck, all the way to the trees.'], ['Jon', 'That\'s two hours of trudging, Señor, and that\'s if it doesn\'t eat you. Take the T-bane by the airstrip and get a taxi like a civilized zombie.']],
+  // Owen's page 3, in his words: how he died. Told once, at the sign on that beach (the last line is from his page 1)
+  beach_story: [
+    ['Owen', 'Let me tell you the story of how I died. So, basically, you know how when I said I was being chased by a penguin?'],
+    ['Owen', 'Whenever I jumped into the lake, Jon found me and rocketed me out like the lady of the lake, onto the shore where the penguin was waiting.'],
+    ['Owen', 'Utterly dumbfounded when he saw me again though, he killed me (Not going into details about that).'],
+    ['Owen', 'Then Jon did some magic voodoo stuff and basically eternally bonded me with him.'],
+    ['Owen', 'So, I got un-unalived and (with the help of Jon the flying, talking, and singing magical Viking axe) I killed the penguin'],
+    ['Owen', 'while he was shocked about me turning into an undead voodoo magic zombie on a lake beach in Norway.'],
+    ['Owen', 'Ever since, Jon has been making penguin noises in the middle of the night to give me nightmares or wake me up.'],
+    ['Owen', 'Ever since, me and Jon have been mutual friends. (And by that I mean I\'ve been trying to get rid of him but he keeps sticking to me.)'],
+  ],
+  // Owen's page 6: the log was a Forest Giant
+  giant_intro: [
+    ['Owen', '"Jon..." I stutter.'],
+    ['Jon', 'What, Señor? Oh...'],
+    ['', 'In front of us was a 50 ft tall Forest Giant. These guys are known for hiding as trees and logs,'],
+    ['', 'and they absolutely HATE humans due to our ability to chop down trees, which these guys basically worship to the greatest amount.'],
+    ['', 'Oh they also have a club the size of a narrow building.'],
+    ['Forest Giant', 'WHO AWAKENS THE FOREST GIANT OF THE NORTH?!'],
+    ['Owen', 'Um, we were looking for Jjorvic Palace.'],
+    ['Forest Giant', 'Ah. The penguins told me about you.'],
+    ['Owen', '(Gulp. That wasn\'t good.)'],
+    ['Jon', 'Señor, can we get to the big boss fight scene please?'],
+    ['Owen', 'Later, Jon.'],
+    ['', 'The giant raises his club.'],
+    ['Jon', 'Dodge the club! When it sticks in the muck, chop his ankles! And if you\'ve got fire... giants HATE fire.'],
+  ],
   // Owen's page 9: Jjorvic Palace from the deep forest
   palace_view: [
     ['Owen', 'The palace looked like a five star hotel and a cathedral were put in a bowl and mixed into one.'],
@@ -2757,8 +2828,8 @@ const STORY = {
     ['Jon', 'The meanest and second sharpest axe-making material in the nine realms.'],
     ['Owen', 'Ohh...'],
     ['Owen', '(I pretended to get it.) To cheer him up, I asked: What\'s the sharpest?'],
-    ['Jon', 'Obviously ME. I can cut anything Jotuns, Gods, and Humans throw at me.'],
-    ['Owen', 'So is that why you\'re so bad at catch? Because you normally cut, and don\'t catch, MLB baseballs?'],
+    ['Jon', 'Obviously me, I can cut anything Jotuns, Gods, and Humans throw at me.'],
+    ['Owen', 'So is that why you\'re so bad at catch, because you normally cut and don\'t catch MLB baseballs?'],
     ['Jon', 'No... I just choose to purposefully look bad, so that I don\'t destroy you at it every time we play.'],
     ['', 'A new voice said:'],
     ['???', 'How can I be of service?'],
@@ -2771,7 +2842,7 @@ const STORY = {
     ['', 'he (or she) repeated.'],
     ['Owen', 'Uhhh...'],
     ['Jon', 'We\'ve come to slay Chilly (and the ice penguins) due to their fondness of the east\'s giant\'s apartment home getaway!'],
-    ['Elf', 'Oh, well wouldn\'t you be lucky. He\'s already been slain, by a mighty warrior whose name I can not even begin to pronounce correctly.'],
+    ['Elf', 'Oh, well wouldn\'t you be lucky, he\'s already been slain by a mighty warrior whose name I can not even begin to pronounce correctly.'],
     ['Elf', 'Something like: The warrior of the north eastern village of Hüngrruk Alkāmö.'],
     ['Owen', 'Uhh... What?'],
     ['', 'I said, still confused from the quick change of events.'],
@@ -2805,7 +2876,8 @@ const STORY = {
   giant_east: [
     ['Owen', 'The giant of the east sent us!!'],
     ['Forest Giant', 'Pah!! I doubt he sent you here to bother me!'],
-    ['Owen', '"You\'re absolutely right!" my mind screamed. But thankfully I kept that to myself, and carried on with my majestically wonderful peace-giving speech.'],
+    ['Owen', '"You\'re absolutely right!" my mind screamed.'],
+    ['Owen', 'But thankfully I kept that to myself, and carried on with my majestically wonderful peace-giving speech.'],
     ['Owen', 'He sent me to take down this palace full of penguins for him.'],
     ['Forest Giant', 'Why?'],
     ['Owen', 'Because...'],
@@ -2829,46 +2901,44 @@ const STORY = {
   giant_wrong_why: [['Forest Giant', 'LIES! Knörvic would NEVER say that!'], ['Jon', '(in my mind) I SAID I had one! You were supposed to use MINE! Next time his club sticks, try again.']],
   giant_again: [['Owen', 'STOP! Wait! Let me try that again.'], ['Forest Giant', '...Speak, tree-chopper. Quickly.']],
   log_chopped: [['Jon', 'TIMBER!']],
-  cargo: [
-    ['', 'A bench by the plane. You could sit for a minute. ...Something is scratching inside the cargo hold. Slowly. Like long fingernails.'],
-    ['', 'A voice whispers your name through the metal. Then it laughs.'],
-    ['Jon', 'Nope. Nope nope nope. We are NOT going in there yet. Come back when we are stronger.'],
-  ],
   cargo_open: [['', 'You sit on the bench by the plane. It has been a long day. Your eyes close...'], ['', 'The dream again. The cargo hold. Red light. Something humming the safety announcement.'], ['Jon', 'This is a dream. You KNOW it\'s a dream. ...Why am I in it? Fine. Let\'s finish it.']],
   cargo_done: [['Jon', 'No more naps by that plane. One bad dream was plenty. You slept like a rock. A rock that kicked. No more nightmares. I checked.']],
   attendant: [['Attendant', 'Welcome aboard, sir. Please remain seated.'], ['Attendant', 'Any... refreshments?'], ['Jon', 'She only shows up when the lights flicker! Watch for her claws, dodge the dash, then hit her while she\'s dizzy!']],
   attendant_down: [['Attendant', 'Wonderful... Chilly will... hear about... this...'], ['', 'She folds up like a napkin and blows away through an air vent. Everything goes white.'], ['', 'You wake up on the bench. Jon is poking you with his handle.'], ['Jon', 'You were saying "refreshments" in your sleep. Never again. Also: look what you were holding.']],
-  cargo_later: [['Jon', 'The scratching stopped. That is somehow worse. (The Red-Eye side quest arrives in a later chapter.)']],
   astrid_1: [
-    ['Astrid', 'So. The boy who pulled Jontuka out of the lake has come back. And still alive. Mostly.'],
+    ['Astrid', 'So. The boy who pulled Jöntuka out of the lake has come back. And still alive. Mostly.'],
     ['Owen', 'Undead voodoo magic zombie, actually.'],
     ['Astrid', 'Hm. Well. Listen. A bizillion years ago, a smith forged that axe in the volcano east of here.'],
     ['Astrid', 'Walther the Wise, we called him. Or was it Waldo? Wilbur? Nobody remembers his real name.'],
     ['Owen', 'I just call him Walter the Wonderful.'],
     ['Astrid', 'Then a Viking chieftain named Hank threw the axe in the lake so only Viking blood could pull it out.'],
-    ['Astrid', 'He was hiding it from Chilly, the Frost Demon. Chilly wants Jontuka. With it, he could crack open the volcano and freeze the whole world.'],
+    ['Astrid', 'He was hiding it from Chilly, the Frost Demon. Chilly wants Jöntuka more than anything. Why? That is a longer story.'],
     ['Astrid', 'Chilly cannot walk in daylight. So he possesses creatures that do not belong here. Like penguins.'],
     ['Jon', 'Told you.'],
-    ['Astrid', 'His penguins have built themselves a PALACE of ice past the Muck Forest, through the deep forest, north-east. Whatever rules it sits on a throne at the top.'],
+    ['Astrid', 'His penguins have built themselves a PALACE of ice past the Muck Forest, through the deep forest, north-east.'],
+    ['Astrid', 'Whatever rules it sits on a throne at the top.'],
     ['Astrid', 'Take this. Every bit of coin helps. Lars at the market sells lingonberry juice. It brings you back from almost anything.'],
   ],
-  astrid_2: [['Astrid', 'Jjorvic Palace, the penguins\' palace, is through the deep forest, north-east, past the Muck Forest. Mind the slippery floors. Penguins love ice.']],
+  astrid_late: [['Astrid', 'You already wrecked the penguin palace? Before saying hello? Hm. I like you.']],
+  astrid_2: [['Astrid', 'Jjorvic Palace is north-east: past the Muck Forest, through the deep forest. Mind the slippery floors. Penguins love ice.']],
   astrid_3: [
-    ['Astrid', 'The Thunder Rune! Walter carved that rune for the axe himself. Jontuka remembers who he is.'],
+    ['Astrid', 'The Thunder Rune! Walter carved that rune for the axe himself. Jöntuka remembers who he is.'],
     ['Astrid', 'And the thunder woke the old runes. The seal on the Drowned Barrow in the north-west foothills has broken.'],
-    ['Astrid', 'That is Hank\'s tomb. Chilly has been sending frost into it. If Hank\'s ghost turns, he will come for the axe he hid.'],
+    ['Astrid', 'That is Hank\'s tomb, and Chilly\'s frost got in. If Hank\'s ghost turns, he will come for the axe he hid.'],
+    ['Astrid', 'Before you go: there is an old healing rune in the chest inside my house. Take it.'],
   ],
   astrid_4: [['Astrid', 'You freed Hank. Then the next door is Walter\'s Forge, on the volcano road. It will open when the story is ready.']],
   barrow_enter: [['Jon', 'Wet. Dark. Smells like old Viking socks.'], ['Owen', 'This is Hank\'s tomb. The guy who threw you in a lake.'], ['Jon', 'And I am STILL not over it.']],
-  fluffy_1: [['Fluffy', 'Woof!'], ['', 'A ghostly dog wags its whole body. Its tag says FLUFFY.'], ['Jon', 'Hank\'s dog! He wants us to follow him. West, I think. Something big is guarding a treasure that way.']],
+  fluffy_1: [['Fluffy', 'Woof!'], ['', 'A ghostly dog wags its whole body. Its tag says FLUFFY.'], ['Jon', 'A ghost dog! He wants us to follow him. West, I think. Something big is guarding a treasure that way.']],
   fluffy_2: [['Fluffy', 'Woof woof!'], ['Jon', 'He says dash across the water to the north. Hank is up there. And he says good job. I added that part.']],
   fluffy_after: [['Fluffy', '(Fluffy rolls over for belly rubs. Your hand goes right through him. He doesn\'t mind.)']],
   captain: [['Draugr Captain', 'NONE... SHALL... PASS... the treasure of Hank!'], ['Jon', 'Same trick as the knight: hit, hit! Or get behind him.']],
   hank: [['Hank', 'WHO... DISTURBS... HANK?'], ['Owen', 'It\'s me. Owen. I have your axe. Well, it has me.'], ['Hank', 'CHILLY\'S... FROST... I... cannot... stop...'], ['Jon', 'He\'s frozen solid. My blade bounces off! Owen, VOODOO DASH right through him to shatter the frost!']],
-  hank_down: [['', 'The frost cracks and falls away. A tired old Viking ghost looks down at you.'], ['Hank', 'Thank you, boy. Chilly froze me to guard this place until the axe came home.'], ['Hank', 'I threw Jontuka in the lake to keep it from him. I am sorry it landed on you.'], ['Jon', 'It landed on HIM? It landed on ME. In a LAKE. For a BIZILLION years.'], ['Hank', 'The smith who forged you knows how to stop Chilly. Go to his forge on the volcano road.'], ['Hank', 'His real name was... no. I swore never to say it. And give Fluffy a pat for me.'], ['Fluffy', 'WOOF!']],
+  hank_down: [['', 'The frost cracks and falls away. A tired old Viking ghost looks down at you.'], ['Hank', 'Thank you, boy. Chilly froze me to guard this place until the axe came home.'], ['Hank', 'I threw Jöntuka in the lake to keep it from him. I am sorry it landed on you.'], ['Jon', 'It landed on HIM? It landed on ME. In a LAKE. For a BIZILLION years.'], ['Hank', 'The smith who forged you knew how to stop Chilly. His notes are in his forge, on the volcano road.'], ['Hank', 'His real name was... no. I swore never to say it. And pat that dog for me. I have no idea whose he is.'], ['Fluffy', 'WOOF!']],
   lars: [['Lars', 'Velkommen! Lingonberry juice, rune shards, hearts. Walk up to a table and press Z to buy.']],
   sven_1: [['Sven', 'My big sister says if you cut bushes with an axe you find kroner. I saw a sparkly thing in the forest behind a ring of bushes.']],
   sven_2: [['Sven', 'There is another sparkly thing in the graveyard. In the far corner. I am NOT going in there.']],
+  sven_3: [['Sven', 'You found ALL the sparkly things. Even the graveyard one. You are the bravest zombie I know.']],
   ingrid: [
     ['Ingrid', 'You swim in the lake, it spits you right back out. Lake\'s got manners, that one.'],
     ['Ingrid', 'Ever since the penguins showed up, I hear them at night. "Ak ak ak."'],
@@ -2882,7 +2952,6 @@ const STORY = {
     sign_cavern: [['', 'JJORVIC PALACE. Penguins only. No humans. No axes. No exceptions. Ak.']],
     sign_cavern_in: [['', 'Locked doors take a small key. The big door takes the BIG key. Crystals switch things.']],
     sign_beach: [['', 'HERE IS THE BEACH WHERE OWEN DIED. (He got better.)']],
-    sign_poster: [['', 'A poster of a Viking longship. Under it, in marker: "OWEN\'S ROOM. NO PENGUINS."']],
     seal_barrow: [['', 'A stone door, sealed by a glowing rune. The DROWNED BARROW. Chapter 3.']],
     seal_forge: [['', 'A stone door, sealed by a glowing rune. WALTER\'S FORGE. Chapter 4.']],
     seal_peak: [['', 'A stone door, sealed by a glowing rune. The STORM PEAK. Chapter 5.']],
@@ -2895,7 +2964,7 @@ const STORY = {
   knight: [['Jon', 'A penguin in ARMOR. Hit him from the side or the back. His shield blocks the front!']],
   king: [
     ['Penguin King', 'AK. AK AK. The axe. Give... me... the AXE.'],
-    ['Owen', 'You\'re the one who killed me!'],
+    ['Owen', 'You look just like the one who killed me!'],
     ['Penguin King', 'That was my cousin. I am WORSE. Chilly made me KING.'],
     ['Jon', 'He belly-slides! Dodge him, let him smack the wall, THEN chop him while he\'s dizzy!'],
   ],
@@ -2908,9 +2977,9 @@ const STORY = {
   bookshelf: [['', 'A thick book: "WALTER THE WONDERFUL: A Biography." Chapter 1, "His Real Name Was..."'], ['', 'The rest of the page is torn out. Somebody does NOT want you to know.']],
   rush_poster: [['', 'A hand-painted poster: "RUSH Ø. The fastest song ever written. Do not attempt. (Bjarne attempted.)"']],
   cave_carving: [['', 'Scratched into the rock: "FLUFFY WAS HERE. FLUFFY WAS A GOOD BOY." Paw prints run off into the dark.']],
-  grave: [['', '"HERE LIES FLUFFY, HANK\'S DOG. GOOD BOY."'], ['Jon', 'Owen. The stone is loose. Push it. Push the dog grave.'], ['', 'The gravestone grinds aside. Stairs lead down into the dark!']],
+  grave: [['', '"HERE LIES FLUFFY. NOBODY\'S DOG. EVERYBODY\'S DOG. GOOD BOY."'], ['Jon', 'Owen. The stone is loose. Push it. Push the dog grave.'], ['', 'The gravestone grinds aside. Stairs lead down into the dark!']],
   grave_open: [['Jon', 'Fluffy\'s secret tunnel. Good boy.']],
-  sven_quest: [['Sven', 'Owen! I lost my toy longship in the Whispering Forest, north of the village. I hid it under a bush so the penguins wouldn\'t get it...'], ['Sven', '...and then I forgot which bush. Can you find it? Jon can cut bushes, right?']],
+  sven_quest: [['Sven', 'Owen! I lost my toy longship in the Muck Forest, north of the market. I hid it under a bush so the penguins wouldn\'t get it...'], ['Sven', '...and then I forgot which bush. Can you find it? Jon can cut bushes, right?']],
   sven_waiting: [['Sven', 'It\'s under one of the bushes in the forest. I think it\'s near the big path. Probably. Maybe.']],
   sven_thanks: [['Sven', 'MY LONGSHIP! You found it! Here, take my savings. And this juice. Mom says it\'s for emergencies, but this IS one.']],
   bjarne_quest: [['Bjarne', 'Ah, a visitor! I am Bjarne, the greatest musician in Fjordvik. Also the only one.'], ['Bjarne', 'I wrote the fastest song in the world: RUSH Ø. But a penguin sneezed and my sheet music blew all the way to the beach!'], ['Jon', 'Rush Ø? I know a song like that. I can recite it note for note.'], ['Bjarne', 'Then you understand! Please, bring back my music. The beach is south-east, past the lake.']],
@@ -2932,7 +3001,7 @@ const JON = {
     'Hank threw me in a LAKE, Owen. A whole lake. I\'m over it. I\'m not over it.', 'Walter named me Jöntuka. With the dots. The dots are important.', 'Hello Señor! ...I don\'t know why I say that. It feels right.', 'Is it weird that I can smell penguins? It\'s weird. Let\'s move.',
     'I had a dream I was a spoon. Worst dream. Let\'s go.',
     'Reminder: I am a MAGICAL. TALKING. FLYING. AXE. Just so we\'re clear.', 'Do you know how many axes can talk? One. Me. You\'re welcome.', '¡Vámonos, señor! The penguins won\'t chop themselves.', 'If you ever buy a cucumber I\'m leaving. Squash too. Especially squash.', 'You\'re terrible at standing still. Do better. ...By moving.', 'I would trade this whole fjord for one mango.', 'Quick question: who\'s carrying who here?', 'You know what this moment needs? A guitar solo. WAAAAH.', 'I don\'t have legs and I\'m still faster than you.'],
-  sing: ['*wailing* Ahh-ahh-AHHHH-ahh! ...I don\'t know the rest. Nobody knows the rest.', '*air guitar* Dun dun dun DUN, dun dun dun DUN... Stairway to VALHALLA!', '*singing Rush E* da da da DA da da... I skipped four hundred notes. Still counts.', '*very off-key Zeppelin* Ooooh, yeahhh, mama, the PENGUINS... that\'s not how it goes.', '*humming* Dooon\'t stop... choppin\'...', '*humming* Cold as fjooord... you know that you are...', '*humming* WALK this fjord! Da na na na!', '*humming* Is this the real life? Is this just penguins?', '*humming* I want to break FREE... from this bag.', '*humming* Dream on, dream on, dream on... zombie dream on.', '*humming* We will, we will, CHOP you! *stomp stomp clap*', '*humming* Any way the wind blows... the penguins still come...', 'I\'ve been working on an air-guitar solo. No arms. It\'s mostly a feeling.', 'Juke box HERO! ...wait. Lake box hero. That\'s me.'],
+  sing: ['*wailing* Ahh-ahh-AHHHH-ahh! ...I don\'t know the rest. Nobody knows the rest.', '*air guitar* Dun dun dun DUN, dun dun dun DUN... Stairway to VALHALLA!', '*singing Rush E* da da da DA da da... I skipped four hundred notes. Still counts.', '*very off-key Zeppelin* Ooooh, yeahhh, mama, the PENGUINS... nope. Not it.', '*humming* Dooon\'t stop... choppin\'...', '*humming* Cold as fjooord... you know that you are...', '*humming* WALK this fjord! Da na na na!', '*humming* Is this the real life? Is this just penguins?', '*humming* I want to break FREE... from this bag.', '*humming* Dream on, dream on, dream on... zombie dream on.', '*humming* We will, we will, CHOP you! *stomp stomp clap*', '*humming* Any way the wind blows... the penguins still come...', 'I\'ve been working on an air-guitar solo. No arms. It\'s mostly a feeling.', 'Juke box HERO! ...wait. Lake box hero. That\'s me.'],
   sleepy: ['zzz...', 'zzz... five more minutes... zzz', 'zzz... ak ak ak... zzz', 'zzz... no, Hank, not the lake... zzz', 'zzz... don\'t stop... believ... zzz', 'zzz... so sharp... so handsome... zzz'],
   wake: ['I was NOT asleep.', 'Huh? I was resting my blade.', 'Okay okay, I\'m up!', 'I was meditating. Axes meditate.', 'WHO\'S THERE. Oh. You. Hi.'],
   kill: ['¡Olé!', '¡Adiós, pingüino!', 'Muy bien, amigo!', 'That was terrible. Do it again. ...That was GREAT.', 'Got one!', 'Chop!', 'Teamwork!', 'Easy.', 'Ha! Nailed it!', 'That\'s my best friend!', 'Boom. Sliced.', 'Did you see that? You saw that.', 'Another one for the sign!', 'Sorry! Not sorry.', 'Timber! ...wrong joke. Still counts.', 'I\'m a lumberjack and I\'m... no wait, I\'m the axe.'],
@@ -2945,7 +3014,7 @@ const JON = {
   boss: ['We did it! Best team in Norway!', 'Told you we could do it.', 'That\'s going on the carved sign.', 'WE ARE THE CHAMPIONS, my friend! ...of this room.', 'Big finish! Lights! Confetti! No? Fine.'],
   water: ['Not the lake again...', 'I hate water. Long story.', 'Keep me away from that lake.', 'I don\'t float, Owen. I\'ve checked. Twice.', 'Rust. Rust is the enemy. Also penguins.'],
   penguin: ['Their penguin sense is tingling. Ak.', 'Penguins. In NORWAY.', 'Ak ak ak. Sorry. Reflex.', 'I see a penguin. I hate it.', 'They waddle like they own the place.', 'Formal wear and no manners. Typical.', 'Why do they always look so SMUG?'],
-  levelup: ['I feel STRONGER!', 'Level up! I\'m basically a sword now.', 'Friendship POWER!', 'Did I get shinier? I got shinier.', 'Walter would be SO proud. Pickles would... I mean Walter.', 'Is this what growing up feels like? I love it.', 'New level, same handsome.'],
+  levelup: ['I feel STRONGER!', 'Level up! I\'m basically a sword now.', 'Friendship POWER!', 'Did I get shinier? I got shinier.', 'Walter would be SO proud. I\'m proud. Are you proud?', 'Is this what growing up feels like? I love it.', 'New level, same handsome.'],
   spin: ['SPIN TO WIN!', 'Wheeeee-ooo!', 'Tornado mode!', 'I\'m a blender! A VIKING blender!', 'Round and round and... I\'m dizzy. Worth it.'],
   log: ['Chop! Chop! Say it with me!', 'One more! Put your back into it! You have a back!', 'Hello Señor LOG. Goodbye Señor Log.', 'This is the best day of my life.'],
   muck: ['Ew. Ew ew ew. Muck.', 'Two hours of this, you said. TWO HOURS.', 'My handle. My beautiful handle. Mud.', 'Is this muck or grime? I need to know what I\'m stepping in. Being carried through.', 'Squelch. Squelch. Squelch. I hate the word squelch.'],
@@ -2954,8 +3023,8 @@ const JON = {
   night: ['Ooh, stars. Make a wish. Wish for fewer penguins.', 'Fireflies! Tiny lanterns with no job.', 'Night time. Chilly time. Stay sharp. I\'ll stay sharp for both of us.', 'Is it bedtime? Zombies don\'t sleep. Axes don\'t sleep. Great. We\'re a great team.'],
   dawn: ['Sunrise! Chilly hates this. Rub it in.', 'Morning! You look terrible. In a zombie way. It\'s fine.'],
   tablet: ['A rune tablet! Old words. Hank\'s handwriting is awful.', 'Secret lore! I love lore. Read it twice.', 'Who carves on rocks? Hank. Hank carves on rocks.'],
-  taxi: ['I rode in a BAG. Never again. Until the way back.', 'Twenty kroner! Highway robbery. Fjord-way robbery.', 'The driver said the forest eats people. He said it like a joke. I don\'t think it was a joke.'],
-  chest: ['Chests are just boxes that respect you.', 'Open it open it open it!', 'If it\'s socks I\'m leaving.'],
+  taxi: ['I rode in a BAG. Never again. Until the way back.', 'Twenty kroner! Highway robbery. Fjord-way robbery.', 'The driver said nobody goes in there anymore. He did NOT say why.'],
+  chest: ['Chests are just boxes that respect you.', 'More boxes! Open ALL the boxes!', 'If that had been socks, I was leaving.'],
   beetle: ['Armor. Of course it has armor. THROW me at it!', 'Flip it! Flip it like a pancake! Then chop the pancake!', 'That beetle is wearing more plating than Hank.'],
   slime: ['Blue goo. Don\'t let it touch me. I\'ll smell like goo.', 'It split! That\'s cheating! Chop it twice!', 'Jello with ambitions.'],
   spore: ['A mushroom is SPITTING at us. A mushroom.', 'It hides under its own hat. Coward. Get close, then back off, then CHOP.', 'Never trust a fungus with eyes.'],
@@ -2971,7 +3040,7 @@ const JON = {
   mango: ['Is that... a MANGO? For ME? Best friend. BEST. FRIEND.', 'Mango power! I swing faster when I\'m happy.'],
   rage: ['He\'s MAD now. Watch the ceiling! ICICLES!', 'Royal rage! Dodge the shadows, chop when he\'s dizzy!', 'Okay he\'s faster. That\'s fine. That\'s FINE.'],
   frost: ['Ice ice, baby penguin.', 'Frozen! Now CHOP. Chop chop chop!', 'Cold as fjord. Literally this time.'],
-  mend: ['Ahh. Hearts. Feel better? You look less green.', 'Mended! Hank\'s rune works. Mostly used it on the dog, apparently.'],
+  mend: ['Ahh. Hearts. Feel better? You look less green.', 'Mended! Hank\'s rune works. Walk it off anyway.'],
   lutefisk: ['You ATE it. You actually ate it. I can smell it from HERE.', 'Lutefisk. Jelly fish. Not a jellyfish. Jelly. Fish. Why.', 'I need a minute. I need a minute away from you.'],
   dark: ['Dark. Hold me up high. I glow. You\'re welcome.', 'If something grabs you, swing me. If something grabs ME, swing harder.'],
   area: {
@@ -2980,8 +3049,8 @@ const JON = {
     village: 'Fjordvik! Lars has juice.',
     cavern: 'A penguin PALACE. Fancy. Hate it.',
     subway: 'Subway! Smells like... subway.',
-    forest: 'The Muck Forest. Nobody said muck. Somebody should have said muck.',
-    frozen: 'The deep forest! The giant SAID we could. Cold as fjord in here, baby.',
+    forest: 'The Muck Forest. My handle is NOT ready for this.',
+    frozen: 'The deep forest! The giant is snoring. GO. Cold as fjord in here, baby.',
     barrow: 'Hank\'s tomb. Be cool.',
     redeye: 'I don\'t like this. At all.',
     secret_cave: 'Fluffy\'s tunnel! Good boy.',
@@ -3017,7 +3086,7 @@ const ITEMS = {
   fuel: { name: 'Fjord Fuel', icon: 'fuel', lines: [['', 'FJORD FUEL! Drink it from the BAG and your dash goes farther for a minute.']] },
   frost: { name: 'Frost Rune', icon: 'frost', lines: [['', 'You got the FROST RUNE!'], ['Jon', 'Ooh, cold one. Walter carved this on a bad day. Press C and everything near us freezes solid. Then chop the ice. Double damage.'], ['', 'Spells cost rune meter. Cycle spells with Q or the left shoulder button. See them in the SPELLS page.']] },
   fire: { name: 'Fire Rune', icon: 'fire', lines: [['', 'You got the FIRE RUNE! Somebody dropped it on the tracks.'], ['Jon', 'FIRE. I shoot FIRE now. Bushes, grass, penguins. Especially penguins. And Chilly HATES fire. Just saying.'], ['', 'Press C to throw a fireball. It burns bushes and tall grass in its path.']] },
-  mend: { name: 'Mend Rune', icon: 'mend', lines: [['', 'You got the MEND RUNE!'], ['Astrid', 'Hank\'s own healing rune. He used it mostly on the dog.'], ['Jon', 'Two hearts for six rune. Don\'t waste it on paper cuts.']] },
+  mend: { name: 'Mend Rune', icon: 'mend', lines: [['', 'You got the MEND RUNE!'], ['Astrid', 'Hank\'s own healing rune. He used it on everything. Mostly stubbed toes.'], ['Jon', 'Two hearts for six rune. Don\'t waste it on paper cuts.']] },
   salmon: { name: 'Smoked Salmon', icon: 'salmon', lines: [['', 'SMOKED SALMON! Eat it from the BAG to heal two hearts.']] },
   lutefisk: { name: 'Lutefisk', icon: 'lutefisk', lines: [['', 'LUTEFISK. Fish soaked in lye until it jiggles. Heals everything.'], ['Jon', 'Keep it away from me. I\'m serious. I will rust.']] },
   bearclaw: { name: 'Bear Claw Charm', icon: 'bearclaw', lines: [['', 'You got the BEAR CLAW CHARM! Wear it from the BAG: chops crit twice as often.']] },
@@ -3084,14 +3153,14 @@ Object.assign(STORY, {
 });
 STORY.signs.sign_nopeng = [['', 'A little sign, half melted: "NO PENGUINS. THIS MEANS YOU, CHILLY."'], ['Jon', 'Somebody around here REALLY doesn\'t like Chilly. I like them already. Look how fluffy that bush is.']];
 Object.assign(JON, {
-  wombat: ['A WOMBAT! Possessed by Chilly! Its butt is a SHIELD, Señor. That\'s a real fact. Chop the face!', 'It digs under you! Watch the dirt!', 'Wombat. Square poop, bony butt, red eyes. Two of those are normal.'],
+  wombat: ['A WOMBAT! Its butt is a SHIELD, Señor. That\'s a real fact. Chop the face!', 'It digs under you! Watch the dirt!', 'Wombat. Square poop, bony butt, red eyes. Two of those are normal.'],
   squirrel: ['A squirrel with RED EYES. Chilly got to the squirrels. Nothing is sacred.', 'Acorns incoming! It stops before it throws!', 'Fast little guy. Chop it when it stops to aim.'],
   cdog: ['Carolina dogs! A whole pack. They circle, then one runs in. Wait for the YIP!', 'Good dogs, bad spell. Free them!', 'They take turns. Very polite. Very bitey.'],
   wombatbutt: ['BUTT ARMOR! I bounced right off. Go around to the face!', 'Not the butt! The butt is a shield!'],
   lioncub: ['It SHRANK! Now it\'s a cub! A fast, angry, sticky cub!', 'Half the lion, twice the speed. Keep chopping!'],
-  freed: ['See that? Chilly\'s spell popped right off. They were never bad. Just possessed. Free them all!'],
+  freed: ['Chilly\'s spell popped right off! Not bad. Just possessed. Free them all!'],
   stash: ['The squirrels left us their stash! Squirrels are the best. I take back everything I said.'],
-  saunastairs: ['Stairs. Under a BUSH. Who puts stairs under a bush? Someone with a secret, that\'s who.'],
+  saunastairs: ['Stairs under a BUSH. Who does that? Someone with a secret, that\'s who.'],
 });
 
 // ===== engine.js =====
@@ -3146,11 +3215,12 @@ const stick = { active: false, x: 0, y: 0 };
     for (const k in want) { if (want[k] && !dirs[k]) edge[k] = true; dirs[k] = want[k]; virt[k] = want[k]; }
   };
   const end = e => {
-    if (e.pointerId !== id) return;
+    if (e && e.pointerId !== id) return;
     id = null; base.classList.remove('on'); knob.style.transform = '';
     stick.active = false; stick.x = stick.y = 0;
     for (const k in dirs) { dirs[k] = false; virt[k] = false; }
   };
+  stick.release = () => end(null);
   base.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; base.setPointerCapture(id); base.classList.add('on'); Sound.unlock(); move(e); });
   base.addEventListener('pointermove', e => { if (e.pointerId === id) { e.preventDefault(); move(e); } });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => base.addEventListener(t, end));
@@ -3196,8 +3266,10 @@ window.addEventListener('gamepadconnected', () => setPadNote(true));
 // ---------- full screen / theater ----------
 function enterTheater() {
   document.body.classList.add('theater');
+  // iPad's own full screen closes when a finger drags down, which is what the thumbstick does; the layout already fills the window there
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
   const el = document.documentElement;
-  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const req = !coarse && (el.requestFullscreen || el.webkitRequestFullscreen);
   if (req) { try { const r = req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) { /* not allowed here; theater layout still applies */ } }
   cv.focus();
 }
@@ -3226,8 +3298,16 @@ function exitTheater() {
     if (ok) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
   } catch (e) { /* no offline copy; the game is unaffected */ }
 })();
-// iOS pauses sound when the app goes to the background; pick it back up on return
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Sound.ac) Sound.unlock(); });
+// Leaving the app (home button, another app, closing the tab): keep what has happened since the last save,
+// and rest the sound; iOS can leave it dead otherwise. Coming back picks it up again.
+function leavingApp() {
+  quickSave(); if (typeof SCRIPT !== 'undefined' && SCRIPT.flush) SCRIPT.flush();
+  if (Sound.ac && Sound.ac.state === 'running') Sound.ac.suspend().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) leavingApp(); else if (Sound.ac) Sound.unlock(); });
+window.addEventListener('pagehide', leavingApp);
+// Safari only lets sound start when a finger lifts, not when it lands
+for (const t of ['pointerup', 'touchend']) window.addEventListener(t, () => Sound.unlock(), true);
 
 function inputVec() {
   if (PAD.active) return { x: PAD.x, y: PAD.y };
@@ -3246,7 +3326,7 @@ window.addEventListener('keydown', e => {
   Sound.unlock();
 });
 window.addEventListener('keyup', e => { if (!typing(e)) keys[e.code] = false; });
-window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in virt) virt[k] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in virt) virt[k] = false; if (stick.release) stick.release(); });
 cv.addEventListener('pointerdown', e => { cv.focus(); Sound.unlock(); edge.tap = true; const r = cv.getBoundingClientRect(); G.tapX = r.width ? (e.clientX - r.left) / r.width : 0.5; G.tapY = r.height ? (e.clientY - r.top) / r.height : 0.5; });
 document.querySelectorAll('.btn[data-a]').forEach(b => {
   const a = b.dataset.a;
@@ -3258,10 +3338,21 @@ document.querySelectorAll('.btn[data-a]').forEach(b => {
 
 // ---------- sound: tiny chiptune effects ----------
 const Sound = {
-  ac: null, muted: false,
-  unlock() { try { if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state !== 'running') this.ac.resume(); } catch (e) { this.ac = null; } },
+  ac: null, muted: false, outAc: null, outNode: null, boost: 2,
+  // Everything (music, echo, effects) meets here. Quiet sums pass through untouched; past 0.7 the curve bends
+  // instead of clipping, so any number of sounds can land at once. One WaveShaper: next to nothing on an iPad.
+  out() {
+    if (this.outAc === this.ac && this.outNode) return this.outNode;
+    const ac = this.ac, n = 4097, c = new Float32Array(n), K = 0.7, TOP = 0.98, R = 6;   // R: loudest sum the curve covers
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * R, a = Math.abs(x); c[i] = Math.sign(x) * (a <= K ? a : K + (TOP - K) * Math.tanh((a - K) / (TOP - K))); }
+    const inp = ac.createGain(), sh = ac.createWaveShaper(); inp.gain.value = 1 / R; sh.curve = c;
+    inp.connect(sh); sh.connect(ac.destination);
+    this.outAc = ac; this.outNode = inp; return inp;
+  },
+  unlock() { if (document.hidden) return; try { if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)(); if (this.ac.state !== 'running') this.ac.resume(); } catch (e) { this.ac = null; } },
   tone(seq, vol = 0.08) {
     if (this.muted || !this.ac) return;
+    vol *= this.boost;
     let t = this.ac.currentTime;
     for (const [f, d, type = 'square', f2] of seq) {
       if (f > 0) {
@@ -3269,24 +3360,32 @@ const Sound = {
         o.type = type; o.frequency.setValueAtTime(f, t);
         if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
         g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-        o.connect(g).connect(this.ac.destination); o.start(t); o.stop(t + d + 0.02);
+        o.connect(g).connect(this.out()); o.start(t); o.stop(t + d + 0.02);
       }
       t += d;
     }
   },
   noise(d, vol = 0.12, lp = 1200) {
     if (this.muted || !this.ac) return;
+    vol *= this.boost;
     const n = Math.floor(this.ac.sampleRate * d), buf = this.ac.createBuffer(1, n, this.ac.sampleRate), ch = buf.getChannelData(0);
     for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = this.ac.createBufferSource(), f = this.ac.createBiquadFilter(), g = this.ac.createGain();
     f.type = 'lowpass'; f.frequency.value = lp; g.gain.value = vol;
-    s.buffer = buf; s.connect(f).connect(g).connect(this.ac.destination); s.start();
+    s.buffer = buf; s.connect(f).connect(g).connect(this.out()); s.start();
   },
+  // how far each effect is lifted over the music: fighting sounds most, the letter-by-letter blip least
+  LIFT: { hit: 7.5, swing: 5, throw: 5, clank: 6, kill: 6.5, hurt: 6, dash: 3, call: 5, boss: 4, thunder: 3, horn: 2, creep: 2, blip: 1.5 },
   play(name) {
+    this.boost = this.LIFT[name] || 2.5;
+    try { this.effect(name); } finally { this.boost = 2; }
+  },
+  effect(name) {
     switch (name) {
       case 'swing': this.tone([[700, 0.07, 'square', 200]], 0.04); break;
       case 'throw': this.tone([[300, 0.06, 'triangle', 600], [600, 0.06, 'triangle', 300]], 0.06); break;
-      case 'hit': this.tone([[240, 0.06, 'square', 120]], 0.07); break;
+      case 'hit': this.tone([[240, 0.06, 'square', 120]], 0.07); this.noise(0.05, 0.07, 3200); break;   // a thump and a crack
+      case 'call': this.tone([[900, 0.05, 'triangle', 1500], [1500, 0.05, 'triangle', 1200]], 0.05); break;
       case 'mud': this.tone([[140, 0.08, 'triangle', 60]], 0.04); break;
       case 'clank': this.tone([[1400, 0.04, 'triangle'], [900, 0.06, 'triangle']], 0.07); break;
       case 'hurt': this.tone([[420, 0.18, 'sawtooth', 90]], 0.07); break;
@@ -3368,9 +3467,9 @@ const PF_GLYPHS = {
   '▼': '...../...../#####/.###./..#..', '▶': '.../#../##./###/##./#..', '◀': '.../..#/.##/###/.##/..#', '▲': '...../..#../.###./#####',
   '♥': '...../##.##/#####/#####/.###./..#..', '★': '..#../..#../#####/.###./.#.#./#...#', '✓': '...../....#/...#./#.#../.#...',
   '♪': '..##/..#./..#./..#./###./###.', '½': '#..../#..#./#.#../..##./.#..#/#...#/...##', '·': './././#', '…': '...../...../...../...../...../...../#.#.#',
-  '→': '...../..#../...#./#####/...#./..#..', 'Ø': '.###./#..##/#.#.#/#.#.#/#.#.#/##..#/.###.', 'ø': '...../...../.###./#..##/#.#.#/##..#/.###.',
+  '✕': '...../#...#/.#.#./..#../.#.#./#...#', '→': '...../..#../...#./#####/...#./..#..', 'Ø': '.###./#..##/#.#.#/#.#.#/#.#.#/##..#/.###.', 'ø': '...../...../.###./#..##/#.#.#/##..#/.###.',
   'Ö': '#...#/.###./#...#/#...#/#...#/#...#/.###.', 'ö': '.#.#./...../.###./#...#/#...#/#...#/.###.', 'ü': '.#.#./...../#...#/#...#/#...#/#...#/.####', 'ā': '.###./...../.###./....#/.####/#...#/.####',
-  'ñ': '.##.#/#.##./####./#...#/#...#/#...#/#...#', 'á': '...#./..#../.###./....#/.####/#...#/.####', 'é': '...#./..#../.###./#...#/#####/#..../.###.',
+  'ñ': '.##.#/#.##./...../####./#...#/#...#/#...#', 'á': '...#./..#../.###./....#/.####/#...#/.####', 'é': '...#./..#../.###./#...#/#####/#..../.###.',
   'í': '.#/#./../.#/.#/.#/.#', 'ó': '...#./..#../.###./#...#/#...#/#...#/.###.', 'ú': '...#./..#../#...#/#...#/#...#/#...#/.####',
   '¡': '#/./#/#/#/#/#', '¿': '..#../...../..#../.#.../#..../#...#/.###.', '—': '..../..../..../####', '–': '..../..../..../####', '’': '#/#', '‘': '#/#', '“': '#.#/#.#', '”': '#.#/#.#',
 };
@@ -3445,6 +3544,7 @@ function drawPanel(x, y, w, h, opts = {}) {
 // Music: plays music/score.json (inlined as SCORE) with a small Web Audio band.
 // Bass, distorted guitar, saw lead, pads, plucks, bells, flute, and a drum kit with toms.
 
+const MUSIC_LEVEL = 0.22;   // the band sits under the fighting (it was 0.32, level with it)
 const Music = {
   on: true, name: null, bus: null, ev: null, len: 0, start: 0, idx: 0, cache: {}, noise: null, dist: null,
 
@@ -3493,8 +3593,8 @@ const Music = {
     if (!id) return;
     const c = this.compile(id);
     this.ev = c.ev; this.len = c.len; this.idx = 0; this.start = now + 0.15;
-    this.bus = ac.createGain(); this.bus.gain.setValueAtTime(0, now); this.bus.gain.linearRampToValueAtTime(0.32 * c.gain, now + 0.8);
-    this.bus.connect(ac.destination); Echo.attach(this.bus);
+    this.bus = ac.createGain(); this.bus.gain.setValueAtTime(0, now); this.bus.gain.linearRampToValueAtTime(MUSIC_LEVEL * c.gain * layerLift(id), now + 0.8);
+    this.bus.connect(Sound.out()); Echo.attach(this.bus);
   },
 
   tick() {
@@ -3654,11 +3754,29 @@ G.st = baseStats();
 function writeSave() {
   if (G.mode === 'arena') return;
   const s = G.save, p = G.player;
-  if (p) { s.x = p.x; s.y = p.y; s.hp = p.hp; s.map = G.mapId; }
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* storage blocked: progress lives for this visit only */ }
+  // never mark the spot in mid-air: over a pit or on a dash, the last safe spot stands
+  if (p && !(s.x && (p.falling > 0 || p.launching || p.dashing > 0))) { s.x = p.x; s.y = p.y; s.hp = p.hp; s.map = G.mapId; }
+  storeSave(s);
 }
+function storeSave(s) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); }
+  catch (e) { if (!G.noStore) { G.noStore = true; G.banner = 'THIS DEVICE IS NOT SAVING'; G.bannerT = 6; } }   // storage full or blocked: say so once
+}
+// everything earned since the last save, but back at that save's spot, so nobody returns in the middle of a fight
+function quickSave() {
+  if (G.mode === 'story' && G.save && G.save.x && (G.state === 'play' || G.state === 'menu')) storeSave(G.save);
+}
+// a damaged save should cost as little as possible: anything of the wrong kind goes back to its starting value
 function readSave() {
-  try { const s = localStorage.getItem(SAVE_KEY); return s ? Object.assign(newSave(), JSON.parse(s)) : null; } catch (e) { return null; }
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!raw || typeof raw !== 'object') return null;
+    const d = newSave(), s = Object.assign({}, d, raw);
+    for (const k in d) if (d[k] !== null && (typeof s[k] !== typeof d[k] || s[k] === null || (typeof d[k] === 'number' && !isFinite(s[k])))) s[k] = d[k];
+    if (!s.jon.perks || typeof s.jon.perks !== 'object') s.jon.perks = {};
+    const M = MAPS[s.map];
+    if (!M || M.arena || s.x < 0 || s.y < 0 || s.x >= M.rows[0].length * T || s.y >= M.rows.length * T) { s.map = 'overworld'; s.x = 20 * T + 8; s.y = 36 * T + 8; }   // the airstrip
+    return s;
+  } catch (e) { return null; }
 }
 const flag = k => !!G.save.flags[k];
 const setFlag = k => { G.save.flags[k] = true; };
@@ -3889,7 +4007,7 @@ function makeEnt(d, x, y) {
     case 'runestone': return { ...base, solid: true, talk: true };
     case 'sign': case 'plaque': return { ...base, solid: true, talk: true };
     case 'sealed': if (d.opensWith && s.flags[d.opensWith]) return null; return { ...base, talk: true };
-    case 'cargo': return { ...base, talk: true };
+    case 'cargo': return s.flags.d1done ? { ...base, talk: true } : null;   // no bench until the palace has fallen
     case 'npc': return { ...base, solid: true, talk: true, id: d.id, bob: Math.random() * 6 };
     case 'shop': return { ...base, talk: true, item: d.item, price: d.price };
     case 'chest': if (d.needs && !s.flags[d.needs]) return null; return { ...base, solid: true, talk: true, open: !!s.flags['chest:' + d.id] };
@@ -3923,7 +4041,7 @@ const ENEMY = {
   imp: { hp: 2, r: 5, touch: 1, speed: 0 },
   attendant: { hp: 12, r: 8, touch: 2, speed: 0, boss: true },
   captain: { hp: 8, r: 10, touch: 2, speed: 30, shield: true, boss: true },
-  hank: { hp: 12, r: 14, touch: 2, speed: 0, boss: true, fly: true },
+  hank: { hp: 18, r: 14, touch: 2, speed: 0, boss: true, fly: true },
   spore: { hp: 2, r: 6, touch: 1, speed: 0 },
   snowpeng: { hp: 2, r: 6, touch: 1, speed: 66 },
   guard: { hp: 4, r: 7, touch: 1, speed: 30, shield: true },
@@ -3974,8 +4092,22 @@ function makePlayer() {
 }
 const facing4 = p => Math.abs(p.fx) > Math.abs(p.fy) ? { x: Math.sign(p.fx), y: 0 } : { x: 0, y: Math.sign(p.fy) || 1 };
 
+function swingJon(p) { p.swingBuf = 0; G.jon.swing(Math.atan2(p.fy, p.fx)); Sound.play('swing'); }
+// SWING while Jon is busy is never lost. Mid-swing, it is remembered for 0.15 s. Mid-throw, it calls him: he hurries
+// back and swings. (Not in his first moments of flight, and never off a crystal he is locked on to.)
+const SWING_BUFFER = 0.15;
+function swingLater(p) {
+  const j = G.jon;
+  p.swingBuf = SWING_BUFFER;
+  if (j.mode !== 'out' && j.mode !== 'back') return;
+  if (j.mode === 'out' && (j.trav < 40 || (j.target && j.target.hittable))) return;
+  if (j.mode === 'out') { j.mode = 'back'; j.hit = []; j.target = null; }
+  if (!j.called) { j.called = true; Sound.play('call'); puff(j.x, j.y, '#fff6c0', 4); }
+  p.swingBuf = 0.4;   // long enough for him to arrive
+}
 function updatePlayer(dt) {
   const p = G.player, s = G.save;
+  p.swingBuf = Math.max(0, (p.swingBuf || 0) - dt);
   p.inv = Math.max(0, p.inv - dt); p.cd = Math.max(0, p.cd - dt); p.bump = Math.max(0, p.bump - dt);
   if (p.falling > 0) {
     p.falling -= dt;
@@ -4037,13 +4169,15 @@ function updatePlayer(dt) {
 
   // actions
   updateSpinCharge(dt);
-  if (p.cd > 0) return;
+  if (p.cd > 0) { p.swingBuf = 0; return; }   // just talked, cast or picked: nothing is remembered
   if (just('a')) {
     const f = facing4(p), px = p.x + f.x * 13, py = p.y + f.y * 13;
     const target = G.ents.find(e => e.talk && Math.abs(e.x - px) < 11 && Math.abs(e.y - py) < 11);
     if (target) return interact(target);
     if (tileAt(px, py) === 'D' && G.mapId === 'overworld') return say(STORY.house);
-    if (G.jon.mode === 'follow') { G.jon.swing(Math.atan2(p.fy, p.fx)); Sound.play('swing'); }
+    if (G.jon.mode === 'follow') swingJon(p); else swingLater(p);
+  } else if (p.swingBuf > 0 && G.jon.mode === 'follow') {
+    swingJon(p);
   } else if (just('b') && G.jon.mode === 'follow') {
     G.jon.throw(p.x, p.y, p.fx, p.fy); Sound.play('throw');
   } else if (just('dash')) {
@@ -4104,11 +4238,14 @@ function finishDeath() {
   deed('deaths'); G.state = 'over'; G.menuSel = 0;
 }
 
+// Owen's page 3, how he died: told once, the first time he reads the sign on that beach
+function readBeachSign() { say(STORY.signs.sign_beach, () => say(STORY.beach_story, () => { setFlag('beach_story'); writeSave(); })); }
 function interact(e) {
   const s = G.save, p = G.player;
   p.cd = 0.2;
   switch (e.kind) {
-    case 'sign': return say(STORY.signs[e.def.text] || [['', '...']]);
+    case 'sign': if (e.def.text === 'sign_beach' && !flag('beach_story')) return readBeachSign();
+      return say(STORY.signs[e.def.text] || STORY[e.def.text] || [['', '...']]);
     case 'tablet': return readTablet(e);
     case 'owengrave': return owenGrave();
     case 'sleeplog': return say([['', 'The Forest Giant of the North, back to being a log. A snoring log.'], ['Jon', 'Shh. Let him sleep. He had a big boss fight scene.']]);
@@ -4130,16 +4267,14 @@ function interact(e) {
         Sound.play('secret'); G.shake = 0.3; puff(e.x, e.y, '#c8c8d8', 14); writeSave();
       });
     case 'cargo':
-      if (!flag('cargo')) { setFlag('cargo'); Sound.play('creep'); G.flash = 0.25; G.flashColor = '#5a0000'; return say(STORY.cargo); }
-      if (!flag('d1done')) return say(STORY.cargo_later);
       if (flag('redeye_done')) return say(STORY.cargo_done);
       Sound.play('creep');
       return say(STORY.cargo_open, () => startWarp('redeye', [2, 7]));
     case 'runestone':
-      if (G.lastRune === e && G.t - (G.lastRuneT || 0) < 6 && G.map.outdoor) { G.lastRune = null; return runestoneRest(); }
+      if (G.lastRune === e && G.t - (G.lastRuneT || 0) < 8 && G.map.outdoor) { G.lastRune = null; return runestoneRest(); }
       G.lastRune = e; G.lastRuneT = G.t;
       p.hp = s.maxHp; s.voodoo = true; s.voodoo2 = jonHas('bff'); s.cp = { map: G.mapId, x: p.x, y: p.y }; writeSave(); Sound.play('save'); puff(e.x, e.y - 6, '#7fd4ff', 12);
-      return say(G.map.outdoor ? [...STORY.saved, ['', isNight() ? 'Talk to it again to rest until morning.' : 'Talk to it again to rest until nightfall.']] : STORY.saved);
+      return say(G.map.outdoor ? [...STORY.saved, ['', isNight() ? 'Talk to it again to rest until morning.' : 'Talk to it again to rest until nightfall.']] : STORY.saved, () => { G.lastRuneT = G.t; });   // the wait starts when he has read it, however slowly
     case 'npc': { G.afterTalk = null; const lines = npcLines(e.id), after = G.afterTalk; G.afterTalk = null; return say(lines, after); }
     case 'shop': return buy(e);
     case 'chest':
@@ -4149,20 +4284,33 @@ function interact(e) {
   }
 }
 
+function astridAfterPalace() {
+  const has = G.save.items; let l = STORY.astrid_3;
+  if (!has.thunder) l = l.map(([w, t]) => [w, t.replace('The Thunder Rune!', 'I heard the thunder from here!')]);   // he left it in the chest
+  if (has.mend) l = l.filter(([, t]) => !/healing rune in the chest/.test(t));
+  return l;
+}
 function npcLines(id) {
   if (id === 'astrid') {
-    if (!flag('met_astrid')) { setFlag('met_astrid'); G.save.kr += 30; G.afterTalk = () => showChapter(2); return [...STORY.astrid_1, ['', 'Astrid gave you 30 kroner.']]; }
-    return flag('d2done') ? STORY.astrid_4 : flag('d1done') ? STORY.astrid_3 : STORY.astrid_2;
+    if (!flag('met_astrid')) {
+      setFlag('met_astrid'); G.save.kr += 30;
+      const gift = ['', 'Astrid gave you 30 kroner.'];
+      // Owen's page 5 goes straight to the subway, so he can beat the palace first; then she doesn't send him to find it
+      if (flag('d1done')) return [...STORY.astrid_late, ...STORY.astrid_1.filter(l => !/PALACE of ice|sits on a throne/.test(l[1])), gift];
+      G.afterTalk = () => showChapter(2); return [...STORY.astrid_1, gift];
+    }
+    return flag('d2done') ? STORY.astrid_4 : flag('d1done') ? astridAfterPalace() : STORY.astrid_2;
   }
   if (id === 'sven') {
-    if (!flag('met_astrid')) return flag('got:hp_forest') ? STORY.sven_2 : STORY.sven_1;
+    const sparkly = !flag('got:hp_forest') ? STORY.sven_1 : !flag('got:hp_grave') ? STORY.sven_2 : STORY.sven_3;
+    if (!flag('met_astrid')) return sparkly;
     if (!flag('quest_sven')) { setFlag('quest_sven'); return STORY.sven_quest; }
     if (flag('got:ship') && !flag('sven_done')) {
       setFlag('sven_done'); jonXP(20); G.save.kr += 30; G.save.potions = Math.min(3, G.save.potions + 1);
       return [...STORY.sven_thanks, ['', 'Sven gave you 30 kroner and a Lingonberry Juice!']];
     }
     if (!flag('sven_done')) return STORY.sven_waiting;
-    return flag('got:hp_forest') ? STORY.sven_2 : STORY.sven_1;
+    return sparkly;
   }
   if (id === 'fluffy') return flag('d2done') ? STORY.fluffy_after : flag('got:br_dash') || G.save.items.dash ? STORY.fluffy_2 : STORY.fluffy_1;
   if (id === 'bjarne') {
@@ -4223,7 +4371,7 @@ function makeJon() {
   const j = { x: 0, y: 0, mode: 'follow', vx: 0, vy: 0, trav: 0, hit: [], t: 0, st: 0, base: 0, spin: 0, quip: '', qt: 0, nq: 8 };
   j.swing = a => { j.mode = 'swing'; j.st = 0; j.base = a; j.hit = []; };
   j.throw = (x, y, fx, fy) => {
-    j.mode = 'out'; j.x = x; j.y = y; j.trav = 0; j.hit = []; j.rico = false;
+    j.mode = 'out'; j.x = x; j.y = y; j.trav = 0; j.hit = []; j.rico = false; j.called = false;
     if (Math.random() < 0.25) jonSay('thrown', { cooldown: 14 });
     const l = Math.hypot(fx, fy) || 1, sp = 200 * G.st.atk; j.vx = fx / l * sp; j.vy = fy / l * sp;
     j.target = G.save.items.homing ? findTarget(x, y, fx / l, fy / l) : null;
@@ -4259,6 +4407,8 @@ function updateJon(dt) {
     cutAt(j.x, j.y);
     if (k >= 1) j.mode = 'follow';
   } else if (j.mode === 'out') {
+    // Homing: he has hit what he locked on to, so he comes home. (A ricochet picks a new target first.)
+    if (j.target && j.hit.includes(j.target)) { j.mode = 'back'; j.hit = [j.target]; j.target = null; return; }
     if (j.target && (j.target.alive || j.target.hittable) && G.ents.includes(j.target)) {
       const dx = j.target.x - j.x, dy = j.target.y - j.y, d = Math.hypot(dx, dy) || 1, sp = 210 * G.st.atk;
       const k = Math.min(1, 9 * dt); j.vx += (dx / d * sp - j.vx) * k; j.vy += (dy / d * sp - j.vy) * k;
@@ -4269,9 +4419,9 @@ function updateJon(dt) {
     if (cutAt(j.x, j.y) || j.trav > range || solidAt(j.x, j.y, 'jon')) { j.mode = 'back'; j.hit = []; }
   } else if (j.mode === 'back') {
     const dx = p.x - j.x, dy = p.y - j.y, d = Math.hypot(dx, dy) || 1;
-    j.x += dx / d * 240 * G.st.atk * dt; j.y += dy / d * 240 * G.st.atk * dt; j.spin += dt * 22;
+    const sp = (j.called ? 480 : 240) * G.st.atk; j.x += dx / d * sp * dt; j.y += dy / d * sp * dt; j.spin += dt * 22;
     jonHits(1, 9, j, 'throw');
-    if (d < 9) j.mode = 'follow';
+    if (d < (j.called ? 12 : 9)) j.mode = 'follow';
   }
   if (j.mode === 'out' || j.mode === 'back') {
     j.trail = (j.trail || []).concat([{ x: j.x, y: j.y, spin: j.spin }]).slice(-4);
@@ -4365,13 +4515,13 @@ function killEnemy(e) {
   snesOnKill(e); awesomeOnKill(e); critterOnKill(e);
   if (G.mode !== 'arena') { hitStop(e.boss ? 0.28 : 0.05); deed('kills'); rumble(e.boss ? 400 : 60, e.boss ? 1 : 0.3, e.boss ? 0.6 : 0.2); }
   const s = G.save;
-  if (s.items.thunder) s.rune = Math.min(RUNE_MAX, s.rune + G.st.runeKill);
+  if (anySpell()) s.rune = Math.min(RUNE_MAX, s.rune + G.st.runeKill);
   if (G.mode === 'arena') return arenaKill(e);
   jonXP(e.boss ? 25 : e.shield ? 3 : 2); jonOnKill(e);
   if (e.boss) { JT.queued = 'boss'; bossDefeated(e); }
   if (!e.boss) maybeDrop(e.x, e.y, 0.65);
   if (e.type === 'giant') { giantOnKill(e); return; }
-  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, checkRoomClear); return; }
+  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, () => { setFlag('d1done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'hank') { G.shake = 0.6; HK.axes = []; for (const w of G.ents.filter(o => o.type === 'wisp')) killEnemy(w); say(STORY.hank_down, () => { setFlag('d2done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'attendant') { G.shake = 0.6; RE.shots = []; say(STORY.attendant_down, () => { setFlag('redeye_done'); checkRoomClear(); }); return; }
   checkRoomClear();
@@ -4554,7 +4704,7 @@ const PAL_PENGUIN = { n: '#20203a', N: '#3e3e66', w: '#f4f4ff', W: '#c4c4dc', o:
 const PAL_PAL = { ...PAL_PENGUIN, r: '#202030', R: '#e02838' };
 const PAL_DRAUGR = { c: '#d8dcc0', C: '#a0a488', e: '#9cff6a', a: '#5a6a4a', A: '#3e4a32', h: '#8a8a9a', H: '#5a5a6a', m: '#2a2a20' };
 const PAL_SHIELD = { w: '#7a4418', r: '#b03028', R: '#801818', g: '#ffd84a' };
-const PAL_BAT = { b: '#3d5a9e', B: '#26386a', e: '#ffee44', m: '#8aa0d8' };
+const PAL_BAT = { b: '#3d5a9e', B: '#26386a', e: '#ffee44', m: '#8aa0d8' }, PAL_PALEBAT = { b: '#b4c0f4', B: '#8290d4', e: '#ff4a3a', m: '#eef2ff' };
 
 // ---------------- Owen (16 x 19) ----------------
 const OWEN_HEAD_DOWN = [
@@ -4958,6 +5108,7 @@ function buildAll() {
   }
   SPR.shield = buildSprite(SHIELD, PAL_SHIELD);
   SPR.bat_0 = buildSprite(BAT[0], PAL_BAT); SPR.bat_1 = buildSprite(BAT[1], PAL_BAT);
+  SPR.palebat_0 = buildSprite(BAT[0], PAL_PALEBAT); SPR.palebat_1 = buildSprite(BAT[1], PAL_PALEBAT);   // for dark dungeon floors
   SPR.shadow = buildSprite(['..xxxxxxxx..', '.xxxxxxxxxx.', 'xxxxxxxxxxxx', '.xxxxxxxxxx.', '..xxxxxxxx..'], { x: '#000000' }, false);
   for (const id in LOOKS) {
     const l = LOOKS[id];
@@ -5088,13 +5239,48 @@ function tileKey(c, tx, ty, snowy) {
   return { mask, shadow };
 }
 
-function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
+// ---------- what each dungeon is made of ----------
+// Jjorvic Palace (Owen: "a palace carved into a glacier", half five star hotel, half cathedral): pale ice walls with Imperial
+// Ruby arches, a polished floor with gold inlay, a ruby carpet. The Drowned Barrow: green-black stone, moss and damp.
+const LOOKS_D = {
+  slate: { id: 's', floor: '#6070a0', hi: '#7888b8', lo: '#48548a', top: '#2a3656', topD: '#222c48', face: ['#5a6890', '#4a5880', '#3c4870'], seam: '#1a2238', lip: '#7888b8', foot: '#141a2c', dark: 'rgba(4,6,24,0.5)' },
+  palace: { id: 'p', floor: '#46568e', alt: '#3b4a80', hi: '#5c6eac', lo: '#303c6c', top: '#86b4d6', topD: '#a6cde6', face: ['#e2f3fc', '#c4e2f4', '#a2cce8'], seam: '#86b2d4', lip: '#ffffff', foot: '#33507e', dark: 'rgba(8,16,48,0.34)' },
+  barrow: { id: 'b', floor: '#43524a', alt: '#3b4942', hi: '#586a5e', lo: '#28332d', top: '#1c2622', topD: '#25322c', face: ['#566a5c', '#45564b', '#35443b'], seam: '#18211d', lip: '#6f8a62', foot: '#0c1210', dark: 'rgba(2,10,10,0.46)' },
+};
+const RUBY_C = ['#8e1230', '#b0142c', '#d83a50', '#5c0a1c'];
+const dungeonLook = () => (G.map && G.map.palace ? LOOKS_D.palace : G.mapId === 'barrow' ? LOOKS_D.barrow : LOOKS_D.slate);
+// the runner goes up the middle of the lobby and the throne room; where the floor is ice it shows through from underneath
+function carpetAt(tx, ty) { const x = tx % SW; return G.mapId === 'cavern' && (x === 7 || x === 8) && Math.floor(tx / SW) === 1 && (ty < SH || ty >= 3 * SH) && '_i'.includes(tile(tx, ty)) ? (x === 7 ? 'l' : 'r') : ''; }
+function dungeonFloor(P, v, odd, L = dungeonLook()) {
+  if (L.id === 's') { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? L.hi : lx === 7 || ly === 7 ? L.lo : L.floor); } return; }
+  if (L.id === 'p') {   // big polished slabs, light and dark by turns, a streak of shine, gold where four corners meet
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const shine = (x + y + v * 5) % 21; P(x, y, x === 15 || y === 15 ? L.lo : x === 0 || y === 0 ? L.hi : shine < 2 && x > 2 && x < 13 ? L.hi : odd ? L.alt : L.floor); }
+    for (const [x, y] of [[0, 0], [15, 0], [0, 15], [15, 15]]) P(x, y, '#c9a24a');
+    return;
+  }
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {   // uneven laid stones
+    const row = y >> 3, sx = (x + (row + odd) % 2 * 5 + v) % 11, sy = y % 8;
+    P(x, y, sx === 0 || sy === 7 ? L.lo : sy === 0 ? L.hi : (row + v) % 2 ? L.alt : L.floor);
+  }
+  if (v === 1) for (const [x, y] of [[2, 6], [3, 6], [4, 6], [3, 5], [4, 7], [5, 7], [11, 14], [12, 14], [12, 13]]) P(x, y, (x + y) % 2 ? '#4f7a3c' : '#6a9a4a');    // moss in the cracks
+  if (v === 3) { for (let x = 4; x < 12; x++) P(x, 11, '#2c4a4c'); for (let x = 5; x < 11; x++) P(x, 12, '#35595a'); P(6, 11, '#8fb8b4'); P(7, 11, '#8fb8b4'); }          // a puddle
+}
+function paintCarpet(P, side, ice) {
+  const a = ice ? 105 : 255, edge = side === 'l' ? 3 : 12;
+  for (let y = 0; y < T; y++) for (let x = side === 'l' ? 3 : 0; x < (side === 'l' ? 16 : 13); x++) {
+    const trim = x === edge, inner = x === (side === 'l' ? 5 : 10), k = (x * 3 + (side === 'l' ? 0 : 5) + y * 5) % 16;
+    P(x, y, trim ? '#e0b84a' : inner ? '#8e6a20' : k === 0 ? RUBY_C[2] : y % 8 === 7 ? RUBY_C[0] : RUBY_C[1], a);
+  }
+}
+function dungeonWallTop(P, L = dungeonLook()) { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, (L.id === 'p' ? (x * 2 + y) % 13 === 0 : L.id === 'b' ? (x + y * 5) % 9 < 2 : (x + y * 3) % 7 === 0) ? L.topD : L.top); }
+
+function renderTile(c, v, mask, shadow, frame, snowy, dungeon, extra = '') {
   const r = rng(v * 7919 + c.charCodeAt(0) * 131 + 17);
   const ground = snowy ? 'snow' : 'grass';
   return makeTile((P, get) => {
     switch (c) {
       case '.': groundFill(P, ground, r); break;
-      case 'f': groundFill(P, 'grass', r);
+      case 'f': if (extra !== 'muck') groundFill(P, 'grass', r);
         for (const [x, y] of [[3, 3], [10, 5], [5, 10], [12, 12]]) { const sway = frame % 2 && (x + y) % 2 ? 1 : 0; P(x + sway, y, v % 2 ? '#ffe060' : '#ff90b8'); P(x - 1 + sway, y + 1, v % 2 ? '#ffe060' : '#ff90b8'); P(x + 1 + sway, y + 1, v % 2 ? '#ffe060' : '#ff90b8'); P(x + sway, y + 1, '#ffffff'); P(x, y + 2, COL.grassD); P(x, y + 3, COL.grassD); }
         break;
       case 's':
@@ -5103,17 +5289,18 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         break;
       case 'n': groundFill(P, 'snow', r); break;
       case '~': case 'w': case 'U': {
-        const base = c === '~' ? COL.water : COL.deep, light = c === '~' ? COL.waterL : COL.deepL;
+        const murk = dungeon && dungeonLook().id === 'b';   // the Barrow's water is old and green
+        const base = murk ? '#12403f' : c === '~' ? COL.water : COL.deep, light = murk ? '#2a7a70' : c === '~' ? COL.waterL : COL.deepL, rim = murk ? '#071e1e' : COL.waterD, foam = murk ? '#6aa89a' : COL.waterH;
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, base);
         // drifting wave crests
         for (let y = 2; y < T; y += 5) for (let x = 0; x < T; x++) { const ph = (x + frame * 2 + y * 3 + v * 5) % 12; if (ph < 4) P(x, y + (ph === 1 || ph === 2 ? -1 : 0), light); }
         if ((frame + v) % 4 === 0) P(4 + v % 8, 8, COL.waterH);
         if (mask) {
           // shoreline: dark rim + foam that laps in and out
-          if (mask[0] === '1') for (let x = 0; x < T; x++) { P(x, 0, COL.waterD); P(x, 1, COL.waterD, 140); if ((x + frame) % 3 === 0) P(x, 2 + (frame % 2), COL.waterH); }
-          if (mask[1] === '1') for (let x = 0; x < T; x++) { P(x, T - 1, COL.waterD); if ((x + frame) % 4 === 0) P(x, T - 2, COL.waterH); }
-          if (mask[2] === '1') for (let y = 0; y < T; y++) { P(0, y, COL.waterD); if ((y + frame) % 4 === 0) P(1, y, COL.waterH); }
-          if (mask[3] === '1') for (let y = 0; y < T; y++) { P(T - 1, y, COL.waterD); if ((y + frame) % 4 === 0) P(T - 2, y, COL.waterH); }
+          if (mask[0] === '1') for (let x = 0; x < T; x++) { P(x, 0, rim); P(x, 1, rim, 140); if ((x + frame) % 3 === 0) P(x, 2 + (frame % 2), foam); }
+          if (mask[1] === '1') for (let x = 0; x < T; x++) { P(x, T - 1, rim); if ((x + frame) % 4 === 0) P(x, T - 2, foam); }
+          if (mask[2] === '1') for (let y = 0; y < T; y++) { P(0, y, rim); if ((y + frame) % 4 === 0) P(1, y, foam); }
+          if (mask[3] === '1') for (let y = 0; y < T; y++) { P(T - 1, y, rim); if ((y + frame) % 4 === 0) P(T - 2, y, foam); }
         }
         if (c === 'U') {
           for (let y = 2; y < 14; y++) for (let x = 0; x < T; x++) P(x, y, x % 4 === 0 ? '#6b4322' : y === 2 ? '#c89058' : '#a8703c');
@@ -5121,7 +5308,7 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         }
         break;
       }
-      case 'b': groundFill(P, ground, r);
+      case 'b': if (extra !== 'muck') groundFill(P, ground, r);
         ball(P, 8, 8.5, 7, 6.5, ['#a8e070', '#58b840', '#388828', '#205818'], r, { noise: 0.9 });
         for (let i = 0; i < 6; i++) { const x = 3 + Math.floor(r() * 10), y = 4 + Math.floor(r() * 8); if (get(x, y)) P(x, y, '#205818'); }
         break;
@@ -5132,17 +5319,17 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         const deep = mask[0] === '1' && mask[1] === '1';
         if (snowy) groundFill(P, 'snow', r);
         else if (deep) for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, '#2a6a24');
-        else groundFill(P, 'grass', r);
+        else if (extra !== 'muck') groundFill(P, 'grass', r);
         if (bottom) { for (let y = 11; y < 16; y++) for (let x = 6; x < 10; x++) P(x, y, x === 6 ? '#4a2a12' : x === 9 ? '#5a3418' : '#7a4a22'); P(5, 15, OUTLINE); P(10, 15, OUTLINE); }
         const ramp = snowy ? ['#ffffff', '#d8e6f0', '#3a7060', '#24483c'] : ['#78c858', '#48a038', '#2e7a2a', '#1a5018'];
         ball(P, 8, bottom ? 6.5 : 8, 8, bottom ? 6.5 : 8, ramp, r, { noise: 1.1 });
         for (let i = 0; i < 5; i++) { const x = 3 + Math.floor(r() * 10), y = 3 + Math.floor(r() * 7); if (get(x, y)) { P(x, y, ramp[3]); P(x + 1, y - 1, ramp[2]); } }
         break; }
-      case '#': groundFill(P, G.map.arena ? '#8a7a5a' : dungeon ? '#6070a0' : snowy ? 'snow' : 'grass', r);
+      case '#': groundFill(P, G.map.arena ? '#8a7a5a' : dungeon ? dungeonLook().floor : snowy ? 'snow' : 'grass', r);
         ball(P, 8, 9, 7, 6, ['#d8d8e4', '#a0a0b4', '#74748a', '#4a4a5c'], r, { noise: 0.4 });
         P(6, 8, '#4a4a5c'); P(7, 9, '#4a4a5c'); P(7, 10, '#4a4a5c'); P(10, 7, '#4a4a5c');
         break;
-      case 'O': for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, dungeon ? '#5b6b8c' : G.map.interior ? '#a26c38' : G.map.dark ? '#3a2c22' : COL.grass);
+      case 'O': if (dungeon) dungeonFloor(P, 0, +extra[0]); else for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, G.map.interior ? '#a26c38' : G.map.dark ? '#3a2c22' : COL.grass);
         ball(P, 8, 10, 6, 5, ['#e0a070', '#b8784a', '#8a5432', '#5a3420'], r, { noise: 0.2 });
         for (let x = 5; x < 11; x++) { P(x, 4, OUTLINE); P(x, 5, '#3a2014'); } P(4, 5, OUTLINE); P(11, 5, OUTLINE);
         for (let x = 5; x < 11; x++) P(x, 9, '#5a3420');
@@ -5187,34 +5374,60 @@ function renderTile(c, v, mask, shadow, frame, snowy, dungeon) {
         break;
       case '_': {
         // dungeon floor: 8x8 slabs with a bevel
-        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#7888b8' : lx === 7 || ly === 7 ? '#48548a' : '#6070a0'); }
-        if (v % 5 === 0) { P(4, 5, '#48548a'); P(5, 5, '#48548a'); P(11, 12, '#48548a'); }
+        const L = dungeonLook(); dungeonFloor(P, v, +extra[0], L);
+        if (L.id === 's' && v % 5 === 0) { P(4, 5, L.lo); P(5, 5, L.lo); P(11, 12, L.lo); }
+        if (extra[1]) paintCarpet(P, extra[1], false);
         break; }
       case 'i':
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#d8f4ff' : lx === 7 || ly === 7 ? '#88c4e4' : '#aedcf4'); }
+        if (extra[1]) paintCarpet(P, extra[1], true);
         { const g0 = (frame * 3 + v * 5) % 24; for (let k = 0; k < 4; k++) { const x = g0 - k, y = 2 + k; if (x >= 0 && x < 16) P(x, y, '#ffffff'); } }
         break;
       case 'W': {
-        const faceVisible = mask[0] !== '1';
-        for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const g = (x + y * 3) % 7 === 0; P(x, y, g ? '#222c48' : '#2a3656'); }
+        const faceVisible = mask[0] !== '1', L = dungeonLook();
+        dungeonWallTop(P, L);
         if (faceVisible) {
           // wall face with bricks, darker toward the floor
           for (let y = 4; y < T; y++) for (let x = 0; x < T; x++) {
             const row = Math.floor((y - 4) / 4), bx = (x + (row % 2) * 4) % 8;
             const mortar = (y - 4) % 4 === 3 || bx === 0;
-            P(x, y, mortar ? '#1a2238' : y < 8 ? '#5a6890' : y < 12 ? '#4a5880' : '#3c4870');
+            P(x, y, mortar ? L.seam : L.face[y < 8 ? 0 : y < 12 ? 1 : 2]);
           }
-          for (let x = 0; x < T; x++) { P(x, 3, '#7888b8'); P(x, 15, '#141a2c'); }
+          for (let x = 0; x < T; x++) { P(x, 3, L.lip); P(x, 15, L.foot); }
+          wallDetail(P, L, v, extra);
         }
         break; }
       case 'v':
         for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, '#05060a');
-        if (mask[1] !== '1') for (let x = 0; x < T; x++) { P(x, 0, '#48548a'); P(x, 1, '#2a3550'); P(x, 2, '#151a28'); }
+        if (mask[1] !== '1') for (let x = 0; x < T; x++) { P(x, 0, dungeonLook().lo); P(x, 1, dungeonLook().id === 'b' ? '#1c2a24' : '#2a3550'); P(x, 2, '#151a28'); }
         break;
       default: return null;
     }
     if (shadow) for (let y = 0; y < 3; y++) for (let x = 0; x < T; x++) P(x, y, '#000000', 70 - y * 20);
   });
+}
+// ruby arches round the doorways and along the palace walls; moss, drips and old runes in the Barrow
+function wallDetail(P, L, v, extra) {
+  const col = (x0, hi) => { for (let y = 0; y < T; y++) for (let k = 0; k < 4; k++) P(x0 + k, y, k === hi ? RUBY_C[2] : k === 3 - hi ? RUBY_C[3] : RUBY_C[1]); for (let k = -1; k < 5; k++) { P(x0 + k, 2, '#e0b84a'); P(x0 + k, 14, '#c9a24a'); } };
+  if (L.id === 'p') {
+    if (extra === 'e') return col(12, 0);
+    if (extra === 'w') return col(0, 0);
+    if (v === 1 && !extra) for (let y = 4; y < 14; y++) for (let x = 3; x < 13; x++) {   // a small pointed window
+      const d = Math.abs(x - 7.5), top = 4 + Math.max(0, d - 1.5); if (y < top) continue;
+      P(x, y, d > 3.6 || y < top + 1.2 ? RUBY_C[d > 3.6 && x < 8 ? 2 : 1] : y > 12 ? '#e0b84a' : d < 0.6 ? '#1a2a5a' : (x + y) % 3 ? '#3a62c0' : '#7a3ab0');
+    }
+    else for (let x = v; x < T; x += 5) for (let k = 0; k < 2 + (x * 3 + v) % 3; k++) P(x, 4 + k, '#ffffff');   // icicles
+  } else if (L.id === 'b') {
+    for (let x = 0; x < T; x++) { const h = (x * 7 + v * 11) % 9; if (h < 5) for (let k = 0; k < (h % 3) + (v % 2); k++) P(x, 3 + k, k ? '#3f6232' : '#6a9a4a'); }
+    if (v === 2) for (const [x, y] of [[7, 6], [7, 7], [7, 8], [7, 9], [7, 10], [7, 11], [8, 7], [9, 8], [8, 9], [6, 9], [5, 8]]) P(x, y, '#8fc0a0');   // a worn rune
+    if (v === 3) for (let y = 7; y < 15; y++) P(11, y, y % 3 ? '#2c4a4c' : '#5f9a94');   // water running down
+  }
+}
+// a bush, a flower or a lone tree standing in the muck stands on muck, not on its own little lawn (read from the map, so chopping changes nothing around it)
+function inMuck(tx, ty) {
+  const rows = G.map && G.map.rows; if (!rows || !G.map.outdoor) return false;
+  let n = 0; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if ((x || y) && (rows[ty + y] || '')[tx + x] === '%') n++;
+  return n >= 3;
 }
 // wall/pit/etc. masks use their own neighbor rule
 function tileMaskFor(c, tx, ty) {
@@ -5228,9 +5441,13 @@ function drawTileArt(c, ox, oy, tx, ty) {
   const v = hash(tx, ty) % 4;
   const animated = '~wUi'.includes(c) || c === 'f';
   const frame = animated ? Math.floor(G.t * (c === 'f' ? 2 : 4)) % 8 : 0;
-  const key = `${c}|${v}|${mask}|${k.shadow}|${frame}|${snowy ? 1 : 0}|${dungeon ? 1 : 0}|${G.map.arena ? 1 : 0}|${G.map.interior ? 1 : G.map.dark ? 2 : 0}`;
+  let extra = '';
+  if (dungeon && '_iO'.includes(c)) extra = (tx + ty) % 2 + carpetAt(tx, ty);
+  else if (dungeon && c === 'W' && mask[0] !== '1') { const open = x => !'Wt'.includes(tile(x, ty)); extra = (open(tx - 1) ? 'w' : '') + (open(tx + 1) ? 'e' : ''); }
+  else if ('bfT'.includes(c) && inMuck(tx, ty)) { extra = 'muck'; drawTileSnes('%', ox, oy, tx, ty); }
+  const key = `${c}|${v}|${mask}|${k.shadow}|${frame}|${extra}|${dungeon ? dungeonLook().id : ''}|${snowy ? 1 : 0}|${G.map.arena ? 1 : 0}|${G.map.interior ? 1 : G.map.dark ? 2 : 0}`;
   let img = TILE_CACHE.get(key);
-  if (img === undefined) { img = renderTile(c, v, mask, k.shadow, frame, snowy, dungeon); TILE_CACHE.set(key, img); }
+  if (img === undefined) { img = renderTile(c, v, mask, k.shadow, frame, snowy, dungeon, extra); TILE_CACHE.set(key, img); }
   if (!img) return false;
   ctx.drawImage(img, ox, oy);
   return true;
@@ -5243,7 +5460,7 @@ function drawDungeonLight() {
   const g = LIGHT.getContext('2d'), p = G.player;
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH);
   const red = G.map.redeye;
-  g.fillStyle = red ? 'rgba(6,2,10,0.74)' : 'rgba(4,6,24,0.5)'; g.fillRect(0, 0, VW, VH);
+  g.fillStyle = red ? 'rgba(6,2,10,0.74)' : dungeonLook().dark; g.fillRect(0, 0, VW, VH);
   g.globalCompositeOperation = 'destination-out';
   const hole = (x, y, r) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
   hole(p.x - G.cam.x, p.y - G.cam.y - 6, red ? 68 : 96);
@@ -5282,8 +5499,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
   return makeTile((P) => {
     const fill = (col) => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, col); };
     const rect = (x, y, w, h, col, a) => { for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++) P(xx, yy, col, a); };
-    const slab = () => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#7888b8' : lx === 7 || ly === 7 ? '#48548a' : '#6070a0'); } };
-    const wallTop = () => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) P(x, y, (x + y * 3) % 7 === 0 ? '#222c48' : '#2a3656'); };
+    const look = dungeonLook(), slab = () => dungeonFloor(P, v, (tx + ty) % 2, look), wallTop = () => dungeonWallTop(P, look);
     const cliff = () => {
       for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const band = (y + Math.floor((x + v * 3) / 6) * 2) % 6; P(x, y, band === 0 ? '#c09868' : band === 1 ? '#5a3c22' : band === 2 ? '#7a5634' : '#94704a'); }
     };
@@ -5301,7 +5517,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
       case 'L': case 'K': {   // wooden door in the wall: small-key lock, or the ornate boss door
         wallTop();
         const boss = c === 'K';
-        rect(1, 1, 14, 15, boss ? '#c9a227' : '#7888b8'); rect(0, 0, 16, 1, OUTLINE);
+        rect(1, 1, 14, 15, boss ? '#c9a227' : look.id === 'p' ? '#b0142c' : look.hi); rect(0, 0, 16, 1, OUTLINE);
         rect(2, 2, 12, 14, boss ? '#5a2a6a' : '#7a4a22');
         for (let x = 2; x < 14; x += 3) rect(x, 2, 1, 14, boss ? '#3a1848' : '#5a3418');
         rect(2, 5, 12, 1, '#3a3a4a'); rect(2, 12, 12, 1, '#3a3a4a');
@@ -5314,7 +5530,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
         break; }
       case 'h':     // shutter: iron bars when closed, plain floor when open
         if (extra === 'o') { slab(); break; }
-        wallTop(); rect(0, 0, 16, 2, '#7888b8');
+        wallTop(); rect(0, 0, 16, 2, look.hi);
         for (let x = 1; x < 16; x += 4) { rect(x, 2, 2, 14, '#9aa0b4'); rect(x, 2, 1, 14, '#d0d4e0'); rect(x + 2, 2, 1, 14, '#141a2c'); }
         rect(0, 8, 16, 2, '#6a7088'); rect(0, 8, 16, 1, '#b0b6c8');
         break;
@@ -5323,7 +5539,7 @@ function renderTileB(c, v, frame, extra, tx, ty, snowy) {
         if (extra === 'u') {
           rect(1, 1, 14, 14, OUTLINE); rect(2, 2, 12, 9, '#f08a2a'); rect(2, 2, 12, 2, '#ffc070'); rect(2, 11, 12, 3, '#9c4f0d');
           rect(5, 4, 6, 5, '#e07b1a'); rect(6, 5, 4, 3, '#ffb15c');
-        } else { rect(2, 2, 12, 12, '#cf6f12'); rect(3, 3, 10, 10, '#6070a0'); rect(3, 3, 10, 1, '#48548a'); }
+        } else { rect(2, 2, 12, 12, '#cf6f12'); rect(3, 3, 10, 10, look.floor); rect(3, 3, 10, 1, look.lo); }
         break;
       case 'E': {   // cave mouth in the cliff
         cliff();
@@ -5439,7 +5655,7 @@ function drawTileB(c, ox, oy, tx, ty) {
   const frame = c === 't' || c === 'p' ? Math.floor(G.t * 9) % 4 : c === 'l' ? Math.floor(G.t * 4) % 8 : c === 'X' ? Math.floor(G.t * 3) % 4 : 0;
   const extra = c === 'h' ? (shutterClosed(tx, ty) ? 'c' : 'o') : c === 'G' ? (gatesDown() ? 'd' : 'u') : '';
   const nbKey = 'YrVZQCk'.includes(c) ? [tile(tx, ty - 1), tile(tx, ty + 1), tile(tx - 1, ty), tile(tx + 1, ty)].join('') + (ty === 0 ? 't' : '') + (tx % 5) + (tx % 4) + G.mapId : '';
-  const key = `B${c}|${v}|${frame}|${extra}|${snowy ? 1 : 0}|${nbKey}`;
+  const key = `B${c}|${v}|${frame}|${extra}|${'tLKhG'.includes(c) ? dungeonLook().id + (tx + ty) % 2 : ''}|${snowy ? 1 : 0}|${nbKey}`;
   let img = TILE_CACHE.get(key);
   if (img === undefined) { img = renderTileB(c, v, frame, extra, tx, ty, snowy); TILE_CACHE.set(key, img); }
   ctx.drawImage(img, ox, oy);
@@ -6078,8 +6294,9 @@ function drawCh2Enemy(e, x, y) {
     const { d, flip } = dirOf(e.fx, e.fy);
     shadowAt(x, y + 10, 2);
     spr(SPR[`draugr_${d === 'up' ? 'down' : d}_${f}${flip ? '_f' : ''}`], x, y + 12, { scale: 2, white });
-    R(x - 9, y - 30, 18, 3, '#c9a227');   // gold helm band: the captain
+    R(x - 8, y - 12, 16, 3, '#c9a227'); R(x - 8, y - 12, 16, 1, '#ffe066'); R(x - 1, y - 13, 2, 4, '#e8dcb8');   // the gold band round his helmet: the captain
     drawShield(e, x, y - 6, 2);
+    bossBar(x, y - 30, e.hp / e.max);
     return true;
   }
   if (e.type === 'hank') {
@@ -6089,7 +6306,7 @@ function drawCh2Enemy(e, x, y) {
     spr(SPR[`draugr_down_${f}`], x, y + 18 + bob, { scale: 3, white });
     ctx.globalAlpha = 0.35; spr(whiteOf(SPR[`draugr_down_${f}`]), x, y + 18 + bob, { scale: 3 }); ctx.globalAlpha = 1;
     // horned helm and spectral axe
-    R(x - 16, y - 36 + bob, 4, 8, '#f2ebcc'); R(x + 12, y - 36 + bob, 4, 8, '#f2ebcc');
+    for (const s of [-1, 1]) { R(x + s * 13 - 2, y - 24 + bob, 4, 6, '#d8cfa8'); R(x + s * 15 - 2, y - 33 + bob, 4, 11, '#f2ebcc'); }
     if (e.frozen) {
       ctx.globalAlpha = qa(0.6 + 0.3 * Math.sin(G.t * 6)); pxEllipse(x, y - 6 + bob, 26, 30, '#a0e6ff', 2); ctx.globalAlpha = 1;
       for (let i = 0; i < 6; i++) { const a = G.t * 1.5 + i * 1.05; R(x + Math.cos(a) * 26 - 1, y - 6 + bob + Math.sin(a) * 30 - 1, 3, 3, '#e8f8ff'); }
@@ -6114,7 +6331,7 @@ function purpleOf(c) { let p = PURPLE.get(c); if (!p) { p = tinted(c, '#b070ff')
 // spirit barrier tile: shimmering purple wards
 function renderBarrier(frame) {
   return makeTile((P) => {
-    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const lx = x % 8, ly = y % 8; P(x, y, lx === 0 || ly === 0 ? '#7888b8' : lx === 7 || ly === 7 ? '#48548a' : '#6070a0'); }
+    dungeonFloor(P, 0, 0);
     for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const w = Math.sin(x * 0.8 + y * 0.5 + frame * 0.8) + Math.sin(y * 0.9 - frame * 0.6); if (w > 0.4) P(x, y, w > 1.2 ? '#e8c8ff' : '#9a4dd9', w > 1.2 ? 230 : 170); }
     for (const y of [3, 8, 13]) for (let x = 0; x < T; x++) if ((x + frame) % 4 < 2) P(x, y, '#d8a8ff', 200);
   });
@@ -6132,7 +6349,7 @@ function drawTileCh2(c, ox, oy) {
 // Jon is based on Owen's real best friend, so he grows alongside Owen as the game goes on.
 
 // ---------------- talking ----------------
-const JT = { cd: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null };
+const JT = { cd: {}, last: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null };
 function resetJon() { Object.assign(JT, { cd: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null }); }
 function jonSay(cat, opts = {}) {
   if (G.mode === 'arena' && !opts.arena) return false;
@@ -6140,9 +6357,10 @@ function jonSay(cat, opts = {}) {
   if (!opts.force && (JT.cd[cat] || 0) > now) return false;
   if (!opts.force && JT.t > 0.6 && !opts.interrupt) return false;   // don't talk over himself
   const pool = typeof cat === 'string' && JON[cat] ? JON[cat] : null;
-  const line = opts.line || (Array.isArray(pool) ? pick(pool) : null);
+  const last = pool && JT.last[cat], fresh = Array.isArray(pool) && pool.length > 1 ? pool.filter(l => l !== last) : pool;   // never the same line twice running
+  const line = opts.line || (Array.isArray(fresh) ? pick(fresh) : null);
   if (!line) return false;
-  JT.line = line; JT.t = Math.min(4, 1.6 + line.length * 0.05);
+  JT.last[cat] = line; JT.line = line; JT.t = Math.min(6.5, 1.8 + line.length * 0.06);
   JT.cd[cat] = now + (opts.cooldown || 10);
   if (opts.face) setJonFace(opts.face, 2);
   return true;
@@ -6157,8 +6375,10 @@ function updateJonTalk(dt) {
   if (G.state !== 'play' || G.mode === 'arena') return;
   // a line queued during a cutscene (boss cheer) plays once we're back in control
   if (JT.queued) { const q = JT.queued; JT.queued = null; jonSay(q, { force: true, face: 'excited' }); }
-  // idling: he gets chatty, then bored, then falls asleep
-  if (p.moving || G.jon.mode !== 'follow') {
+  // idling: he gets chatty, then bored, then falls asleep. Never through a boss: then he only talks about the fight
+  const boss = bossUp();
+  if (boss) { JT.idle = 0; JT.asleep = false; }
+  else if (p.moving || G.jon.mode !== 'follow') {
     if (JT.asleep) { JT.asleep = false; jonSay('wake', { force: true }); setJonFace('excited', 1.5); }
     JT.idle = 0;
   } else {
@@ -6172,22 +6392,22 @@ function updateJonTalk(dt) {
   if (p.hp <= 2 && s.maxHp > 2) { if (JT.faceT <= 0) setJonFace('worried', 0.5); jonSay('lowhp', { cooldown: 25, face: 'worried' }); }
   // first time in each area
   const area = G.map.dungeon || G.map.interior || G.map.dark ? G.mapId : (G.scr.y === 1 && G.scr.x <= 1 ? 'village' : G.scr.y === 0 && G.scr.x === 1 ? 'forest' : G.scr.y === 0 && G.scr.x >= 2 ? 'frozen' : 'overworld');
-  if (area !== JT.lastArea) {
+  if (area !== JT.lastArea && !boss) {
     JT.lastArea = area;
     const line = JON.area[area];
     if (line && !flag('jonarea:' + area)) { setFlag('jonarea:' + area); jonSay('area', { line, force: true, face: 'excited' }); }
   }
   // near water or a penguin
-  if (G.mapId === 'overworld' && tileAt(p.x + p.fx * 20, p.y + p.fy * 20) === '~') jonSay('water', { cooldown: 40, face: 'worried' });
+  if (!boss && G.mapId === 'overworld' && tileAt(p.x + p.fx * 20, p.y + p.fy * 20) === '~') jonSay('water', { cooldown: 40, face: 'worried' });
   if (G.ents.some(e => e.type === 'penguin' && e.alive && dist(e, p) < 70)) jonSay('penguin', { cooldown: 45 });
   for (const t of ['beetle', 'slime', 'varg', 'spider', 'guard', 'snowpeng', 'wombat', 'squirrel', 'cdog']) if (G.ents.some(e => e.type === t && e.alive && dist(e, p) < 80)) jonSay(t, { cooldown: 70 });
   // the weather and the hour
-  if (G.map.outdoor) {
+  if (G.map.outdoor && !boss) {
     if (typeof isNight === 'function' && isNight()) jonSay('night', { cooldown: 150 });
     else if (typeof phaseOfDay === 'function' && phaseOfDay() === 'dawn') jonSay('dawn', { cooldown: 200 });
     if (typeof AMB !== 'undefined' && AMB.flakes.length) jonSay('snow', { cooldown: 120 });
   }
-  if (G.map.dark) jonSay('dark', { cooldown: 90 });
+  if (G.map.dark && !boss) jonSay('dark', { cooldown: 90 });
 }
 // event hooks used by the rest of the game
 function jonOnKill(e) {
@@ -6210,6 +6430,7 @@ function jonFaceNow() {
 const JCAP = { el: document.getElementById('jonline'), mq: typeof matchMedia === 'function' ? matchMedia('(max-aspect-ratio: 3/4)') : null, x: 128, line: null, tail: -1, on: false };
 const jonCaptionMode = () => !!(JCAP.el && JCAP.mq && JCAP.mq.matches && document.body.classList.contains('theater'));
 function syncJonCaption() {
+  const talking = G.state === 'talk'; if (talking !== JCAP.talking) { JCAP.talking = talking; document.body.classList.toggle('talking', talking); }
   const el = JCAP.el; if (!el) return;
   const show = jonCaptionMode() && JT.t > 0 && !!JT.line && G.state === 'play';
   if (show !== JCAP.on) { JCAP.on = show; el.classList.toggle('on', show); if (!show) JCAP.line = null; }
@@ -6224,6 +6445,8 @@ function drawJonBubble(x, y) {
   JCAP.x = x;
   if (JT.t <= 0 || !JT.line || G.state !== 'play') return;
   if (jonCaptionMode()) return;                       // shown above the screen instead (syncJonCaption)
+  if (JT.strip !== JT.line && inFight()) JT.strip = JT.line;   // once a line moves to the strip it stays there
+  if (JT.strip === JT.line) return;
   const lines = wrap(JT.line, 150).slice(0, 3);
   const w = Math.max(...lines.map(l => textWidth(l))) + 10, h = lines.length * 10 + 5;
   const bx = clamp(Math.round(x - w / 2), 2, VW - w - 2), by = clamp(Math.round(y - 22 - h), 24, VH - h - 4);
@@ -6232,6 +6455,34 @@ function drawJonBubble(x, y) {
   const tx = clamp(Math.round(x), bx + 4, bx + w - 6);
   R(tx, by + h, 4, 2, '#fffbe8'); R(tx + 1, by + h + 2, 2, 2, '#fffbe8'); R(tx - 1, by + h, 1, 2, OUTLINE); R(tx + 4, by + h, 1, 2, OUTLINE);
   lines.forEach((l, i) => text(l, bx + 5, by + 10 + i * 10, '#2a1a10', 'left', false));
+  ctx.globalAlpha = 1;
+}
+
+// In a fight his line goes on a slim strip at the bottom edge instead, or wherever else it covers neither Owen nor the boss.
+const bossUp = () => G.ents.find(e => e.boss && e.alive && e.st !== 'sleep');
+const inFight = () => !!bossUp() || G.ents.some(e => e.enemy && e.alive && (dist(e, G.player) < 80 || dist(e, G.jon) < 50));
+const STRIP_SPOTS = [['c', 1, 210], ['l', 1, 130], ['r', 1, 130], ['c', 0, 210], ['l', 0, 130], ['r', 0, 130]];   // side, bottom or top, text width
+function stripBoxes() {
+  return STRIP_SPOTS.map(([side, low, room]) => {
+    const rows = wrap(JT.line, room), w = Math.max(...rows.map(r => textWidth(r))) + 28, h = Math.max(20, rows.length * 10 + 5);
+    return { rows, w, h, x: side === 'l' ? 2 : side === 'r' ? VW - w - 2 : Math.round((VW - w) / 2), y: low ? VH - h - 2 : 27 };
+  });
+}
+function drawJonStrip() {
+  if (JT.t <= 0 || !JT.line || JT.strip !== JT.line || G.state !== 'play' || jonCaptionMode()) return;
+  const boxes = stripBoxes(), keep = [], add = (e, half, w) => { const [up, down] = roomOf(e), x = e.x - G.cam.x, y = e.y - G.cam.y; keep.push([x - half, y - up, x + half, y + down, w]); };
+  add(G.player, 10, 3);
+  for (const e of G.ents) if (e.enemy && e.alive && !e.hiding) add(e, e.boss ? 34 : 9, e.boss ? 3 : 1);
+  if (G.hintBox && G.t - G.hintBox.t < 0.1) keep.push([G.hintBox.x, 196, G.hintBox.x + G.hintBox.w, 215, 3]);
+  const cost = b => keep.reduce((n, [l, t, r, d, w]) => n + w * Math.max(0, Math.min(r, b.x + b.w) - Math.max(l, b.x)) * Math.max(0, Math.min(d, b.y + b.h) - Math.max(t, b.y)), 0);
+  let i = JT.spotOf === JT.line ? JT.spot : 0;
+  if (cost(boxes[i])) for (let k = boxes.length - 1; k >= 0; k--) if (cost(boxes[k]) < cost(boxes[i]) || (k < i && cost(boxes[k]) === cost(boxes[i]))) i = k;
+  JT.spot = i; JT.spotOf = JT.line;
+  const { rows, w, h, x, y } = JT.box = boxes[i];
+  ctx.globalAlpha = Math.min(1, JT.t * 3);
+  R(x - 1, y - 1, w + 2, h + 2, OUTLINE); R(x, y, w, h, '#fffbe8'); R(x, y, 20, h, '#f0e2b8');
+  const face = SPR['jon_' + jonFaceNow()] || SPR.jon; ctx.drawImage(face, x + 1, y + ((h - face.height) >> 1));
+  rows.forEach((l, k) => text(l, x + 24, y + ((h - rows.length * 10) >> 1) + 8 + k * 10, '#2a1a10', 'left', false));
   ctx.globalAlpha = 1;
 }
 
@@ -6293,7 +6544,8 @@ function updateJonLevel() {
   const n = G.jonChoices.length;
   if (just('up')) { G.menuSel = (G.menuSel + n - 1) % n; Sound.play('menu'); }
   if (just('down')) { G.menuSel = (G.menuSel + 1) % n; Sound.play('menu'); }
-  if (just('a') || just('tap')) {
+  const tapped = tappedRow(72 + (G.jonMilestone ? 28 : 0) + 8, 26, n); if (tapped >= 0) G.menuSel = tapped;
+  if (just('a') || tapped >= 0) {
     const pk = G.jonChoices[G.menuSel], d = jonData();
     d.perks[pk.id] = (d.perks[pk.id] || 0) + 1;
     applyJonPerks(); Sound.play('secret');
@@ -6310,7 +6562,7 @@ function drawJonLevel() {
   text('JON LEVEL UP!', 64, 36, '#ffd84a');
   text('Jon is now level ' + d.lvl, 64, 50, '#fff', 'left', false);
   let y = 72;
-  if (G.jonMilestone) { text('NEW: ' + G.jonMilestone.name, 22, y, '#9be08a'); text(G.jonMilestone.desc, 22, y + 11, '#cfe', 'left', false); y += 28; }
+  if (G.jonMilestone) { text('NEW: ' + G.jonMilestone.name, 22, y, '#9be08a'); text(forTouch(G.jonMilestone.desc), 22, y + 11, '#cfe', 'left', false); y += 28; }
   text('Pick a perk:', 22, y, '#ffe64d'); y += 8;
   G.jonChoices.forEach((pk, i) => {
     const yy = y + i * 26, sel = i === G.menuSel, have = d.perks[pk.id] || 0;
@@ -6571,7 +6823,7 @@ const TABLETS = {
   tab_volcano: 'Rune tablet: "Names have power. That is why nobody says the smith\'s. Behind the forge door: his notes, and a monster made of tin that guards them."',
   tab_snow: 'Rune tablet: "A penguin in Norway is a lie with feathers."',
   tab_village: 'Rune tablet: "Hank\'s real name is not Hank. It\'s actually Hank with a J."',
-  tab_palace: 'Rune tablet: "The King is a cousin. The real one is still out there. Ak."',
+  tab_palace: 'Rune tablet: "The King is a cousin. There are a LOT of cousins. Ak."',
 };
 function tabletsFound() { return Object.keys(TABLETS).filter(k => flag('got:' + k)).length; }
 function readTablet(e) {
@@ -6626,10 +6878,15 @@ function useExchange() {
   setFlag('exchanged'); G.save.kr += 200; Sound.play('coin'); Sound.play('coin');
   say([['', 'One of those exchangy doohickeys. You feed it your U.S. dollars. It thinks about it. KA-CHUNK.'], ['', 'A couple hundred kroner! (200 kr)'], ['Jon', 'Exchangy doohickey. That is the technical term. I checked.'], ['Owen', 'Some of this is for an uber. Or a taxicab. Whatever Norway has.']], writeSave);
 }
+// Has Owen ever been to the Muck Forest? Any sign of it counts, so a save from before the muck (he could
+// walk in then) never finds the road shut behind him.
+const FOREST_SIGNS = ['forest_arrival', 'seen:1,0', 'log_scene', 'giant_woke', 'giant_done', 'log_chopped', 'd1done'];
+function reachedForest(flags = G.save.flags) { return FOREST_SIGNS.some(k => flags[k]); }
 function useTaxi(e) {
   const to = e.def.to, fare = 20;
-  if (G.save.kr < fare) return say([['Driver', `Forest? Twenty kroner. You have ${G.save.kr}. There\'s an exchange machine in the station.`]]);
-  const go = () => { G.save.kr -= fare; Sound.play('coin'); startRide(to); };
+  const broke = to === 'forest' && flag('exchanged') && !reachedForest();   // the first ride is the only road on: he takes whatever Owen has left
+  if (G.save.kr < fare && !broke) return say([['Driver', to === 'forest' ? `Forest? Twenty kroner. You have ${G.save.kr}. There\'s an exchange machine in the station.` : `Twenty kroner. You have ${G.save.kr}. Bushes and tall grass hide coins.`]]);
+  const go = () => { G.save.kr = Math.max(0, G.save.kr - fare); Sound.play('coin'); startRide(to); };
   if (to === 'forest') return say([['Driver', 'Where to? ...The forest? With the penguins? Twenty kroner. Hop in.'], ['Jon', 'Shotgun! ...I\'ll ride in the bag. Fine.']], go);
   return say([['Driver', 'Back to the airport? Twenty kroner.'], ['Jon', 'Can we get the window seat this time?']], go);
 }
@@ -6639,8 +6896,9 @@ function startRide(to) {
   G.cut = { i: 0 }; G.rideT0 = G.t;
   G.cutDone = () => {
     if (to === 'forest') { loadMap('overworld', 23 * T + 8, 13 * T + 8); } else { loadMap('overworld', 20 * T + 8, 37 * T + 8); }
-    G.state = 'play'; writeSave();
-    if (to === 'forest' && !flag('forest_arrival')) { setFlag('forest_arrival'); say(STORY.forest_arrival); }
+    G.state = 'play';
+    if (to === 'forest' && !flag('forest_arrival')) { setFlag('forest_arrival'); say(STORY.forest_arrival); }   // before the save, so the ride is never forgotten
+    writeSave();
     JT.queued = 'taxi';
   };
   Sound.play('door');
@@ -6725,7 +6983,7 @@ function comboUp() {
   if (n < 2) return;
   G.combo = { n, t: 0 };
   if (G.save && G.mode !== 'arena') { const d = G.save.deeds || (G.save.deeds = {}); d.combo = Math.max(d.combo || 0, n); }
-  if (n >= 5 && G.save.items.thunder) { G.save.rune = Math.min(RUNE_MAX, G.save.rune + 1); }
+  if (n >= 5 && anySpell()) { G.save.rune = Math.min(RUNE_MAX, G.save.rune + 1); }
   if (n === 5) Sound.play('secret');
 }
 function drawCombo() {
@@ -6767,7 +7025,7 @@ function drawJukebox() {
     text((sel ? '> ' : '  ') + nm, 22, y, !got ? '#55577a' : sel ? '#ffd84a' : '#f3ecd2', 'left', false);
     if (playing) { const b = Math.floor(G.t * 8) % 4; text('♪'.repeat(1 + b), 230, y, '#9be08a', 'right', false); }
   });
-  text('Find songs in the world · Z plays', 128, 210, '#8a8ab0', 'center', false);
+  text(forTouch('Find songs in the world · Z plays'), 128, 210, '#8a8ab0', 'center', false);
 }
 
 // ---------------- Snow Penguins and Royal Guards ----------------
@@ -6927,9 +7185,9 @@ function drawFrozen(e) {
 // ---------------- the Bag: consumables ----------------
 const CONSUMABLES = {
   salmon: { name: 'Smoked Salmon', icon: 'salmon', heal: 4, price: 15, max: 5, text: 'Smoky. Perfect. Two hearts back.' },
-  lutefisk: { name: 'Lutefisk', icon: 'lutefisk', heal: 99, price: 8, max: 3, text: 'Fish. Lye. Jelly. All your hearts back, and a memory you will never lose.' },
+  lutefisk: { name: 'Lutefisk', icon: 'lutefisk', heal: 99, price: 8, max: 3, text: 'Jelly. All your hearts back!' },
   shard: { name: 'Rune Shard', icon: 'shard', rune: true, price: 25, max: 3, text: 'The rune meter fills up.' },
-  fuel: { name: 'Fjord Fuel', icon: 'fuel', fuel: true, price: 12, max: 3, text: 'Fjord Fuel! Your dash goes farther for a whole minute. Jon: "Can I have a sip? No? Rude."' },
+  fuel: { name: 'Fjord Fuel', icon: 'fuel', fuel: true, price: 12, max: 3, text: 'Your dash goes farther for a minute.' },
 };
 function bagCount(id) { return (G.save.bag && G.save.bag[id]) || 0; }
 function addToBag(id, n = 1) { const s = G.save; s.bag = s.bag || {}; s.bag[id] = Math.min(CONSUMABLES[id].max, (s.bag[id] || 0) + n); }
@@ -6953,7 +7211,7 @@ const CHARMS = {
   boots: { name: "Fisherman's Boots", icon: 'boots', desc: 'Muck cannot slow you.', apply: () => {} },
   cloak: { name: 'Wool Cloak', icon: 'cloak', desc: 'Shrugs off some hits.', apply: st => { st.armor += 2; } },
   tooth: { name: 'Troll Tooth', icon: 'tooth', desc: 'Enemies drop more.', apply: st => { st.luck += 0.6; } },
-  mango: { name: 'Mango', icon: 'mango', desc: 'Jon\'s favorite. He swings faster when you wear it.', apply: st => { st.atk += 0.2; } },
+  mango: { name: 'Mango', icon: 'mango', desc: 'Jon swings faster. It\'s a mango thing.', apply: st => { st.atk += 0.2; } },
 };
 function hasCharm(id) { return !!(G.save.charms && G.save.charms[id]); }
 function charmOn(id) { return G.save.charm === id && hasCharm(id); }
@@ -6989,8 +7247,8 @@ function drawSpellsPage() {
   text('◀ JUKEBOX', 20, 26, '#8a8ab0', 'left', false); text('RUNE SPELLS', 128, 26, '#ffe64d', 'center'); text('BAG ▶', 236, 26, '#8a8ab0', 'right', false);
   R(19, 38, 10, 30, '#0a0812'); R(20, 39, 8, 28, '#e8dcb8'); R(21, 40, 6, 26, '#0a0812'); const fill = Math.round(26 * s.rune / RUNE_MAX); if (fill) { R(21, 66 - fill, 6, fill, '#2f8fd0'); R(21, 66 - fill, 2, fill, '#7fd4ff'); }
   text(`Rune ${s.rune}/${RUNE_MAX}`, 36, 50, '#7fd4ff', 'left', false);
-  text('Cast with C. Cycle with Q.', 36, 62, '#a79fc4', 'left', false);
-  if (!k.length) { text('No runes yet. Walter carved them into Jon long ago; find them.', 34, 76, '#55577a', 'left', false); return; }
+  text(forTouch('Cast with C. Cycle with Q.'), 36, 62, '#a79fc4', 'left', false);
+  if (!k.length) { text('No runes yet. Find them!', 34, 76, '#55577a', 'left', false); return; }
   SPELL_ORDER.forEach((id, i) => {
     const y = 86 + i * 24, know = s.items[id], sel = know && k[G.spellSel || 0] === id, eq = equippedSpell() === id;
     if (sel) R(18, y - 11, 220, 22, '#232860');
@@ -6998,7 +7256,7 @@ function drawSpellsPage() {
     if (know) { drawItemIcon(SPELLS[id].icon, 31, y); text((eq ? '★ ' : '') + SPELLS[id].name, 46, y - 2, sel ? '#ffd84a' : '#f3ecd2', 'left', false); text(SPELLS[id].desc, 46, y + 8, '#a79fc4', 'left', false); text(`${SPELLS[id].cost}`, 228, y - 2, s.rune >= SPELLS[id].cost ? '#7fd4ff' : '#55577a', 'right', false); }
     else text('???', 46, y + 2, '#55577a', 'left', false);
   });
-  text('Z: equip     ★ equipped', 128, 212, '#8a8ab0', 'center', false);
+  text(forTouch('Z: equip     ★ equipped'), 128, 212, '#8a8ab0', 'center', false);
 }
 function bagEntries() {
   const out = [];
@@ -7015,21 +7273,26 @@ function updateBagPage() {
   if (just('down')) { G.bagSel = (G.bagSel + 1) % list.length; Sound.play('menu'); }
   if (just('a')) { const e = list[G.bagSel]; if (e.kind === 'eat') useConsumable(e.id); else equipCharm(e.id); }
 }
+// five rows show at a time; the window follows the picked one
+const BAG_ROWS = 5;
+function bagTop(n) { const sel = clamp(G.bagSel || 0, 0, Math.max(0, n - 1)); return (G.bagTop = clamp(clamp(G.bagTop || 0, sel - BAG_ROWS + 1, sel), 0, Math.max(0, n - BAG_ROWS))); }
 function drawBagPage() {
-  const list = bagEntries();
+  const list = bagEntries(), top = bagTop(list.length);
   R(0, 0, VW, VH, 'rgba(5,5,20,.92)'); drawPanel(8, 8, 240, 208);
   text('◀ SPELLS', 20, 26, '#8a8ab0', 'left', false); text('BAG', 128, 26, '#ffe64d', 'center'); text('GEAR ▶', 236, 26, '#8a8ab0', 'right', false);
   text(`Hearts ${Math.ceil(G.player.hp / 2)}/${G.save.maxHp / 2}   Kroner ${G.save.kr}`, 20, 46, '#f2ebcc', 'left', false);
   if (!list.length) { text('Empty.', 20, 70, '#8a8ab0', 'left', false); text('Lars sells salmon at the market.', 20, 84, '#8a8ab0', 'left', false); text('Chests hide charms.', 20, 96, '#8a8ab0', 'left', false); }
-  list.forEach((e, i) => {
-    const y = 66 + i * 24, sel = i === (G.bagSel || 0);
+  if (top > 0) text('▲ more', 236, 46, '#ffd84a', 'right', false);
+  if (top + BAG_ROWS < list.length) text('▼ more', 128, 183, '#ffd84a', 'center', false);
+  list.slice(top, top + BAG_ROWS).forEach((e, i) => {
+    const y = 66 + i * 24, sel = top + i === (G.bagSel || 0);
     if (sel) R(18, y - 11, 220, 23, '#232860');
     R(22, y - 8, 16, 16, '#0d1a2e');
     if (e.kind === 'eat') { const c = CONSUMABLES[e.id]; drawItemIcon(c.icon, 30, y); text(`${c.name}  x${bagCount(e.id)}`, 44, y - 2, sel ? '#ffd84a' : '#f3ecd2', 'left', false); text(c.heal === 99 ? 'Full heal. Jon will have opinions.' : c.heal ? `Heals ${c.heal / 2} hearts` : c.fuel ? 'Longer dashes for a minute' : 'Fills the rune meter', 44, y + 9, '#a79fc4', 'left', false); }
     else { const c = CHARMS[e.id]; drawItemIcon(c.icon, 30, y); text((charmOn(e.id) ? '★ ' : '') + c.name, 44, y - 2, sel ? '#ffd84a' : '#f3ecd2', 'left', false); text(c.desc, 44, y + 9, '#a79fc4', 'left', false); }
   });
   if (G.bagMsg) { R(14, 186, 228, 14, '#1a2238'); text(G.bagMsg.text, 128, 196, '#9be08a', 'center', false); }
-  text('Z eat or wear · ★ worn · one charm at a time', 128, 210, '#8a8ab0', 'center', false);
+  text(forTouch('Z eat or wear · ★ worn · one charm at a time'), 128, 210, '#8a8ab0', 'center', false);
 }
 // the HUD: equipped spell in the item box, cost pips, worn charm
 function drawSpellBox() {
@@ -7067,11 +7330,14 @@ function buildMagicArt() {
 function objectiveTarget() {
   const s = G.save;
   if (G.mode === 'arena' || G.mapId !== 'overworld') return null;
-  if (!flag('met_astrid')) return { x: 4, y: 19, label: 'Astrid' };
-  if (!flag('exchanged') && !flag('d1done')) return { x: 19, y: 38, label: 'Subway' };
+  // these conditions match objective() in ui.js, so the arrow and the quest line always name the same place
+  if (!flag('met_astrid') && (!flag('exchanged') || flag('d1done'))) return { x: 4, y: 19, label: 'Astrid' };
+  if (!flag('forest_arrival') && !flag('giant_woke') && !flag('log_chopped') && !flag('d1done')) return { x: 19, y: 38, label: 'Subway' };   // the exchange machine, then the taxi beside it
   if (!flag('log_chopped') && !flag('d1done')) return { x: 31, y: 6, label: 'The log' };
   if (!flag('d1done')) return { x: 39, y: 3, label: 'Jjorvic Palace' };
+  if (!flag('d2done') && !s.items.mend && !s.items.dash) return { x: 4, y: 19, label: 'Astrid' };   // the healing rune in Astrid's house
   if (!flag('d2done')) return { x: 7, y: 2, label: 'Drowned Barrow' };
+  if (flag('credits_seen') && !SCRIPT.ch4.length) return null;   // Owen hasn't written the next page yet: nowhere to send you
   if (!flag('ch4_read')) return { x: 61, y: 18, label: "Walter's Forge" };
   return null;
 }
@@ -7149,7 +7415,7 @@ const Ambience = {
       const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
       src.buffer = buf; src.loop = true; f.type = id === 'wind' ? 'bandpass' : 'lowpass'; f.frequency.value = id === 'wind' ? 500 : 110; f.Q.value = id === 'wind' ? 0.6 : 2;
       g.gain.value = id === 'wind' ? 0.05 : 0.07; lfo.frequency.value = id === 'wind' ? 0.18 : 0.5; lg.gain.value = id === 'wind' ? 300 : 30;
-      lfo.connect(lg); lg.connect(f.frequency); src.connect(f).connect(g).connect(ac.destination); src.start(); lfo.start();
+      lfo.connect(lg); lg.connect(f.frequency); src.connect(f).connect(g).connect(Sound.out()); src.start(); lfo.start();
       this.nodes = [src, lfo, g];
     }
   },
@@ -7161,9 +7427,9 @@ const Ambience = {
     this.timer -= dt;
     if (this.timer > 0) return;
     // one-shot sounds that recur at random
-    if (id === 'birds') { this.timer = rnd(2.5, 7); const base = pick([1800, 2200, 2600]); Sound.tone([[base, 0.06, 'sine', base * 1.3], [base * 1.2, 0.08, 'sine', base * 0.9], [base * 1.05, 0.05, 'sine', base * 1.4]], 0.025); }
-    else if (id === 'crickets') { this.timer = rnd(0.4, 1.2); Sound.tone([[4200, 0.03, 'square'], [4200, 0.03, 'square'], [4200, 0.03, 'square']], 0.008); }
-    else if (id === 'drips') { this.timer = rnd(2, 6); const f = pick([900, 1200, 1500]); Sound.tone([[f, 0.05, 'sine', f * 0.5]], 0.03); }
+    if (id === 'birds') { this.timer = rnd(2.5, 7); const base = pick([1800, 2200, 2600]); Sound.tone([[base, 0.06, 'sine', base * 1.3], [base * 1.2, 0.08, 'sine', base * 0.9], [base * 1.05, 0.05, 'sine', base * 1.4]], 0.014); }
+    else if (id === 'crickets') { this.timer = rnd(0.4, 1.2); Sound.tone([[4200, 0.03, 'square'], [4200, 0.03, 'square'], [4200, 0.03, 'square']], 0.004); }
+    else if (id === 'drips') { this.timer = rnd(2, 6); const f = pick([900, 1200, 1500]); Sound.tone([[f, 0.05, 'sine', f * 0.5]], 0.016); }
     else if (id === 'wind') { this.timer = rnd(4, 9); }
     else this.timer = 1;
   },
@@ -7187,7 +7453,7 @@ function deed(k, n = 1) { if (!G.save || G.mode === 'arena') return; const d = G
 function drawDeeds() {
   const d = (G.save && G.save.deeds) || {};
   const mins = Math.floor((d.seconds || 0) / 60);
-  text(`Chops ${d.kills || 0}   Best combo x${d.combo || 0}   Naps ${d.deaths || 0}   ${mins} min`, 20, 206, '#8a8ab0', 'left', false);
+  text(`Chops ${d.kills || 0}  Combo x${d.combo || 0}  Naps ${d.deaths || 0}  ${mins} min`, 20, 206, '#8a8ab0', 'left', false);
 }
 
 // ===== giant.js =====
@@ -7211,20 +7477,7 @@ function buildGiantArt() {
   SPR.fake_tree = SPR.giant; // the hiding trees use the normal big tree art; the real one shivers
 }
 function giantIntroLines() {
-  return [
-    ['Owen', '"Jon..." I stutter.'],
-    ['Jon', 'What, Señor? Oh...'],
-    ['', 'In front of you is a FIFTY FOOT TALL Forest Giant. These guys are known for hiding as trees and logs, and they absolutely HATE humans, because we chop down trees, which these guys basically worship.'],
-    ['', 'Oh. They also have a club the size of a narrow building.'],
-    ['Forest Giant', 'WHO AWAKENS THE FOREST GIANT OF THE NORTH?!'],
-    ['Owen', 'Um, we were looking for Jjorvic Palace.'],
-    ['Forest Giant', 'Ah. The penguins told me about you.'],
-    ['Owen', '(Gulp. That wasn\'t good.)'],
-    ['Jon', 'Señor, can we get to the big boss fight scene please?'],
-    ['Owen', 'Later, Jon.'],
-    ['', 'The giant raises his club.'],
-    ['Jon', 'Dodge the club! When it sticks in the muck, chop his ankles! And if you\'ve got fire... giants HATE fire.'],
-  ];
+  return STORY.giant_intro;
 }
 function wakeGiant(x, y) {
   setFlag('giant_woke');
@@ -7641,7 +7894,7 @@ function drawEnemy(e) {
       break; }
     case 'bat':
       shadowAt(x, y + 10, 0.6);
-      spr(SPR['bat_' + (Math.floor(G.t * 10 + e.wob) % 2)], x, y + 4, { white });
+      spr(SPR[(G.map.dungeon ? 'palebat_' : 'bat_') + (Math.floor(G.t * 10 + e.wob) % 2)], x, y + 4, { white });
       break;
   }
   if (e.boss && e.alive) {
@@ -7746,7 +7999,7 @@ function drawThing(e) {
 const ARENA_WAVES = 20;
 const ARENA_BEST_KEY = 'jontuka-arena-best';
 const A = { wave: 0, t: 0, len: 0, spawnT: 0, kills: 0, xp: 0, lvl: 1, pendingLv: 0, owned: {}, cards: [], sel: 0,
-  rerolls: 0, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], regenT: 0, frostT: 0, marks: [], won: false, choices: [] };
+  rerolls: 0, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], regenT: 0, frostT: 0, marks: [], won: false, choices: [], guard: 0, guardT: 0, quitAsk: false, quitT: 0 };
 
 const ARENA_CARDS = [
   { id: 'orbit', name: 'Ghost Jon', desc: 'A ghost axe circles you', price: 30, max: 4, apply: () => { A.orbit++; } },
@@ -7760,7 +8013,7 @@ const ARENA_CARDS = [
   { id: 'juice', name: 'Lingonberry Juice', desc: 'Auto-revive once', price: 20, max: 3, apply: () => { G.save.potions++; } },
   { id: 'helmet', name: "Hank's Helmet", desc: '+1 armor (10% block)', price: 25, max: 5, apply: () => { G.st.armor++; } },
   { id: 'boots', name: 'Fjord Boots', desc: '+12% move speed', price: 20, max: 4, apply: () => { G.st.speed += 0.12; } },
-  { id: 'magnet', name: 'Magnet Rune', desc: 'Grab kroner from farther', price: 15, max: 3, apply: () => { G.st.pickup += 14; } },
+  { id: 'magnet', name: 'Magnet Rune', desc: 'Foes drop more hearts', price: 15, max: 3, apply: () => { G.st.pickup += 14; } },
   { id: 'blood', name: 'Viking Blood', desc: '+25% damage', price: 30, max: 5, apply: () => { G.st.dmg += 0.25; } },
   { id: 'rushe', name: 'Rush E Sheet Music', desc: '+20% attack speed', price: 30, max: 4, apply: () => { G.st.atk += 0.2; } },
   { id: 'hammer', name: "Walter's Hammer", desc: '+10% crit, more knockback', price: 35, max: 3, apply: () => { G.st.crit += 0.1; G.st.knock += 0.25; } },
@@ -7775,7 +8028,6 @@ const LEVEL_UPS = [
   { name: '+15% Attack Speed', apply: () => { G.st.atk += 0.15; } },
   { name: '+1 Regen', apply: () => { G.st.regen++; } },
   { name: '+5% Crit', apply: () => { G.st.crit += 0.05; } },
-  { name: '+30% Pickup Range', apply: () => { G.st.pickup *= 1.3; } },
   { name: '+1 Armor', apply: () => { G.st.armor++; } },
   { name: '+15% Throw Range', apply: () => { G.st.range += 0.15; } },
 ];
@@ -7790,12 +8042,12 @@ function waveSpec(w) {
   if (w >= 7) pool.push('draugr', 'bat');
   return {
     len: Math.min(18 + (w - 1) * 3, 45),
-    every: Math.max(0.22, 1.2 - w * 0.055),
+    every: Math.max(0.22, 1.2 - w * 0.055) * (w % 5 === 0 ? 1.6 : 1),   // the King's waves bring fewer minions
     batch: 1 + Math.floor(w / 6),
     pool,
-    knightChance: w >= 6 ? 0.03 + w * 0.004 : 0,
+    knightChance: w >= 8 ? 0.01 + w * 0.003 : 0,
     hpMul: 1 + 0.2 * (w - 1),
-    touchAdd: Math.floor(w / 8),
+    touchAdd: w >= 10 ? 1 : 0,   // two waves after the knights arrive, not in the same one
     bosses: w === 20 ? 2 : (w % 5 === 0 ? 1 : 0),
   };
 }
@@ -7805,7 +8057,8 @@ function startArena() {
   G.save = newSave(); G.save.voodoo = false; G.save.map = 'arena';
   G.st = baseStats();
   G.player = makePlayer(); G.jon = makeJon(); G.player.hp = G.save.maxHp;
-  Object.assign(A, { wave: 0, kills: 0, xp: 0, lvl: 1, pendingLv: 0, owned: {}, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], marks: [], won: false, rerolls: 0 });
+  Object.assign(A, { wave: 0, kills: 0, xp: 0, lvl: 1, pendingLv: 0, owned: {}, orbit: 0, frost: 0, chain: 0, turrets: [], pals: [], shots: [], bolts: [], marks: [], won: false, rerolls: 0,
+    guard: 0, frostT: 0, regenT: 0, infinity: 0, infT: 0, helheim: 0, helT: 0, rshield: 0, rsT: 0 });   // Owen's three cards too: every run starts with nothing
   G.state = 'play';
   loadMap('arena', 16 * T, 14 * T + 8);
   G.cam = { x: 16 * T - VW / 2, y: 14 * T + 8 - VH / 2 };
@@ -7840,7 +8093,7 @@ function arenaSpawn(type, x, y, now) {
   const e = makeEnemy(type, x, y);
   e.aggro = true;
   if (e.st === 'intro') e.st = type === 'king' ? 'waddle' : 'chase';
-  const mul = type === 'king' ? (1 + 0.5 * Math.floor(A.wave / 5 - 1)) * 2 : sp.hpMul;
+  const mul = type === 'king' ? 1 + A.wave / 10 : sp.hpMul;
   e.hp = e.max = e.hp * mul; e.touch += sp.touchAdd;
   G.ents.push(e);
   puff(x, y, '#cfe8ff', 6);
@@ -7859,7 +8112,7 @@ function arenaKill(e) {
   const val = { penguin: 1, bat: 1, wisp: 1, draugr: 2, knight: 5, king: 25 }[e.type] || 1;
   const n = Math.min(val, 5);
   for (let i = 0; i < n; i++) G.ents.push({ kind: 'pickup', what: 'krn', value: Math.ceil(val / n), x: e.x + rnd(-6, 6), y: e.y + rnd(-6, 6), life: 30 });
-  if (Math.random() < 0.04) G.ents.push({ kind: 'pickup', what: 'heart', x: e.x, y: e.y, life: 10 });
+  if (Math.random() < 0.04 + 0.03 * (A.owned.magnet || 0)) G.ents.push({ kind: 'pickup', what: 'heart', x: e.x, y: e.y, life: 10 });
   A.xp += e.type === 'king' ? 15 : e.type === 'knight' ? 4 : e.type === 'draugr' ? 2 : 1;
   while (A.xp >= xpNeed()) { A.xp -= xpNeed(); A.lvl++; A.pendingLv++; floatText(G.player.x, G.player.y - 24, 'LEVEL UP!', '#9be08a'); Sound.play('heart'); }
 }
@@ -7960,15 +8213,25 @@ function endWave() {
   A.marks = []; A.shots = [];
   G.jon.mode = 'follow';
   Sound.play('secret');
+  G.player.hp = G.save.maxHp;   // every wave starts with full hearts
   if (A.wave >= ARENA_WAVES) return arenaOver(true);
   if (A.pendingLv > 0) openLevelUp(); else openShop();
 }
+// A screen that opens in the middle of a fight ignores the buttons until the thumb has stopped mashing SWING:
+// at least 0.75 s, and a moment longer after each press (never more than 2 s).
+function guardMenu() { A.guard = 0.75; A.guardT = 0; }
+function menuGuarded() {
+  if (!(A.guard > 0)) return false;
+  A.guard -= 1 / 60; A.guardT += 1 / 60;
+  if (['a', 'b', 'menu', 'tap'].some(just)) A.guard = Math.max(A.guard, Math.min(0.3, 2 - A.guardT));
+  return true;
+}
 function openLevelUp() {
-  G.state = 'levelup'; A.sel = 0;
+  G.state = 'levelup'; A.sel = 0; guardMenu();
   A.choices = [...LEVEL_UPS].sort(() => Math.random() - 0.5).slice(0, 4);
 }
 function openShop() {
-  G.state = 'shop'; A.sel = 0; A.rerolls = 0;
+  G.state = 'shop'; A.sel = 0; A.rerolls = 0; guardMenu();
   rollCards();
 }
 function cardPrice(c) { return Math.round(c.price * (1 + 0.12 * (A.wave - 1))); }
@@ -7978,11 +8241,19 @@ function rollCards() {
 }
 const rerollCost = () => 3 + A.wave + A.rerolls * 2;
 
+function leaveArena() {
+  A.quitAsk = false;
+  G.mode = 'story'; G.st = baseStats(); G.state = 'title'; G.titleOpts = null;
+  G.save = null; G.player = null;   // the Arena's borrowed Owen: left here, MODE on the title would have written him over the story save
+  G.menuSel = titleOptions().findIndex(o => o.id === 'arena');   // ready for another go
+}
 function updateArenaMenus() {
+  if (menuGuarded()) return;
   if (G.state === 'levelup') {
     if (just('up')) { A.sel = (A.sel + 3) % 4; Sound.play('menu'); }
     if (just('down')) { A.sel = (A.sel + 1) % 4; Sound.play('menu'); }
-    if (just('a') || just('tap')) {
+    const tapped = tappedRow(34, 26, A.choices.length); if (tapped >= 0) A.sel = tapped;
+    if (just('a') || tapped >= 0) {
       A.choices[A.sel].apply(); A.pendingLv--; Sound.play('item');
       if (A.pendingLv > 0) openLevelUp(); else openShop();
     }
@@ -7996,7 +8267,8 @@ function updateArenaMenus() {
       if (G.save.kr >= rerollCost()) { G.save.kr -= rerollCost(); A.rerolls++; rollCards(); A.sel = 0; Sound.play('coin'); } else Sound.play('clank');
     }
     if (just('menu')) return nextWave();
-    if (just('a') || just('tap')) {
+    const tapped = tappedRow(30, 30, n); if (tapped >= 0) A.sel = tapped;
+    if (just('a') || tapped >= 0) {
       if (A.sel === A.cards.length) return nextWave();
       const c = A.cards[A.sel];
       if (!c || c.sold) return;
@@ -8006,20 +8278,24 @@ function updateArenaMenus() {
     return;
   }
   if (G.state === 'arenapause') {
-    if (just('menu') || just('a')) G.state = 'play';
-    if (just('b')) { G.mode = 'story'; G.st = baseStats(); G.state = 'title'; G.menuSel = 0; G.titleOpts = null; }
+    if (A.quitAsk) A.quitT += 1 / 60;
+    if (just('menu') || just('a') || just('tap')) { A.quitAsk = false; G.state = 'play'; return; }
+    if (just('b')) {   // quitting ends the run, so it takes a second press (a double tap is not one)
+      if (!A.quitAsk) { A.quitAsk = true; A.quitT = 0; Sound.play('clank'); }
+      else if (A.quitT > 0.4) { recordBest(A.wave); leaveArena(); }
+    }
     return;
   }
   if (G.state === 'arenaover') {
-    if (just('a') || just('menu') || just('tap')) { G.mode = 'story'; G.st = baseStats(); G.state = 'title'; G.menuSel = 0; G.titleOpts = null; }
+    if (just('a') || just('menu') || just('tap')) leaveArena();
   }
 }
 
+function recordBest(wave) { try { if (wave > arenaBest()) localStorage.setItem(ARENA_BEST_KEY, String(wave)); } catch (e) {} }
 function arenaOver(won) {
   A.won = won;
-  G.state = 'arenaover';
-  const reached = won ? ARENA_WAVES : A.wave;
-  try { if (reached > arenaBest()) localStorage.setItem(ARENA_BEST_KEY, String(reached)); } catch (e) {}
+  G.state = 'arenaover'; guardMenu();
+  recordBest(won ? ARENA_WAVES : A.wave);
   Sound.play(won ? 'secret' : 'hurt');
 }
 
@@ -8089,7 +8365,7 @@ function drawArenaMenus() {
       text(c.name, 26, y + 2, sel ? '#9be08a' : '#fff');
     });
     statLines().forEach((l, i) => text(l, 16, 168 + i * 12, '#a79fc4', 'left', false));
-    text('Z: choose', 16, 208, '#8a8ab0', 'left', false);
+    text(forTouch('Z: choose'), 16, 208, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'shop') {
@@ -8099,13 +8375,13 @@ function drawArenaMenus() {
       const y = 40 + i * 30, sel = i === A.sel, price = cardPrice(c), afford = G.save.kr >= price;
       R(16, y - 10, 224, 26, sel ? '#3a2e5a' : '#1e1838'); if (sel) R(16, y - 10, 3, 26, '#ffd84a');
       text(c.name + (A.owned[c.id] ? ` (${A.owned[c.id]})` : ''), 24, y + 1, c.sold ? '#555' : '#fff');
-      text(c.desc, 24, y + 12, c.sold ? '#444' : '#a79fc4', 'left', false);
+      text(forTouch(c.desc), 24, y + 12, c.sold ? '#444' : '#a79fc4', 'left', false);
       text(c.sold ? 'SOLD' : price + ' kr', 234, y + 1, c.sold ? '#555' : afford ? '#ffd84a' : '#ff6b6b', 'right');
     });
     const ny = 40 + A.cards.length * 30, nsel = A.sel === A.cards.length;
     R(16, ny - 10, 224, 18, nsel ? '#2a5a3a' : '#1e3828'); text('NEXT WAVE ▶', 128, ny + 2, nsel ? '#9be08a' : '#cfe', 'center');
     statLines().forEach((l, i) => text(l, 16, 176 + i * 11, '#a79fc4', 'left', false));
-    text(`Z buy · X reroll (${rerollCost()} kr) · Enter next wave`, 16, 210, '#8a8ab0', 'left', false);
+    text(forTouch(`Z buy · X reroll (${rerollCost()} kr) · Enter next wave`), 16, 210, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'arenapause') {
@@ -8113,8 +8389,9 @@ function drawArenaMenus() {
     statLines().forEach((l, i) => text(l, 16, 44 + i * 12, '#fff', 'left', false));
     const owned = Object.entries(A.owned).map(([id, n]) => ARENA_CARDS.find(c => c.id === id).name + (n > 1 ? ' x' + n : ''));
     text('BUILD', 16, 92, '#ffd84a');
-    wrap(owned.join(', ') || 'Nothing yet', 222).slice(0, 6).forEach((l, i) => text(l, 16, 106 + i * 11, '#cfe', 'left', false));
-    text('Enter: resume   X: quit to title', 16, 208, '#8a8ab0', 'left', false);
+    wrap(owned.join(', ') || 'Nothing yet', 222).slice(0, 9).forEach((l, i) => text(l, 16, 106 + i * 11, '#cfe', 'left', false));
+    if (A.quitAsk) text(`End this run? ${BTN.b} again: quit`, 16, 208, '#ffd84a', 'left', false);
+    else text(forTouch('Enter: resume   X: quit to title'), 16, 208, '#8a8ab0', 'left', false);
     return;
   }
   if (G.state === 'arenaover') {
@@ -8122,23 +8399,33 @@ function drawArenaMenus() {
     text(A.won ? 'All 20 waves. Chilly is furious.' : `You reached wave ${A.wave}.`, 128, 56, '#fff', 'center');
     text(`Kills ${A.kills}   Level ${A.lvl}   Best: wave ${arenaBest()}`, 128, 76, '#a79fc4', 'center', false);
     const owned = Object.entries(A.owned).map(([id, n]) => ARENA_CARDS.find(c => c.id === id).name + (n > 1 ? ' x' + n : ''));
-    text('BUILD', 16, 102, '#ffd84a');
-    wrap(owned.join(', ') || 'Nothing! Bold.', 222).slice(0, 6).forEach((l, i) => text(l, 16, 116 + i * 11, '#cfe', 'left', false));
-    text('Press Z for the title screen', 128, 204, '#ffd84a', 'center');
+    text('BUILD', 16, 92, '#ffd84a');
+    wrap(owned.join(', ') || 'Nothing! Bold.', 222).slice(0, 9).forEach((l, i) => text(l, 16, 104 + i * 11, '#cfe', 'left', false));
+    text(forTouch('Press Z for the title screen'), 128, 204, '#ffd84a', 'center');
   }
 }
 
 // ===== ui.js =====
 // Dialogue, HUD, gear menu, title screen, Flight 364 cutscene.
 
-function say(lines, done) {
+// about: what the scene shows (an entity's kind, or 'palace'), so the box keeps clear of it; see talkTop
+function say(lines, done, about) {
   if (!lines || !lines.length) { if (done) done(); return; }
   done = typeof noteAfter === 'function' ? noteAfter(lines, done) : done;
-  G.talk = { paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
+  G.talk = { about, paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
   if (G.talk.back !== 'play' && G.talk.back !== 'cutscene') G.talk.back = 'play';
+  G.talk.queue = G.talk.queue.flatMap(l => fitTalk([l[0], forTouch(String(l[1]))], G.talk.paper));
   G.state = 'talk';
   nextLine();
 }
+// The box holds four rows. A longer line used to lose its last words; now it carries on in a second box.
+function fitTalk(line, paper) {
+  const [who, msg] = line, rows = wrap(String(msg), talkWidth(who, paper));
+  if (rows.length <= 4) return [line];
+  const out = []; for (let i = 0; i < rows.length; i += 4) out.push([who, rows.slice(i, i + 4).join(' ')]);
+  return out;
+}
+const talkWidth = (who, paper) => 244 - (paper ? 30 : who && HAS_PORTRAIT(who) ? 56 : 20);
 function nextLine() {
   const tk = G.talk;
   if (!tk.queue.length) {
@@ -8149,7 +8436,12 @@ function nextLine() {
   tk.cur = tk.queue.shift(); tk.shown = 0;
 }
 function updateTalk(dt) {
-  const tk = G.talk, before = Math.floor(tk.shown);
+  const tk = G.talk, before = Math.floor(tk.shown), card = G.bossCard;
+  if (card && tk.back !== 'cutscene') {   // a boss's title card has the screen to itself, then the talk starts; a press moves on
+    card.life = Math.min(card.life, 2.2);
+    if (card.t > 0.4 && (just('a') || just('b') || just('tap'))) card.t = Math.max(card.t, card.life - 0.3);
+    return;
+  }
   if (talkSkip(dt)) return;
   tk.shown += dt * 55 * textRate();
   if (Math.floor(tk.shown) !== before && Math.floor(tk.shown) % 3 === 0 && tk.shown < tk.cur[1].length) Sound.play('blip');
@@ -8161,7 +8453,7 @@ function drawPortrait(who, x, y) {
   // x, y: centre of a 30x30 window
   const blink = G.t % 3.4 < 0.12;
   ctx.save(); ctx.translate(x, y); ctx.scale(2, 2);
-  if (who === 'Jon') drawJonSprite(0, 1, 0, blink, typeof jonFaceNow === 'function' ? jonFaceNow() : null);
+  if (who === 'Jon') drawJonSprite(0, typeof YULE !== 'undefined' && YULE ? 5 : 1, 0, blink, typeof jonFaceNow === 'function' ? jonFaceNow() : null);
   else if (who === 'Owen') { const key = G.save && (G.save.voodoo || G.mode === 'arena') ? 'owen' : 'zombie'; spr(SPR[key + '_down_w0'], 0, 7); }
   else if (who === 'Penguin King') { spr(SPR.peng_down_0, 0, 6); spr(SPR.crown, 0, -6); }
   else if (who === 'Forest Giant') { ctx.scale(0.5, 0.5); spr(SPR.giant, 0, 16); }
@@ -8171,13 +8463,29 @@ function drawPortrait(who, x, y) {
   ctx.restore(); return true;
 }
 const HAS_PORTRAIT = who => who === 'Jon' || who === 'Owen' || who === 'Penguin King' || who === 'Forest Giant' || ['Hank', 'Draugr Captain', 'Fluffy', 'Driver', 'Announcer'].includes(who) || !!PORTRAIT_NPC[who];
+// How much room things take on screen, in pixels above and below where they stand (health bars included).
+const ROOM = { giant: [86, 12], king: [58, 20], hank: [66, 20], pblion: [54, 10], captain: [36, 14], knight: [44, 14], attendant: [44, 10], deadchilly: [28, 28] };
+const roomOf = e => ROOM[e.type || e.kind] || [20, 9];
+// Where the box goes. By habit the bottom, or the top when Owen is low; but it moves, even to a gap in the middle, rather than
+// cover Owen, a living boss, the people talking, or the thing the scene is about.
+function talkTop(tk) {
+  if (tk.by !== undefined) return tk.by;
+  const sy = e => e.y - G.cam.y, home = sy(G.player) > 140 ? 30 : 156, keep = [];
+  const add = (e, w) => { const [up, down] = roomOf(e); if (sy(e) > -8 && sy(e) < VH + 8) keep.push([sy(e) - up, sy(e) + down, w]); };
+  const who = new Set([tk.cur, ...tk.queue].map(l => String(l[0]).toLowerCase()));
+  add(G.player, 3);
+  for (const e of G.ents) if (e.kind === tk.about || (e.boss && e.alive && !e.hiding)) add(e, 5); else if (who.has(e.id || e.kind)) add(e, 2);
+  if (tk.about === 'palace') keep.push([0, 66, 2]);
+  const cost = by => keep.reduce((n, [a, b, w]) => n + w * Math.max(0, Math.min(b, by + 62) - Math.max(a, by - 9)), Math.abs(by - home) / 100);
+  tk.by = home; for (let by = 30; by <= 156; by += 2) if (cost(by) < cost(tk.by)) tk.by = by;
+  return tk.by;
+}
 function drawTalk() {
-  const tk = G.talk; if (!tk) return;
+  const tk = G.talk; if (!tk || (G.bossCard && tk.back !== 'cutscene')) return;
   const [who, msg] = tk.cur;
   const inCut = tk.back === 'cutscene';
   const ride = inCut && G.cutPages && G.cutPages[G.cut.i] && String(G.cutPages[G.cut.i].art).startsWith('taxi');
-  const top = ride || (!inCut && G.player && G.player.y - G.cam.y > 140);
-  const by = top ? 30 : 156, bx = 6, bw = 244, bh = 62, paper = tk.paper;
+  const by = ride ? 30 : inCut || !G.player ? 156 : talkTop(tk), bx = 6, bw = 244, bh = 62, paper = tk.paper;
   if (paper) drawPaper(bx, by, bw, bh); else drawPanel(bx, by, bw, bh);
   let tx = bx + 10, tw = bw - 20;
   if (paper) { tx = bx + 22; tw = bw - 30; }
@@ -8214,8 +8522,8 @@ function drawHud() {
   if (G.map && G.map.dungeon && !G.map.nokeys) { drawItemIcon('key', 46, 18); text('x' + (s.keys[G.mapId] || 0), 52, 22, '#ffffff', 'left', 'outline'); if (s.bigkeys[G.mapId]) drawItemIcon('bigkey', 74, 16); }
   if (s.potions) { drawItemIcon('juice', 86, 12); text('x' + s.potions, 92, 16, '#ffffff', 'left', 'outline'); }
   // life
-  text('- LIFE -', 191, 8, '#ff9a8a', 'center', 'outline');
   const n = s.maxHp / 2;
+  text('- LIFE -', 146 + Math.min(n, 10) * 9 / 2, 8, '#ff9a8a', 'center', 'outline');
   for (let i = 0; i < n; i++) {
     const v = clamp(p.hp - i * 2, 0, 2) / 2, row = Math.floor(i / 10), col = i % 10;
     const hx = 147 + col * 9, hy = 12 + row * 8;
@@ -8225,23 +8533,61 @@ function drawHud() {
 }
 
 // ---------- gear menu ----------
+// after Owen's last page: the first thing in Norway he hasn't done yet
+function whatIsLeft() {
+  const next = !flag('sven_done') ? (flag('got:ship') ? 'bring Sven his toy longship.' : flag('quest_sven') ? 'Sven lost a toy longship in the Muck Forest.' : 'Sven, at the market, lost something.')
+    : !flag('bjarne_done') ? (flag('got:sheet') ? 'bring Bjarne his sheet music.' : 'Bjarne in Fjordvik lost his sheet music.')
+    : !flag('lion_done') ? 'something huge is asleep on the beach.'
+    : !flag('riddle_done') ? 'look closer at the penguins\' throne.'
+    : !flag('baron_met') ? 'a NO PENGUINS sign on the volcano road.'
+    : tabletsFound() < TABLET_TOTAL ? 'more rune tablets. The MAP page counts them.' : null;
+  return next ? 'That\'s every page Owen has written so far! Next: ' + next : 'That\'s every page and every quest! Valhalla Arena is on the title screen. Owen has the next page.';
+}
 function objective() {
   const s = G.save;
   if (G.mapId === 'home') return 'Read what Jon carved, then leave through the door.';
-  if (!flag('met_astrid')) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
+  if (!flag('met_astrid') && (!flag('exchanged') || flag('d1done'))) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
   if (!flag('exchanged') && !flag('d1done')) return 'Chapter 2: find the subway station south-west of the airstrip. Exchange your dollars for kroner.';
   if (flag('giant_woke') && !flag('log_chopped')) return 'Chapter 2: the log was the Forest Giant of the North. Dodge the club. When it sticks in the muck, chop him. Fire burns him.';
-  if (!flag('log_chopped') && !flag('d1done')) return 'Chapter 2: take a taxi (or walk) to the Muck Forest. Trudge east. Something is in the way.';
+  if (!flag('log_chopped') && !flag('d1done')) return flag('forest_arrival') ? 'Chapter 2: trudge east through the Muck Forest. Something is in the way. (The taxi goes there.)' : 'Chapter 2: take the taxi in the subway station to the Muck Forest. It costs 20 kroner.';
   if (!s.items.homing && !flag('d1done')) return 'Chapter 2: Jjorvic Palace is through the deep forest, east of the Muck Forest. Find the treasure behind the Penguin Knight.';
   if (!flag('d1done')) return 'Chapter 2: destroy Jjorvic Palace. Whatever rules it sits on the throne at the top.';
   if (!flag('d2done')) {
-    if (!s.items.dash) return 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.';
+    if (!s.items.dash) return s.items.mend ? 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.' : 'Chapter 3: the Drowned Barrow has opened. First, get the healing rune in the chest in Astrid\'s house.';
     return 'Chapter 3: use the Voodoo Dash to cross the water and barriers. Find the big key and free Hank\'s ghost.';
   }
-  if (!SCRIPT.ch4.length) return 'Chapter 4: Walter\'s Forge is on the volcano road, and it opens when Owen writes it. Open OWEN\'S SCRIPT under the screen.';
+  if (flag(SCRIPT.ch4.length ? 'ch4_read' : 'credits_seen')) return whatIsLeft();
+  if (!SCRIPT.ch4.length) return 'Chapter 4: Walter\'s Forge. Owen writes it! Press OWEN\'S SCRIPT under the screen.';
   return 'Chapter 4: Walter\'s Forge, east on the volcano road. Read Owen\'s pages at the forge door.';
 }
 const MENU_TABS = ['GEAR', 'JON', 'MAP', 'MUSIC', 'SPELLS', 'BAG'];
+// a finger on the gear menu: a tab opens that page, a row picks it. Anywhere else still closes the menu.
+function tapMenu() {
+  const x = (G.tapX || 0) * VW, y = (G.tapY || 0) * VH, page = G.menuPage || 0;
+  if (y < 34) {
+    const gap = 7, ws = MENU_TABS.map(t => textWidth(t)); let at = 128 - (ws.reduce((a, b) => a + b, 0) + gap * (MENU_TABS.length - 1)) / 2, hit = -1;
+    if (x < 22) hit = (page + 6) % 7; else if (x > 234) hit = (page + 1) % 7;
+    else ws.forEach((w, i) => { if (x >= at - gap / 2 && x < at + w + gap / 2) hit = i; at += w + gap; });
+    if (hit < 0) return true;
+    G.menuPage = hit; Sound.play('menu'); return true;
+  }
+  if (page === 0 && x > 170 && y > 131 && y < 156) { if (y < 144) openOptions(); else toggleDifficulty(); return true; }
+  const pickRow = (y0, h, n) => { const i = Math.floor((y - y0) / h); return x > 14 && x < 242 && i >= 0 && i < n ? i : -1; };
+  if (page === 3) {
+    const n = jukeList().length, top = jukeTop(n);
+    if (y < 49 && x > 170 && top > 0) { G.jukeTop = Math.max(0, top - JUKE_ROWS); G.jukeSel = clamp(G.jukeSel, G.jukeTop, G.jukeTop + JUKE_ROWS - 1); Sound.play('menu'); return true; }                 // "more", up and down
+    if (y >= 189 && y < 203 && x > 170 && top + JUKE_ROWS < n) { G.jukeTop = Math.min(n - JUKE_ROWS, top + JUKE_ROWS); G.jukeSel = clamp(G.jukeSel, G.jukeTop, G.jukeTop + JUKE_ROWS - 1); Sound.play('menu'); return true; }
+    const k = pickRow(49, 10, Math.min(JUKE_ROWS, n)), i = k < 0 ? -1 : top + k; if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
+  if (page === 4) { const i = pickRow(75, 24, SPELL_ORDER.length); if (i < 0) return false; const k = knownSpells().indexOf(SPELL_ORDER[i]); if (k >= 0) { G.spellSel = k; edge.a = true; updateSpellsPage(); edge.a = false; } return true; }
+  if (page === 5) {
+    const n = bagEntries().length, top = bagTop(n);
+    if (top > 0 && y < 55 && x > 170) { G.bagTop = top - BAG_ROWS; G.bagSel = top - 1; Sound.play('menu'); return true; }              // "more", up and down
+    if (top + BAG_ROWS < n && y >= 175 && y < 200) { G.bagTop = G.bagSel = top + BAG_ROWS; Sound.play('menu'); return true; }
+    const i = pickRow(55, 24, Math.min(BAG_ROWS, n - top)); if (i < 0) return false; G.bagSel = top + i; edge.a = true; updateBagPage(); edge.a = false; return true;
+  }
+  if (page === 6 && y > 52 && y < 186) { const rows = Math.ceil(TROPHIES.length / 2), i = pickRow(54, 10, rows); if (i >= 0) { const t = i + (x > 130 ? rows : 0); if (t < TROPHIES.length) G.wallSel = t; } return true; }
+  return false;
+}
 function drawMenuTabs(active) {
   R(11, 11, 234, 22, '#14163a'); R(11, 11, 234, 10, '#1e2250'); R(14, 32, 228, 1, '#3a3f80');
   const gap = 7, ws = MENU_TABS.map(t => textWidth(t)), total = ws.reduce((a, b) => a + b, 0) + gap * (MENU_TABS.length - 1);
@@ -8269,7 +8615,7 @@ function drawMenu() {
   slots.forEach(([label, icon, have, custom], i) => {
     const y = 46 + i * 15;
     R(19, y - 9, 20, 17, '#0a0812'); R(20, y - 8, 18, 15, '#232860');
-    if (have) { if (custom) custom(); else drawItemIcon(icon, 29, y); text(label, 44, y + 4, '#f6f0dc'); }
+    if (have) { if (custom) custom(); else drawItemIcon(icon, 29, y); text(forTouch(label), 44, y + 4, '#f6f0dc'); }
     else text('???', 44, y + 4, '#55577a');
   });
   const sq = (n, start, done) => flag(start) ? n + (flag(done) ? ' ✓' : ' …') : null;
@@ -8277,11 +8623,11 @@ function drawMenu() {
   text('Next heart: ' + s.pieces + '/4 pieces', 20, 140, '#f2ebcc');
   text('Voodoo bond ' + (s.voodoo ? 'ready' : 'used'), 20, 151, s.voodoo ? '#9be08a' : '#c9a0f0');
   if (side.length) text('Side quests ' + side.join('  '), 20, 162, '#c8e8ff', 'left', false);
-  text('OPTIONS (C)', 236, 140, '#ffd84a', 'right', false);
-  text((isEasy() ? 'EASY' : 'NORMAL') + ' (X)', 236, 151, isEasy() ? '#9be08a' : '#8a8ab0', 'right', false);
+  text(forTouch('OPTIONS (C)'), 236, 140, '#ffd84a', 'right', false);
+  text(forTouch((isEasy() ? 'EASY' : 'NORMAL') + ' (X)'), 236, 151, isEasy() ? '#9be08a' : '#8a8ab0', 'right', false);
   R(16, 169, 224, 1, '#3a3f80');
   text('QUEST', 20, 180, '#ffd84a');
-  wrap(objective(), 216).slice(0, 3).forEach((l, i) => text(l, 20, 191 + i * 10, '#f6f0dc', 'left', false));
+  wrap(forTouch(objective()), 216).slice(0, 3).forEach((l, i) => text(l, 20, 191 + i * 10, '#f6f0dc', 'left', false));
 }
 
 // ---------- title ----------
@@ -8338,7 +8684,7 @@ function drawTitle() {
     if (sel) text('▶', VW / 2 - 52, y, '#ffd84a', 'left', false);
     text(o.label, VW / 2 - 42, y, o.disabled ? '#55577a' : sel ? '#ffd84a' : '#f6f0dc', 'left', true);
   });
-  if (G.confirmErase) text('Press Z again to erase your save', VW / 2, 220, '#ff8a8a', 'center', 'outline');
+  if (G.confirmErase) { R(20, 104, 216, 34, '#0a0812'); drawPanel(22, 106, 212, 30, { plain: true, field: '#5a1420', top: '#7a2030' }); text('This ERASES your saved game!', VW / 2, 119, '#ffffff', 'center', false); text('Pick NEW GAME again if you are sure.', VW / 2, 130, '#ffd0d0', 'center', false); }
   else { const best = G.titleBest || 0; if (best) text('Arena best: wave ' + best, VW - 6, 220, '#a79fc4', 'right', true); }
 }
 function titleOptions() {
@@ -8588,7 +8934,7 @@ const Echo = {
     this.input = ac.createGain(); const delay = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter();
     this.wet = ac.createGain(); this.wet.gain.value = 0;
     delay.delayTime.value = 0.19; fb.gain.value = 0.38; lp.type = 'lowpass'; lp.frequency.value = 2600;
-    this.input.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(this.wet); this.wet.connect(ac.destination);
+    this.input.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(this.wet); this.wet.connect(Sound.out());
     return true;
   },
   attach(bus) { if (this.ensure()) bus.connect(this.input); },
@@ -8644,13 +8990,14 @@ function drawDebug() {
 // Easy: hits cost half as much, boss openings last 40% longer, Jon's compliments come faster.
 const DIFF_KEY = 'jontuka-difficulty';
 function defaultDiff() { try { return localStorage.getItem(DIFF_KEY) === 'easy' ? 'easy' : 'normal'; } catch (e) { return 'normal'; } }
-function isEasy() { return G.mode !== 'arena' && !!G.save && G.save.diff === 'easy'; }
+function isEasy() { return !!G.save && G.save.diff === 'easy'; }
 function dmgScale() { return isEasy() ? 0.5 : 1; }
 function bossWindow() { return isEasy() ? 1.4 : 1; }
 function setDifficulty(d, silent) {
   if (G.save) G.save.diff = d;
   try { localStorage.setItem(DIFF_KEY, d); } catch (e) {}
   if (!silent) { Sound.play('menu'); if (G.save && G.mode === 'story' && G.player) writeSave(); }
+  if (G.state === 'title') { const s = readSave(); if (s) { s.diff = d; storeSave(s); } }   // MODE on the title goes for the game CONTINUE opens, too
 }
 function toggleDifficulty() { setDifficulty(isEasy() || (!G.save && defaultDiff() === 'easy') ? 'normal' : 'easy'); }
 
@@ -8717,10 +9064,10 @@ const SCRIPT = { open: false, db: null, edits: {}, ch4: [], sel: null, tab: 'sce
 const SCENE_NAMES = {
   intro: "Owen's room: waking up", plaque: 'The plaque Jon carved', poster: 'The longship poster', arrival: 'Landing in Norway',
   attendant_ok: 'The (normal) flight attendant', commuter: 'Commuter in the subway', forest_arrival: 'Arriving at the Muck Forest',
-  log_scene: 'The big log', log_wakes: 'The log wakes up', giant_blur: 'Giant fight: the blur', giant_timeout: 'Giant fight: the time-out signal',
+  log_scene: 'The big log', log_wakes: 'The log wakes up', giant_intro: 'The Forest Giant of the North', giant_blur: 'Giant fight: the blur', giant_timeout: 'Giant fight: the time-out signal',
   giant_lore: "Giant fight: the giants' old war", giant_hide: 'Giant hides as a tree', giant_down: 'Giant defeated',
-  cargo: 'Bench by the plane', cargo_open: 'The Red-Eye dream', attendant: 'Flight Attendant boss', attendant_down: 'Flight Attendant defeated',
-  astrid_1: 'Meeting Astrid', astrid_2: 'Astrid: where the palace is', astrid_3: 'Astrid: the Thunder Rune', astrid_4: 'Astrid: after Hank',
+  cargo_open: 'The Red-Eye dream', attendant: 'Flight Attendant boss', attendant_down: 'Flight Attendant defeated',
+  beach_story: 'How Owen died (the beach sign)', astrid_1: 'Meeting Astrid', astrid_late: 'Meeting Astrid after the palace', astrid_2: 'Astrid: where the palace is', astrid_3: 'Astrid: the Thunder Rune', astrid_4: 'Astrid: after Hank',
   barrow_enter: 'Entering the Drowned Barrow', fluffy_1: 'Fluffy (first time)', fluffy_2: 'Fluffy (after the dash)', captain: 'Draugr Captain',
   hank: "Hank's Ghost", hank_down: 'Hank freed', lars: 'Lars at the market', sven_quest: "Sven's lost longship", sven_thanks: 'Sven says thanks',
   bjarne_quest: "Bjarne's sheet music", bjarne_thanks: 'Bjarne plays RUSH Ø', ingrid: 'Ingrid by the lake', cavern_enter: 'Entering Jjorvic Palace',
@@ -8764,7 +9111,9 @@ function saveLocal() { try { localStorage.setItem('jontuka-script', JSON.stringi
       SCRIPT.edits = edits; applyEdits(); saveLocal(); SCRIPT.status = 'Saved for good. Works on any device.'; renderScript();
     }, () => { clearTimeout(timer); SCRIPT.status = 'Could not reach the save. Edits stay in this browser.'; renderScript(); });
     db.collection('chapter4').onSnapshot(snap => {
-      SCRIPT.ch4 = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p && Array.isArray(p.lines)).sort((a, b) => (a.order || 0) - (b.order || 0));
+      const drafts = SCRIPT.ch4.filter(p => p.draft);   // pages with words not stored yet win over the stored copy
+      SCRIPT.ch4 = snap.docs.map(d => drafts.find(p => p.id === d.id) || { id: d.id, ...d.data() }).filter(p => p && Array.isArray(p.lines));
+      SCRIPT.ch4.push(...drafts.filter(p => !SCRIPT.ch4.includes(p))); SCRIPT.ch4.sort((a, b) => (a.order || 0) - (b.order || 0));
       saveLocal(); renderScript();
     }, () => {});
   }).catch(() => {});
@@ -8786,7 +9135,8 @@ async function storePage(page) {
   if (i >= 0) SCRIPT.ch4[i] = page; else SCRIPT.ch4.push(page);
   saveLocal();
   if (!SCRIPT.db) return;
-  try { await SCRIPT.db.doc('chapter4/' + page.id).set({ order: page.order, title: page.title, lines: page.lines, updatedAt: new Date().toISOString() }); } catch (e) { SCRIPT.status = 'Saved in this browser; the shared save did not take.'; }
+  const sent = JSON.stringify([page.title, page.lines]);
+  try { await SCRIPT.db.doc('chapter4/' + page.id).set({ order: page.order, title: page.title, lines: page.lines, updatedAt: new Date().toISOString() }); if (JSON.stringify([page.title, page.lines]) === sent) delete page.draft; } catch (e) { SCRIPT.status = 'Saved in this browser; the shared save did not take.'; }
 }
 async function removePage(id) {
   SCRIPT.ch4 = SCRIPT.ch4.filter(p => p.id !== id); saveLocal();
@@ -8802,20 +9152,34 @@ function openScript(tab) {
   if (document.body.classList.contains('theater')) exitTheater();
   $('script').hidden = false; renderScript(); $('script').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function closeScript() { SCRIPT.open = false; $('script').hidden = true; cv.focus(); }
+// Nothing typed is ever lost: leaving a page, a tab or the panel (or the app) stores it, Save button or not.
+SCRIPT.flush = () => {
+  if (!SCRIPT.open) return;
+  if (SCRIPT.keep) SCRIPT.keep();
+  if (SCRIPT.tab === 'ch4') {
+    SCRIPT.ch4 = SCRIPT.ch4.filter(p => (p.title || '').trim() || p.lines.some(l => (l.text || '').trim()) || !p.draft);
+    for (const p of SCRIPT.ch4) if (p.draft) { storePage(p); if (!SCRIPT.db) delete p.draft; }
+    saveLocal();
+  }
+};
+function showTab(t) { SCRIPT.flush(); SCRIPT.keep = null; SCRIPT.typing = false; SCRIPT.tab = t; renderScript(); }
+function closeScript() { SCRIPT.flush(); SCRIPT.keep = null; SCRIPT.open = false; $('script').hidden = true; cv.focus(); }
 function draftLines(id) { return (SCRIPT.edits[id] || sceneGet(id, STORY_ORIG) || []).map(l => Array.isArray(l) ? { who: l[0], text: l[1] } : { who: l.who, text: l.text }); }
 function renderScript() {
   const box = $('script'); if (!box || box.hidden) return;
   $('st-status').textContent = SCRIPT.status;
   for (const t of ['scenes', 'ch4', 'notebook', 'music']) $('tab-' + t).setAttribute('aria-selected', SCRIPT.tab === t);
   const body = $('st-body');
+  // a save arriving from elsewhere must not redraw the box someone is typing in
+  const at = document.activeElement; if (SCRIPT.typing && at && body.contains(at) && /^(INPUT|TEXTAREA)$/.test(at.tagName)) return;
+  SCRIPT.typing = false; SCRIPT.keep = null;
   if (SCRIPT.tab === 'ch4') return renderCh4(body);
   if (SCRIPT.tab === 'notebook') return renderNotebookTab(body);
   if (SCRIPT.tab === 'music') return renderMusicTab(body);
   if (!SCRIPT.sel) {
     body.innerHTML = '<p class="hint">Pick a scene. Change any words you want; they play in the game right away.</p><ul class="scenes">' +
       SCENE_ORDER.map(id => `<li><button class="scene" data-id="${esc(id)}"><span>${esc(SCENE_NAMES[id])}</span>${SCRIPT.edits[id] ? '<em>edited</em>' : NOTES.map[id] ? '<em>note</em>' : ''}</button></li>`).join('') + '</ul>';
-    body.querySelectorAll('.scene').forEach(b => b.onclick = () => { SCRIPT.sel = b.dataset.id; SCRIPT.draft = draftLines(SCRIPT.sel); renderScript(); });
+    body.querySelectorAll('.scene').forEach(b => b.onclick = () => { SCRIPT.was = null; SCRIPT.sel = b.dataset.id; SCRIPT.draft = draftLines(SCRIPT.sel); renderScript(); });
     return;
   }
   const id = SCRIPT.sel, d = SCRIPT.draft;
@@ -8825,11 +9189,19 @@ function renderScript() {
     `<label class="note"><span>Owen's note <i>(optional: shows on notebook paper after this scene when notes are on)</i></span><textarea id="st-note" rows="2" placeholder="Why I wrote it this way, a secret, a joke…">${esc(NOTES.map[id] || '')}</textarea></label>` +
     `<div class="row wrap"><button class="ghost" id="st-add">+ Add a line</button><span class="grow"></span>${SCRIPT.edits[id] ? '<button class="ghost" id="st-reset">Put back the original</button>' : ''}<button class="ghost" id="st-play">▶ Play it</button><button id="st-save">Save</button></div>`;
   const pull = () => d.forEach((l, i) => { l.who = $('who-' + i).value.trim(); l.text = $('txt-' + i).value; });
-  $('st-back').onclick = () => { SCRIPT.sel = null; renderScript(); };
+  if (!SCRIPT.was) SCRIPT.was = JSON.stringify([d, NOTES.map[id] || '']);   // as it was when the scene was opened or last saved; adding a line redraws, but is still a change
+  const saveScene = async () => {
+    pull(); const note = $('st-note').value, lines = d.filter(l => l.text.trim());
+    const orig = JSON.stringify((sceneGet(id, STORY_ORIG) || []).map(l => [l[0], l[1]]));
+    if (lines.length && (SCRIPT.edits[id] || JSON.stringify(lines.map(l => [l.who, l.text])) !== orig)) await storeScene(id, lines);
+    await storeNote(id, note);
+  };
+  SCRIPT.keep = () => { if (!$('st-note')) return; pull(); if (JSON.stringify([d, $('st-note').value]) !== SCRIPT.was) { SCRIPT.was = JSON.stringify([d, $('st-note').value]); saveScene(); } };
+  $('st-back').onclick = () => { SCRIPT.keep(); SCRIPT.keep = null; SCRIPT.sel = null; renderScript(); };
   $('st-add').onclick = () => { pull(); d.push({ who: 'Jon', text: '' }); renderScript(); $('txt-' + (d.length - 1)).focus(); };
   body.querySelectorAll('.x').forEach(b => b.onclick = () => { pull(); d.splice(+b.dataset.i, 1); renderScript(); });
-  $('st-save').onclick = async () => { pull(); const note = $('st-note').value; const lines = d.filter(l => l.text.trim()); SCRIPT.draft = lines; $('st-save').textContent = 'Saving…'; const orig = JSON.stringify((sceneGet(id, STORY_ORIG) || []).map(l => [l[0], l[1]])); if (SCRIPT.edits[id] || JSON.stringify(lines.map(l => [l.who, l.text])) !== orig) await storeScene(id, lines); await storeNote(id, note); renderScript(); flashSaved(); };
-  if ($('st-reset')) $('st-reset').onclick = async () => { await storeScene(id, null); SCRIPT.draft = draftLines(id); renderScript(); flashSaved('Original back'); };
+  $('st-save').onclick = async () => { $('st-save').textContent = 'Saving…'; await saveScene(); SCRIPT.was = null; SCRIPT.draft = d.filter(l => l.text.trim()); SCRIPT.typing = false; renderScript(); flashSaved(); };
+  if ($('st-reset')) $('st-reset').onclick = async () => { await storeScene(id, null); SCRIPT.was = null; SCRIPT.draft = draftLines(id); renderScript(); flashSaved('Original back'); };
   $('st-play').onclick = () => { pull(); playLines(d.filter(l => l.text.trim()).map(l => [l.who, l.text])); };
 }
 function renderCh4(body) {
@@ -8840,10 +9212,13 @@ function renderCh4(body) {
       p.lines.map((l, i) => `<div class="line"><input class="pw" data-i="${i}" value="${esc(l.who || '')}" placeholder="Narration" list="speakers" aria-label="Who, line ${i + 1}"><textarea class="pt" data-i="${i}" rows="2" aria-label="Line ${i + 1}">${esc(l.text || '')}</textarea></div>`).join('') +
       `<div class="row wrap"><button class="ghost padd">+ Add a line</button><span class="grow"></span><button class="ghost pplay">▶ Play it</button><button class="psave">Save page</button></div></section>`).join('') +
     '<div class="row"><button id="ch4-new">+ New page</button></div>';
-  $('ch4-new').onclick = () => { const p = { id: 'p' + Date.now().toString(36), order: Date.now(), title: '', lines: [{ who: '', text: '' }] }; SCRIPT.ch4.push(p); renderScript(); };
+  $('ch4-new').onclick = () => { const p = { id: 'p' + Date.now().toString(36), order: Date.now(), title: '', lines: [{ who: '', text: '' }], draft: true }; SCRIPT.ch4.push(p); SCRIPT.typing = false; renderScript(); };
   body.querySelectorAll('.page').forEach(sec => {
     const p = SCRIPT.ch4.find(x => x.id === sec.dataset.id);
     const pull = () => { p.title = sec.querySelector('.ptitle').value; sec.querySelectorAll('.pw').forEach(w => p.lines[+w.dataset.i].who = w.value.trim()); sec.querySelectorAll('.pt').forEach(t => p.lines[+t.dataset.i].text = t.value); };
+    // the page on screen is the page: put it back if leaving the app tidied it away, or a shared copy arrived while typing
+    const mine = () => { const i = SCRIPT.ch4.findIndex(x => x.id === p.id); if (i < 0) SCRIPT.ch4.push(p); else SCRIPT.ch4[i] = p; };
+    sec.addEventListener('input', () => { mine(); pull(); p.draft = true; saveLocal(); });
     sec.querySelector('.padd').onclick = () => { pull(); p.lines.push({ who: 'Jon', text: '' }); renderScript(); };
     sec.querySelector('.psave').onclick = async () => { pull(); p.lines = p.lines.filter(l => l.text.trim()); if (!p.lines.length) p.lines = [{ who: '', text: '' }]; await storePage(p); renderScript(); flashSaved(); };
     sec.querySelector('.pplay').onclick = () => { pull(); playLines(p.lines.filter(l => l.text.trim()).map(l => [l.who, l.text])); };
@@ -8859,10 +9234,9 @@ function playLines(lines) {
 (function wireScript() {
   const b = $('scriptbtn'); if (b) b.addEventListener('click', () => SCRIPT.open ? closeScript() : openScript());
   const c = $('st-close'); if (c) c.addEventListener('click', closeScript);
-  $('tab-scenes').addEventListener('click', () => { SCRIPT.tab = 'scenes'; renderScript(); });
-  $('tab-ch4').addEventListener('click', () => { SCRIPT.tab = 'ch4'; renderScript(); });
-  $('tab-notebook').addEventListener('click', () => { SCRIPT.tab = 'notebook'; renderScript(); });
-  $('tab-music').addEventListener('click', () => { SCRIPT.tab = 'music'; renderScript(); });
+  for (const t of ['scenes', 'ch4', 'notebook', 'music']) $('tab-' + t).addEventListener('click', () => showTab(t));
+  $('st-body').addEventListener('input', () => { SCRIPT.typing = true; });
+  $('st-body').addEventListener('click', e => { if (e.target.closest('button')) SCRIPT.typing = false; }, true);   // iPad leaves the text box focused when a button is tapped
   const dl = document.createElement('datalist'); dl.id = 'speakers';
   dl.innerHTML = ['Owen', 'Jon', 'Astrid', 'Hank', 'Fluffy', 'Walter', 'Chilly', 'Lars', 'Sven', 'Bjarne', 'Ingrid', 'Penguin King', 'Forest Giant', 'Baron Blubber', 'Knörvic', 'Elf'].map(n => `<option value="${n}">`).join('');
   document.body.appendChild(dl);
@@ -8899,7 +9273,7 @@ function drawPaper(x, y, w, h, tilt = 0) {
   ctx.restore();
 }
 const INK = '#26305a', PENCIL = '#5a5a6e';
-function isPaper(lines) { return !!lines && (lines.paper === true || Object.values(STORY.signs).includes(lines)); }
+function isPaper(lines) { return !!lines && (lines.paper === true || [STORY.poster, STORY.beach_story, ...Object.values(STORY.signs)].includes(lines)); }
 
 // ---------------- photos of Owen's real notebook ----------------
 // Slots: chapter cards and boss cards. Photos are uploaded from OWEN'S SCRIPT → Notebook.
@@ -9054,14 +9428,14 @@ function drawRhythm() {
     R(x - 18, 40, 36, RH_HITY - 34, 'rgba(255,240,200,.05)');
     R(x - 1, 40, 2, RH_HITY - 40, 'rgba(255,240,200,.12)');
     R(x - 20, RH_HITY + 6, 40, 30, r.flash[l] > 0 ? '#ffd84a' : '#f4eedb'); R(x - 20, RH_HITY + 34, 40, 2, '#8a6a4a');
-    text(RH_LANES[l].key, x, RH_HITY + 26, '#2a1a10', 'center', false);
+    text(TOUCH && !PAD.on ? 'TAP' : l === 1 ? BTN.a : RH_LANES[l].key, x, RH_HITY + 26, '#2a1a10', 'center', false);
   }
   R(40, RH_HITY, 176, 2, '#ffd84a');
   if (!r.started) {
     drawPaper(48, 92, 160, 64, 0.02);
     text('Play RUSH Ø with Bjarne', 128, 112, INK, 'center', false);
-    text('◀  Z  ▶  on the beat', 128, 126, PENCIL, 'center', false);
-    text('Z: play    X: not now', 128, 144, INK, 'center', false);
+    text(forTouch('◀  Z  ▶  on the beat'), 128, 126, PENCIL, 'center', false);
+    text(forTouch('Z: play    X: not now'), 128, 144, INK, 'center', false);
     return;
   }
   for (const n of r.notes) {
@@ -9432,7 +9806,7 @@ const SONG_OF = { fire: 'aero', frost: 'cold', thunder: 'zep', mend: 'journey', 
 const SONG_LINES = {
   fire: 'Walk This Fjord! Da na na na! I KNEW I knew that one.',
   frost: 'Cold as fjooord... I remember this! It was carved right next to the frost.',
-  thunder: 'Stairway to Valhalla. All of it. Every note. Astrid was right: I remember who I am.',
+  thunder: 'Stairway to Valhalla. All of it. Every note. I remember who I AM.',
   mend: 'Don\'t stop choppin\'... hold on to that feeling. That one makes me feel better. Literally.',
   leaf: 'We will, we will, CHOP you! Stomp stomp clap. The plants are stomping along.',
 };
@@ -9442,6 +9816,9 @@ function songsKnown() { const s = G.save; return s && G.mode !== 'arena' ? Objec
 // 0 songs: bass and kick, Jon's humming over a quiet world. 1: the full drum kit. 2: rhythm guitar
 // and piano. 3: the lead melody. 4 and up: everything, choir and bells included.
 const LAYERED = new Set(['overworld', 'cold', 'journey']);
+// ...but one instrument alone is far quieter than the band, so the first songs start a little louder
+const LAYER_LIFT = { journey: [1.6, 1.4], cold: [1.3, 1.2] };
+function layerLift(id) { return LAYER_LIFT[id] && G.mode !== 'arena' && G.save && G.state !== 'title' ? LAYER_LIFT[id][songsKnown()] || 1 : 1; }
 function layerOn(e) {
   if (!LAYERED.has(Music.name) || G.mode === 'arena' || !G.save || G.state === 'title') return true;
   const n = songsKnown();
@@ -9470,7 +9847,7 @@ function beatHit(e) {
   floatText(e.x, e.y - 22, 'ON BEAT!', '#ffd84a');
   G.beatFlash = 0.12;
   Sound.tone([[1320, 0.04, 'square'], [1760, 0.06, 'square']], 0.035);
-  if (G.save.items.thunder) G.save.rune = Math.min(RUNE_MAX, G.save.rune + 1);
+  if (anySpell()) G.save.rune = Math.min(RUNE_MAX, G.save.rune + 1);
 }
 // the HUD's beat marker: a note that pops on every beat once Jon knows a song
 function drawBeatMarker() {
@@ -9501,7 +9878,7 @@ giveItem = function (id, after) {
   return _giveItem(id, after);
 };
 MEMORIES.push({ id: 'songs', ok: () => songsKnown() >= 2 && songsKnown() < 5, line: () => `I remember ${songsKnown()} songs now. There are more runes out there. I can feel the gaps.` });
-MEMORIES.push({ id: 'allsongs', ok: () => songsKnown() >= 5, line: () => 'All five songs. I remember EVERYTHING. Walter, the forge, the lake... mostly the lake.' });
+MEMORIES.push({ id: 'allsongs', ok: () => songsKnown() >= 5, line: () => 'All five songs. I remember EVERYTHING. The forge, the lake... mostly the lake.' });
 
 // ===== critters.js =====
 // Owen's "Build the game" answers from the Quest Log (Rune 5), built in:
@@ -9622,12 +9999,13 @@ function updateWombat(e, dt, dx, dy, d, mr) {
 }
 
 // ---------------- Q41: the squirrel ----------------
-// Darts in quick zigzags, freezes for a moment, then flings an acorn.
+// Darts in quick zigzags, freezes for a moment, then flings an acorn and catches its breath.
 function updateSquirrel(e, dt, dx, dy, d, mr) {
+  if (e.rest > 0) { e.rest -= dt; return; }   // it stands still a moment after each throw: chop it now
   if (d > 170) return;
   if (e.st === 'aim') {
     e.fx = dx / d;
-    if (e.t > 0.45) { CR.shots.push({ kind: 'acorn', x: e.x, y: e.y - 4, vx: dx / d * 115, vy: dy / d * 115, life: 1.6, spin: 0 }); Sound.play('throw'); e.st = 'dart'; e.t = 0; e.burst = 0; }
+    if (e.t > 0.45) { CR.shots.push({ kind: 'acorn', x: e.x, y: e.y - 4, vx: dx / d * 115, vy: dy / d * 115, life: 1.6, spin: 0 }); Sound.play('throw'); e.st = 'dart'; e.t = 0; e.burst = 0; e.rest = 0.9; }
     return;
   }
   e.st = 'dart'; e.burst = (e.burst || 0) - dt;
@@ -9892,6 +10270,11 @@ function updateChoice(dt) {
   G.choice = null; G.state = 'play'; Sound.play('menu');
   c.cb(pickI);
 }
+// which row of a list a finger landed on: rows start at y0, h apart; -1 when it missed them all
+function tappedRow(y0, h, n) {
+  if (!just('tap') || G.tapY === undefined) return -1;
+  const i = Math.floor((G.tapY * VH - y0) / h); return i >= 0 && i < n && G.tapX * VW > 14 && G.tapX * VW < 242 ? i : -1;
+}
 // long answers wrap onto a second line, so each option is one or more rows of text
 const CHOICE_Y0 = 104;
 function choiceRows(c) {
@@ -10075,8 +10458,8 @@ function starPts(cx, cy, r) { const p = []; for (let i = 0; i < 10; i++) { const
 function palaceScene() {
   setFlag('page9');
   const done = () => { writeSave(); elfArrives(false); };
-  if (G.state === 'talk' && G.talk) { G.talk.queue.push(...STORY.palace_view); const d = G.talk.done; G.talk.done = () => { if (d) d(); done(); }; return; }
-  say(STORY.palace_view, done);
+  if (G.state === 'talk' && G.talk) { G.talk.queue.push(...STORY.palace_view); G.talk.about = 'palace'; G.talk.by = undefined; const d = G.talk.done; G.talk.done = () => { if (d) d(); done(); }; return; }
+  say(STORY.palace_view, done, 'palace');
 }
 const _onEnterScreen = onEnterScreen;
 onEnterScreen = function () {
@@ -10088,7 +10471,7 @@ const _drawDecorGroundP = drawDecorGround;
 drawDecorGround = function () { _drawDecorGroundP(); drawPalace(); };
 // Jon brings it up later, like his other memories
 MEMORIES.push({ id: 'catch', ok: () => flag('page9'), line: () => 'For the record, I am NOT bad at catch. I am being NICE. There is a difference.' });
-MEMORIES.push({ id: 'ruby', ok: () => flag('page9'), line: () => 'Imperial Ruby is the SECOND sharpest. Second. Who\'s first? Me. Just making sure you remember.' });
+MEMORIES.push({ id: 'ruby', ok: () => flag('page9'), line: () => 'Imperial Ruby is the SECOND sharpest. Who\'s first? Me. Just checking you remember.' });
 
 // ===== finish.js =====
 // The finishing layer: what separates a good game from a great one once the content is there.
@@ -10112,14 +10495,22 @@ const OPTION_ROWS = [
   { name: 'Sound', get: () => (Sound.muted ? 'OFF' : 'ON'), set: () => { Sound.muted = !Sound.muted; }, help: 'Everything. (M)' },
   { name: 'Music', get: () => (Music.on ? 'ON' : 'OFF'), set: () => { Music.on = !Music.on; }, help: 'Just the music. (N)' },
   { name: 'Old TV look', get: () => (G.crt ? 'ON' : 'OFF'), set: () => { G.crt = !G.crt; try { localStorage.setItem('jontuka-crt', G.crt ? '1' : '0'); } catch (e) {} }, help: 'Scan lines, like a 90s TV. (Y)' },
+  { name: 'Save and quit', get: () => '', act: () => quitToTitle(), help: 'Saves, then goes to the title screen.' },
 ];
+function quitToTitle() {
+  if (G.mode === 'story' && G.save && G.save.x) writeSave();
+  G.opt = null; G.jukebox = null; G.menuPage = 0; G.state = 'title'; G.menuSel = 0; G.titleOpts = null; G.confirmErase = false; G.creditsDue = false; Sound.play('save');
+  G.save = null; G.player = null;   // the title screen owns nobody's progress, so nothing done there can change it
+}
+const OPT_H = 14;   // height of a row
+function setOption(i, side) { const r = OPTION_ROWS[i]; if (r.act) { if (!side) r.act(); return; } r.set(); saveOptions(); Sound.play('menu'); }
 function openOptions() { G.opt = { sel: 0 }; Sound.play('menu'); }
 function updateOptions() {
   const o = G.opt, n = OPTION_ROWS.length;
   if (just('down')) { o.sel = (o.sel + 1) % n; Sound.play('menu'); }
   if (just('up')) { o.sel = (o.sel + n - 1) % n; Sound.play('menu'); }
-  if (just('a') || just('left') || just('right')) { OPTION_ROWS[o.sel].set(); saveOptions(); Sound.play('menu'); }
-  if (just('tap') && G.tapY !== undefined) { const row = Math.floor((G.tapY * VH - 50) / 15); if (row >= 0 && row < n) { o.sel = row; OPTION_ROWS[row].set(); saveOptions(); Sound.play('menu'); } else if (G.tapY * VH > 190) G.opt = null; }
+  if (just('a') || just('left') || just('right')) { setOption(o.sel, !just('a')); if (!G.opt) return; }
+  if (just('tap') && G.tapY !== undefined) { const row = Math.floor((G.tapY * VH - 47) / OPT_H); if (row >= 0 && row < n) { o.sel = row; setOption(row); if (!G.opt) return; } else if (G.tapY * VH > 190) G.opt = null; }
   if (just('c') || just('b') || just('menu')) { G.opt = null; Sound.play('menu'); }
 }
 function drawOptions() {
@@ -10128,15 +10519,15 @@ function drawOptions() {
   text('OPTIONS', 128, 28, '#ffd84a', 'center', 'outline', 2);
   R(16, 38, 224, 1, '#3a3f80');
   OPTION_ROWS.forEach((r, i) => {
-    const y = 60 + i * 15, on = i === G.opt.sel;
-    if (on) { R(16, y - 10, 224, 14, 'rgba(255,216,74,.16)'); text('▶', 20, y, '#ffd84a', 'left', false); }
+    const y = 57 + i * OPT_H, on = i === G.opt.sel;
+    if (on) { R(16, y - 10, 224, OPT_H, 'rgba(255,216,74,.16)'); text('▶', 20, y, '#ffd84a', 'left', false); }
     text(r.name, 34, y, on ? '#ffd84a' : '#f6f0dc', 'left', true);
     text(r.get(), 232, y, on ? '#ffd84a' : '#9be08a', 'right', true);
   });
   R(16, 178, 224, 1, '#3a3f80');
-  wrap(OPTION_ROWS[G.opt.sel].help, 216).slice(0, 1).forEach(l => text(l, 128, 190, '#c8e8ff', 'center', false));
-  text('In a talk, hold THROW (X) to fast-forward.', 128, 201, '#8a8ab0', 'center', false);
-  text('Z: change    C: back', 128, 212, '#8a8ab0', 'center', false);
+  wrap(forTouch(OPTION_ROWS[G.opt.sel].help), 216).slice(0, 1).forEach(l => text(l, 128, 190, '#c8e8ff', 'center', false));
+  text(forTouch('In a talk, hold THROW (X) to fast-forward.'), 128, 201, '#8a8ab0', 'center', false);
+  text(forTouch('Z: change    C: back'), 128, 212, '#8a8ab0', 'center', false);
 }
 
 // ---------------- fast-forward a conversation ----------------
@@ -10158,7 +10549,7 @@ function drawSkipHint() { if (G.state === 'talk' && G.skipT > 0.45) text('▶▶
 const freedTotal = () => { const f = (G.save && G.save.freed) || {}; return (f.wombat || 0) + (f.squirrel || 0) + (f.cdog || 0); };
 const heartPieces = () => ['hp_forest', 'hp_grave', 'c_cave', 'hp_bjarne', 'hp_squirrels', 'hp_lion', 'hp_riddle', 'hp_baron'].filter(k => flag('got:' + k) || flag('chest:' + k)).length;
 const TROPHIES = [
-  { id: 'norway', name: 'Unfinished Business', short: 'Hello, Norway', desc: 'Land in Norway.', ok: () => flag('met_astrid') },
+  { id: 'norway', name: 'Unfinished Business', short: 'Hello, Norway', desc: 'Land in Norway.', ok: () => flag('seen:1,2') },
   { id: 'doohickey', name: 'Exchangy Doohickey', short: 'The Doohickey', desc: 'Work the exchange machine in the subway.', ok: () => flag('exchanged') },
   { id: 'peace', name: 'Peace-Giving Speech', short: 'Peace Speech', desc: 'Talk your way past the Forest Giant.', ok: () => flag('giant_peace') },
   { id: 'timber', name: 'TIMBER!', desc: 'Beat the Forest Giant the hard way.', ok: () => flag('giant_done') && !flag('giant_peace'), secret: true },
@@ -10200,6 +10591,7 @@ function updateTrophies(dt) {
 function drawToasts() {
   const a = TOASTS[0]; if (!a) return;
   if (G.state !== 'play' || G.bossCard || G.chapterCard || G.bannerT > 0 || G.trans) return;   // wait for a quiet moment
+  if (a.t === 0 && JT.t > 0 && JT.line && JT.strip === JT.line) return;                          // ...and for Jon's strip, which may be at the top
   if (a.t === 0) { Sound.play('secret'); jonSay('trophy', { face: 'excited' }); }
   a.t += 1 / 60;
   const life = 3.2, k = Math.min(1, a.t / 0.25), out = Math.max(0, (a.t - (life - 0.3)) / 0.3);
@@ -10225,15 +10617,15 @@ function drawWall() {
   text("JON'S TROPHY WALL", 20, 46, '#ffd84a'); text(`${have}/${n}  ${Math.round(100 * have / n)}%`, 236, 46, have === n ? '#9be08a' : '#c8e8ff', 'right');
   const rows = Math.ceil(n / 2);
   TROPHIES.forEach((t, i) => {
-    const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 18 + col * 114, y = 62 + row * 11, on = i === sel, h = !!got[t.id];
-    if (on) R(x - 3, y - 9, 113, 11, 'rgba(255,216,74,.16)');
+    const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 18 + col * 114, y = 62 + row * 10, on = i === sel, h = !!got[t.id];
+    if (on) R(x - 3, y - 8, 113, 10, 'rgba(255,216,74,.16)');
     drawCup(x + 4, y - 3, h);
     text(h || !t.secret ? (t.short || t.name) : '???', x + 14, y, h ? '#f6f0dc' : '#6a6c94', 'left', false);
   });
-  R(16, 192, 224, 1, '#3a3f80');
+  R(16, 188, 224, 1, '#3a3f80');
   const s = TROPHIES[sel], known = got[s.id] || !s.secret;
-  text(known ? s.name : '???', 20, 203, got[s.id] ? '#ffd84a' : '#8a8ab0', 'left', false);
-  text(known ? s.desc : 'A secret. Keep exploring.', 20, 213, '#c8e8ff', 'left', false);
+  text(known ? s.name : '???', 20, 199, got[s.id] ? '#ffd84a' : '#8a8ab0', 'left', false);
+  text(known ? s.desc : 'A secret. Keep exploring.', 20, 210, '#c8e8ff', 'left', false);
 }
 
 // ---------------- the ending: credits, with what you did ----------------
@@ -10245,7 +10637,7 @@ function creditLines() {
   const d = (G.save && G.save.deeds) || {}, mins = Math.floor((d.seconds || 0) / 60);
   const L = [];
   const big = t => L.push({ t, big: true, h: 26 }), head = t => L.push({ t, head: true, h: 16 }), line = (t, c) => L.push({ t, c, h: 12 }), gap = (h = 14) => L.push({ t: '', h });
-  const who = (name, role, draw) => L.push({ t: name, role, draw, h: 26 });
+  const who = (name, role, draw) => L.push({ t: name, role: wrap(role, 164), draw, h: 16 + 10 * wrap(role, 164).length });
   gap(20); big('JÖNTUKA'); line('A VIKING TALE', '#ffd84a'); gap(22);
   head('WRITTEN BY'); big('OWEN'); line('in pencil, in a spiral notebook'); gap(22);
   head('STARRING');
@@ -10263,8 +10655,8 @@ function creditLines() {
   head('YOUR ADVENTURE');
   line(`Time played: ${mins} min`); line(`Chops: ${d.kills || 0}    Best combo: x${d.combo || 0}`); line(`Naps: ${d.deaths || 0}    Animals freed: ${freedTotal()}`);
   line(`Trophies: ${trophyCount()} of ${TROPHIES.length}`); gap(8);
-  line('Jon says you are a', '#8a8ab0'); line(jonRank().toUpperCase(), '#ffd84a'); gap(26);
-  head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And whoever said "How can I be of service?"'); gap(26);
+  line('Jon says you are a', '#8a8ab0'); wrap(jonRank().toUpperCase(), 236).forEach(l => line(l, '#ffd84a')); gap(26);
+  head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And one very helpful elf.'); gap(26);
   big('TO BE CONTINUED...'); line('when Owen writes the next page', '#c8e8ff'); gap(40);
   return L;
 }
@@ -10285,7 +10677,7 @@ function drawCredits() {
   let y = VH - c.t * 22;
   for (const l of c.lines) {
     if (y > -30 && y < VH + 10) {
-      if (l.draw) { l.draw(64, Math.round(y + 8)); text(l.t, 84, Math.round(y + 8), '#f6f0dc', 'left', true); text(l.role, 84, Math.round(y + 18), '#8a8ab0', 'left', false); }
+      if (l.draw) { l.draw(64, Math.round(y + 8)); text(l.t, 84, Math.round(y + 8), '#f6f0dc', 'left', true); l.role.forEach((q, i) => text(q, 84, Math.round(y + 18 + i * 10), '#8a8ab0', 'left', false)); }
       else if (l.big) text(l.t, 128, Math.round(y + 16), '#ffd84a', 'center', 'outline', 2);
       else if (l.head) text(l.t, 128, Math.round(y + 10), '#7fd4ff', 'center', false);
       else if (l.t) text(l.t, 128, Math.round(y + 9), l.c || '#f6f0dc', 'center', true);
@@ -10293,12 +10685,41 @@ function drawCredits() {
     y += l.h;
   }
   R(0, 0, VW, 10, '#070818'); R(0, VH - 12, VW, 12, '#2b2459');
-  text('hold Z: faster', 250, VH - 3, '#55577a', 'right', false);
+  text(forTouch('hold Z: faster'), 250, VH - 3, '#55577a', 'right', false);
 }
 
 // ---------------- prompts: show the control where it is needed ----------------
 const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const BTN = { a: TOUCH ? 'SWING' : 'Z', b: TOUCH ? 'THROW' : 'X', menu: TOUCH ? 'GEAR' : 'Enter', dash: TOUCH ? 'DASH' : 'Shift' };
+// The game's words are written for a keyboard. On a tablet or phone forTouch() swaps them for its buttons, from this one
+// table; with a controller connected to that tablet the on-screen buttons are hidden, so it names the controller's.
+const PAD_NAMES = { SWING: 'A', THROW: 'B', RUNE: 'X', HORN: 'Y', DASH: 'RB', GEAR: 'START' };
+const TOUCH_WORDS = [
+  // things people say
+  ['press Z to buy', 'press SWING to buy'], ['Throw Jon with X.', 'Throw Jon with THROW.'], ['press C,', 'press RUNE,'], ['Press C ', 'Press RUNE '],
+  ['Press Shift (or F) and', 'Press DASH and'], ['Blow it with V.', 'Blow it with HORN.'], ['Swing me! (Z)', 'Swing me! (SWING)'],
+  ['Equip it in the SPELLS page or cycle with Q.', 'To use it, press GEAR and tap it on the SPELLS page.'],
+  ['Cycle spells with Q or the left shoulder button. See them in the SPELLS page.', 'To switch spells, press GEAR and tap one on the SPELLS page.'],
+  ['Z swings me, X throws me. Enter pauses.', 'SWING swings me, THROW throws me. GEAR pauses.'],
+  ["Press OWEN'S SCRIPT under the screen.", "Tap the ✕ up top, then OWEN'S SCRIPT."], ["Open OWEN'S SCRIPT under the screen and", "Tap the ✕ up top, then OWEN'S SCRIPT, and"],
+  // menus
+  [' (swing Z)', ' (SWING)'], [' (throw X)', ' (THROW)'], ['Rune Spells (C)', 'Rune Spells (RUNE)'], ['Horn (V)', 'Horn (HORN)'], ['Dash (Shift/F)', 'Dash (DASH)'],
+  ['OPTIONS (C)', 'OPTIONS'], ['EASY (X)', 'EASY'], ['NORMAL (X)', 'NORMAL'], [' (M)', ''], [' (N)', ''], [' (Y)', ''],
+  ['hold THROW (X)', 'hold THROW'], ['Z: change    C: back', 'Tap to change    THROW: back'], ['hold Z: faster', 'hold SWING: faster'],
+  ['Hold Z after a swing', 'Hold SWING after a swing'], ['Cast with C. Cycle with Q.', 'Cast: RUNE button. Tap a rune to equip.'],
+  ['Z: equip     ★', 'Tap a rune to equip it     ★'], ['Z eat or wear · ★ worn · one charm at a time', 'Tap to eat or wear · ★ worn · one charm'],
+  ['· Z plays', '· tap to play'], ['◀  Z  ▶  on the beat', 'Tap the lane on the beat'], ['Z: play    X: not now', 'Tap: play    THROW: not now'],
+  ['Tap or press Z to continue', 'Tap to continue'],
+  // the arena
+  ['Shift/F: dash', 'DASH: dash'], ['C: strike', 'RUNE: strike'], ['Z: choose', 'Tap to choose'], ['Z buy · X reroll', 'Tap a card · THROW reroll'], ['Enter next wave', 'GEAR next'],
+  ['Enter: resume   X: quit', 'GEAR: resume   THROW: quit'], ['Press Z for the title', 'Tap for the title'],
+];
+const btnName = w => (TOUCH && PAD.on ? PAD_NAMES[w] : w);
+function forTouch(s) {
+  if (!TOUCH) return s;
+  for (const [key, words] of TOUCH_WORDS) if (s.includes(key)) s = s.replace(key, words.replace(/\b(SWING|THROW|RUNE|HORN|DASH|GEAR)\b/g, btnName));
+  return s;
+}
+const BTN = { get a() { return TOUCH ? btnName('SWING') : 'Z'; }, get b() { return TOUCH ? btnName('THROW') : 'X'; }, get menu() { return TOUCH ? btnName('GEAR') : 'Enter'; } };
 function interactTarget() {
   const p = G.player; if (!p || G.state !== 'play' || G.mode === 'arena') return null;
   const f = facing4(p), px = p.x + f.x * 13, py = p.y + f.y * 13;
@@ -10324,7 +10745,7 @@ function drawHints() {
     if (!h.when()) continue;
     h.t = (h.t || 0) + 1 / 60;
     if (h.done() || h.t > 9) { setHintDone(h.id); continue; }
-    const s = h.text(), w = textWidth(s) + 16, x = Math.round(128 - w / 2);
+    const s = h.text(), w = textWidth(s) + 16, x = Math.round(128 - w / 2); G.hintBox = { x, w, t: G.t };
     ctx.globalAlpha = Math.min(1, h.t * 4); R(x - 1, 197, w + 2, 17, '#0a0812'); R(x, 198, w, 15, '#232860'); R(x, 198, w, 1, '#e8dcb8'); R(x, 212, w, 1, '#e8dcb8');
     text(s, 128, 209, '#f6f0dc', 'center', true); ctx.globalAlpha = 1;
     return;
@@ -10349,10 +10770,18 @@ tryMove = function (n, mx, my, r, who) {
       if (!blocked(n.x + dx * d, n.y + dy * d, r, who, n)) { n.x += dx * d; n.y += dy * d; break search; }
     }
   }
-  return _tryMoveF(n, mx, my, r, who);
+  const hit = _tryMoveF(n, mx, my, r, who);
+  if (who === 'player' && (hit.hitX || hit.hitY) && n.moving && G.state === 'play') bumpMuck(n);
+  return hit;
 };
 // 2. Owen's page 5 is how you first reach the forest: subway, exchange machine, taxi. Until
-//    that ride, the walk from the Foothills is too deep in muck. Afterwards it is a shortcut.
+//    that ride, the walks from the Foothills and the Market are too deep in muck. Afterwards it is a shortcut.
+// Walk into the muck and Jon explains it, once per visit: at the top of the Market the SWING prompt would be off the screen.
+function bumpMuck(p) {
+  const e = G.ents.find(o => o.kind === 'roadblock' && Math.abs(o.x - p.x) < 16 && Math.abs(o.y - p.y) < 16);
+  if (!e || G.ents.some(o => o.told)) return;
+  e.told = true; interact(e);
+}
 function drawRoadblock(e) {
   const x = Math.round(e.x - G.cam.x), y = Math.round(e.y - G.cam.y);
   R(x - 8, y - 8, 16, 16, '#4a3a22'); R(x - 8, y - 8, 16, 2, '#5e4a2c');
@@ -10361,7 +10790,7 @@ function drawRoadblock(e) {
 }
 const _makeEntF = makeEnt;
 makeEnt = function (d, x, y) {
-  if (d.t === 'roadblock') return G.save.flags.forest_arrival ? null : { x, y, def: d, kind: 'roadblock', solid: true, talk: true };
+  if (d.t === 'roadblock') return reachedForest() ? null : { x, y, def: d, kind: 'roadblock', solid: true, talk: true };
   return _makeEntF(d, x, y);
 };
 const _interactF2 = interact;
@@ -10576,7 +11005,7 @@ function updateElfWorld(dt) {
     const [tx, ty] = e.path[0], dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy), step = 70 * dt;
     if (d <= step) {
       e.x = tx; e.y = ty; e.path.shift();
-      if (!e.path.length) { e.solid = true; if (e.showing && !flag('dead_chilly')) { e.showing = false; setFlag('dead_chilly'); say(STORY.dead_chilly, writeSave); } }
+      if (!e.path.length) { e.solid = true; if (e.showing && !flag('dead_chilly')) { e.showing = false; setFlag('dead_chilly'); say(STORY.dead_chilly, writeSave, 'deadchilly'); } }
     } else { e.x += dx / d * step; e.y += dy / d * step; }
   }
   if (G.mapId === 'cavern') updateIceBlocks(dt);
@@ -10597,7 +11026,7 @@ makeEnt = function (d, x, y) {
   return _makeEntE(d, x, y);
 };
 const _interactE = interact;
-interact = function (e) { if (e.kind === 'elf') return talkElf(e); if (e.kind === 'deadchilly') { G.player.cd = 0.2; return say(STORY.dead_chilly_look); } return _interactE(e); };
+interact = function (e) { if (e.kind === 'elf') return talkElf(e); if (e.kind === 'deadchilly') { G.player.cd = 0.2; return say(STORY.dead_chilly_look, null, 'deadchilly'); } return _interactE(e); };
 const _drawThingE = drawThing;
 drawThing = function (e) {
   switch (e.kind) { case 'elf': return drawElf(e); case 'iceblock': return drawIceBlock(e); case 'plate': return; case 'deadchilly': return drawDeadChilly(e); }
@@ -10750,7 +11179,52 @@ onEnterScreen = function () {
   if (inBellCrypt() && !flag('intro:bells') && G.state === 'play') { setFlag('intro:bells'); say(STORY.bells_intro); }
 };
 TROPHIES.splice(TROPHIES.findIndex(t => t.id === 'hank') + 1, 0,
-  { id: 'bells', name: 'Ding Dong', desc: 'Ring the spirit bells of the Drowned Barrow in order.', ok: () => flag('puzzle_barrow') });
+  { id: 'bells', name: 'Ding Dong', desc: 'Ring the three ghost bells in order.', ok: () => flag('puzzle_barrow') });
+
+// ===== yule.js =====
+// Yule: Dec 20 to Jan 6 on the player's own clock. A hat for Jon, a straw goat in Fjordvik with one small
+// present under it, and "GOD JUL!" on the title. Decoration only: nothing in the story looks at any of it.
+// To see it any day (or never), add ?yule=1 (or ?yule=0) to the address.
+function yuleOn(d) { const m = d.getMonth(), n = d.getDate(); return (m === 11 && n >= 20) || (m === 0 && n <= 6); }
+const YULE = (() => { const f = /[?&]yule=([01])/.exec(location.search); return f ? f[1] === '1' : yuleOn(new Date()); })();
+if (YULE) {
+  STORY.yule_goat = [
+    ['', 'A Yule goat, woven out of straw and tied up with red ribbon. Somebody tucked a present underneath.'],
+    ['Jon', 'It has OUR names on it! Well. My name. And "plus Owen."'],
+  ];
+  STORY.yule_goat_after = [['', 'The Yule goat looks pleased with itself.'], ['Jon', 'God Jul, Señor. Do NOT let me near it. I chop things. It is straw. We would both regret it.']];
+  // Jon's red nisse hat, on his head at any angle. It stops one pixel above his worried eyebrows
+  const _drawJonSpriteY = drawJonSprite;
+  drawJonSprite = function (x, y, spin, blink, face) {
+    _drawJonSpriteY(x, y, spin, blink, face);
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(spin);
+    R(-5, -7, 10, 1, '#0a0812'); R(-4, -7, 8, 1, '#ffffff'); R(-3, -9, 7, 2, '#c0392b'); R(-1, -11, 5, 2, '#e85a48'); R(3, -12, 3, 2, '#c0392b'); R(6, -11, 2, 2, '#ffffff');
+    ctx.restore();
+  };
+  // the goat stands by the path below Astrid's house
+  MAPS.overworld.ents.push({ t: 'yulegoat', at: [10, 23] });
+  const GOAT = ['.hh........', 'h..h.......', '...hyy.....', '..yyyyy....', '..yeyyy....', '..yy.rryyyy', '...y.rryyyy', '.....yyryyy', '.....yyryyy', '.....y...y.', '.....y...y.', '.....r...r.'];
+  let goat = null;
+  const _makeEntY = makeEnt;
+  makeEnt = function (d, x, y) { return d.t === 'yulegoat' ? { x, y, def: d, kind: 'yulegoat', solid: true, talk: true } : _makeEntY(d, x, y); };
+  const _interactY = interact;
+  interact = function (e) {
+    if (e.kind !== 'yulegoat') return _interactY(e);
+    G.player.cd = 0.2;
+    if (flag('yule_gift')) return say(STORY.yule_goat_after);
+    say(STORY.yule_goat, () => { setFlag('yule_gift'); G.save.kr += 24; addToBag('salmon'); writeSave(); Sound.play('item'); say([['', '24 kroner and a smoked salmon! God Jul!']], writeSave); });
+  };
+  const _drawThingY = drawThing;
+  drawThing = function (e) {
+    if (e.kind !== 'yulegoat') return _drawThingY(e);
+    goat = goat || buildSprite(GOAT, { h: '#b8862a', y: '#e8c060', r: '#c0392b', e: '#20141c' });
+    const x = Math.round(e.x - G.cam.x), y = Math.round(e.y - G.cam.y);
+    shadowAt(x, y + 6, 1.1); spr(goat, x, y + 8);
+    if (!flag('yule_gift')) { R(x + 7, y + 1, 8, 7, '#0a0812'); R(x + 8, y + 2, 6, 5, '#2f8a4a'); R(x + 10, y + 2, 2, 5, '#ffd84a'); R(x + 9, y, 4, 2, '#ffd84a'); }
+  };
+  const _drawTitleY = drawTitle;
+  drawTitle = function () { _drawTitleY(); if (!G.confirmErase) text('GOD JUL!', VW / 2, 137, '#ff8a7a', 'center', 'outline'); };
+}
 
 // ===== mymusic.js =====
 // MY MUSIC: bring your own MIDI files. Pick .mid files on this device (OWEN'S SCRIPT, "My music")
@@ -10972,13 +11446,16 @@ updateJukebox = function () {
   if (just('a')) { if (mymIs(id) || songFound(id)) { G.jukebox = G.jukebox === id ? null : id; Sound.play('coin'); } else Sound.play('clank'); }
   if (just('c') && mymIs(id)) { mymKeep(id); Sound.play('coin'); }
 };
+// the list stays put under a finger: it only scrolls when the picked song would be off screen
+const JUKE_ROWS = 14;
+function jukeTop(n) { const sel = G.jukeSel || 0; return (G.jukeTop = clamp(clamp(G.jukeTop || 0, sel - JUKE_ROWS + 1, sel), 0, Math.max(0, n - JUKE_ROWS))); }
 drawJukebox = function () {
-  const list = jukeList(), mine = MYM.songs.length, sel = G.jukeSel || 0, ROWS = 14;
+  const list = jukeList(), mine = MYM.songs.length, sel = G.jukeSel || 0, ROWS = JUKE_ROWS;
   R(0, 0, VW, VH, 'rgba(5,5,20,.92)'); drawPanel(8, 8, 240, 208);
   text('◀ MAP', 20, 26, '#8a8ab0', 'left', false); text('JUKEBOX', 128, 26, '#ffe64d', 'center'); text('GEAR ▶', 236, 26, '#8a8ab0', 'right', false);
   const game = list.slice(mine), heard = game.filter(id => songFound(id)).length;
   text(`${heard} of ${game.length} songs found` + (mine ? ` · ${mine} of yours` : ''), 128, 44, '#a79fc4', 'center', false);
-  const top = clamp(sel - Math.floor(ROWS / 2), 0, Math.max(0, list.length - ROWS));
+  const top = jukeTop(list.length);
   list.slice(top, top + ROWS).forEach((id, k) => {
     const i = top + k, y = 57 + k * 10, on = i === sel, my = mymIs(id), got = my || songFound(id), playing = G.jukebox === id;
     const nm = my ? SCORE[id].name : got ? SCORE[id].name.replace(/ \(.*\)$/, '') : '???';
@@ -10987,11 +11464,11 @@ drawJukebox = function () {
     if (playing) { const b = Math.floor(G.t * 8) % 4; text('♪'.repeat(1 + b), 230, y, '#9be08a', 'right', false); }
     else if (my && MYM.keep === id) text('EVERYWHERE', 230, y, '#7fd4ff', 'right', false);
   });
-  if (top > 0) text('▲', 240, 52, '#8a8ab0', 'right', false);
-  if (top + ROWS < list.length) text('▼', 240, 57 + (ROWS - 1) * 10, '#8a8ab0', 'right', false);
-  const c = TOUCH ? 'RUNE' : 'C';
+  if (top > 0) text('more ▲', 236, 47, '#c8e8ff', 'right', false);
+  if (top + ROWS < list.length) text('more ▼', 236, 199, '#c8e8ff', 'right', false);
+  const c = TOUCH ? btnName('RUNE') : 'C';
   const cur = SCORE[list[sel]], known = cur && cur.by && songFound(list[sel]);
-  text(mymIs(list[sel]) ? `${BTN.a} plays · ${c} plays it everywhere` : known ? `by ${cur.by} · played by Jon's band` : mine ? `${BTN.a} plays` : 'Find songs in the world · Z plays', 128, 210, known ? '#c8e8ff' : '#8a8ab0', 'center', false);
+  text(mymIs(list[sel]) ? `${BTN.a} plays · ${c} plays it everywhere` : known ? `by ${cur.by} · played by Jon's band` : mine ? `${BTN.a} plays` : forTouch('Find songs in the world · Z plays'), 128, 210, known ? '#c8e8ff' : '#8a8ab0', 'center', false);
 };
 
 // ---------------- the "My music" tab under the game ----------------
@@ -11008,7 +11485,7 @@ function renderMusicTab(body) {
   f.onchange = () => { const files = f.files; if (files && files.length) mymAddFiles(files); };
   body.querySelectorAll('.mym-play').forEach(b => b.onclick = () => { Sound.unlock(); MYM.preview = MYM.preview === b.dataset.id ? null : b.dataset.id; renderScript(); });
   body.querySelectorAll('.mym-keep').forEach(b => b.onclick = () => { mymKeep(b.dataset.id); renderScript(); });
-  body.querySelectorAll('.mym-rm').forEach(b => b.onclick = () => { mymRemove(b.dataset.id); renderScript(); });
+  body.querySelectorAll('.mym-rm').forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Remove it? Tap again'; return; } mymRemove(b.dataset.id); renderScript(); });
 }
 mymLoad();
 
@@ -11088,7 +11565,7 @@ function newGame() {
 }
 function continueGame(fromCheckpoint) {
   G.mode = 'story'; resetJon();
-  G.save = readSave() || newSave(); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
+  G.save = forestReached(palaceDone(readSave() || newSave())); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
   G.player = makePlayer(); G.jon = makeJon();
   G.player.hp = G.save.maxHp;
   G.state = 'play';
@@ -11097,6 +11574,22 @@ function continueGame(fromCheckpoint) {
   if (fromCheckpoint && G.save.cp) { G.save.voodoo = true; G.save.voodoo2 = jonHas('bff'); loadMap(G.save.cp.map, G.save.cp.x, G.save.cp.y); writeSave(); return; }
   loadMap(G.save.map, G.save.x, G.save.y);
 }
+// saves from before this was recorded: the king's room is clear, or his Thunder Rune is in the pack, so the palace is done.
+function palaceDone(s) {
+  const f = s && s.flags; if (!f) return s;
+  if (!f.d1done && (f['clear:cavern:1,0'] || f['chest:cv_thunder'])) f.d1done = true;
+  // a save from before Owen's giant (pages 6 to 8): if it never went past the log, the log comes back so those
+  // pages can be played; if it did, the giant counts as met, so pages 9 and 10 still follow
+  if (f.log_chopped && !f.giant_done) {
+    const past = f.d1done || f['seen:2,0'] || f['seen:3,0'] || f['intro:cavern'] || (s.map || 'overworld') !== 'overworld' || s.x > 31 * T;
+    if (past) f.giant_done = true;
+    else { delete f.log_chopped; delete f['tile:overworld:31,5:s']; delete f['tile:overworld:31,6:s']; }
+  }
+  return s;
+}
+
+// saves that walked into the forest before the muck was there: count it as arrived, so the arrow and the quest line move on
+function forestReached(s) { if (!s.flags.forest_arrival && reachedForest(s.flags)) s.flags.forest_arrival = true; return s; }
 
 function startWarp(to, dest) {
   const M = MAPS[to] || {};
@@ -11126,6 +11619,8 @@ function onEnterScreen() {
   if (has('giant') && G.ents.find(e => e.type === 'giant').st === 'intro') { Sound.play('boss'); showBossCard('giant'); say(flag('intro:giant') ? [['Forest Giant', 'BACK FOR MORE, TREE-CHOPPER?']] : giantIntroLines()); setFlag('intro:giant'); }
   if (has('king')) { Sound.play('boss'); showBossCard('king'); say(flag('intro:king') ? [['Penguin King', 'AK! Back for more?']] : STORY.king); setFlag('intro:king'); }
   jonBossMemory();
+  // an old save can already be in the forest without the taxi ride: Owen's muck line still plays
+  if (G.mapId === 'overworld' && G.scr.x === 1 && G.scr.y === 0 && G.state === 'play' && !flag('forest_arrival') && !flag('log_chopped')) { setFlag('forest_arrival'); say(STORY.forest_arrival.slice(1)); }
   if (G.mapId === 'overworld' && flag('d2done') && !flag('chapter2_banner') && G.scr.x === 0 && G.scr.y === 0) {
     setFlag('chapter2_banner'); G.banner = 'CHAPTER 3 COMPLETE'; G.bannerT = 4; Sound.play('secret'); writeSave();
     G.creditsDue = true;   // the end of what is built so far: credits roll once the banner clears
@@ -11140,7 +11635,7 @@ function update(dt) {
   updateBossCard(dt);
   if (G.hitstop > 0) { G.hitstop -= dt; return; }
   G.shake = Math.max(0, G.shake - dt); G.flash = Math.max(0, G.flash - dt); G.bannerT = Math.max(0, G.bannerT - dt);
-  if (G.state !== 'play') { JT.t = Math.max(0, JT.t - dt); JT.faceT = Math.max(0, JT.faceT - dt); }
+  if (G.state !== 'play') { JT.t = Math.max(0, JT.t - dt); JT.faceT = Math.max(0, JT.faceT - dt); if (G.player) G.player.swingBuf = 0; }
   if (just('mute')) Sound.muted = !Sound.muted;
   techKeys();
   if (just('music')) Music.on = !Music.on;
@@ -11151,22 +11646,25 @@ function update(dt) {
       if (just('up')) { G.menuSel = (G.menuSel + opts.length - 1) % opts.length; G.confirmErase = false; Sound.play('menu'); }
       if (just('down')) { G.menuSel = (G.menuSel + 1) % opts.length; G.confirmErase = false; Sound.play('menu'); }
       G.menuSel = clamp(G.menuSel, 0, opts.length - 1);
-      if (just('a') || just('menu') || just('tap')) {
+      const tapped = tappedRow(222 - (14 + opts.length * 13) - 12 + 5, 13, opts.length);
+      if (tapped >= 0 ? tapped !== G.menuSel : just('tap')) { if (tapped >= 0) G.menuSel = tapped; G.confirmErase = false; }
+      if (just('a') || just('menu') || tapped >= 0) {
         G.titleOpts = null;
         const o = opts[G.menuSel];
-        if (o.disabled) { Sound.play('clank'); break; }
-        if (o.id === 'arena') { startArena(); break; }
-        if (o.id === 'mode') { setDifficulty(defaultDiff() === 'easy' ? 'normal' : 'easy'); G.titleOpts = null; break; }
+        if (o.disabled) { Sound.play('clank'); return; }
+        if (o.id === 'arena') { startArena(); return; }
+        if (o.id === 'mode') { setDifficulty(defaultDiff() === 'easy' ? 'normal' : 'easy'); G.titleOpts = null; return; }   // return, not break: nothing below may run on the title screen
         if (o.id === 'continue') continueGame();
         else if (o.id === 'new') {
-          if (readSave() && !G.confirmErase) { G.confirmErase = true; break; }
-          try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+          // a double tap is not a yes, and the old save stays until the new game first saves (after the flight)
+          if (readSave() && !G.confirmErase) { G.confirmErase = true; G.confirmAt = performance.now(); Sound.play('clank'); return; }
+          if (G.confirmErase && performance.now() - G.confirmAt < 900) return;
           newGame();
         }
       }
       return;
     }
-    case 'talk': updateTalk(dt); return;
+    case 'talk': { const world = !G.talk || G.talk.back !== 'cutscene'; updateTalk(dt); if (world) updateFx(dt); return; }   // floating words and sparks finish instead of freezing
     case 'rhythm': updateRhythm(dt); return;
     case 'choice': updateChoice(dt); return;
     case 'credits': updateCredits(dt); return;
@@ -11178,6 +11676,7 @@ function update(dt) {
     case 'warp': updateWarp(dt); return;
     case 'menu':
       if (G.opt) { updateOptions(); return; }
+      if (just('tap') && tapMenu()) return;
       if (just('right')) { G.menuPage = ((G.menuPage || 0) + 1) % 7; Sound.play('menu'); }
       if (just('left')) { G.menuPage = ((G.menuPage || 0) + 6) % 7; Sound.play('menu'); }
       if (G.menuPage >= 3) { if (G.menuPage === 3) updateJukebox(); else if (G.menuPage === 4) updateSpellsPage(); else if (G.menuPage === 5) updateBagPage(); else updateWall(); if (just('menu') || just('tap')) { G.state = 'play'; G.jukebox = null; Sound.play('menu'); } return; }
@@ -11237,7 +11736,8 @@ function render() {
   drawIceGlints();
   const p = G.player;
   const list = G.ents.filter(e => e.kind !== 'warp' || e.portal).map(e => ({ y: e.y, f: () => drawThing(e) }));
-  list.push({ y: p.y, f: () => drawOwen(p.x - G.cam.x, p.y - G.cam.y) });
+  const inScene = G.state === 'talk' && !!bossUp();   // while they talk, Owen is never hidden behind the giant
+  list.push({ y: inScene ? 1e6 : p.y, f: () => drawOwen(p.x - G.cam.x, p.y - G.cam.y) });
   list.push(...bigDrawList(), ...decorSorted());
   list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   if (G.mode === 'arena') drawArenaWorld();
@@ -11251,7 +11751,7 @@ function render() {
   drawAtmosphere();
   drawRedeyeOverlay();
   if (G.flash > 0) { ctx.globalAlpha = Math.min(1, G.flash * 3) * flashAlpha(); R(0, 0, VW, VH, G.flashColor || '#fff'); ctx.globalAlpha = 1; }
-  if (G.mode === 'arena') drawArenaHud(); else { drawInteractPrompt(); drawHud(); drawCompass(); drawHints(); }
+  if (G.mode === 'arena') drawArenaHud(); else { drawInteractPrompt(); drawHud(); drawCompass(); drawHints(); drawJonStrip(); }
   if (G.state === 'warp' && G.warp.kind !== 'iris') { ctx.globalAlpha = 0.55 * clamp(1 - Math.abs(G.warp.t - 0.35) / 0.35, 0, 1); R(0, 0, VW, VH, '#000'); ctx.globalAlpha = 1; }
   if (G.bannerT > 0) { R(0, 92, VW, 34, 'rgba(0,0,0,.8)'); text(G.banner, VW / 2, 113, '#ffd84a', 'center'); }
   if (G.photoCard && G.state === 'talk') drawPhoto(G.photoCard, 128, 82, 104, 118, -0.04);
@@ -11268,7 +11768,7 @@ function render() {
     text('GAME OVER', VW / 2, 92, '#ff6b6b', 'center', 'outline', 2);
     text('Even zombies need a nap.', VW / 2, 112, '#f6f0dc', 'center', true);
     drawJonSprite(VW / 2, 128, Math.sin(G.t * 2) * 0.15, false, 'worried');
-    text('Tap or press Z to continue', VW / 2, 150, '#ffd84a', 'center', true);
+    text(forTouch('Tap or press Z to continue'), VW / 2, 150, '#ffd84a', 'center', true);
     text('from your last runestone', VW / 2, 162, '#ffd84a', 'center', true);
   }
 }
@@ -11280,8 +11780,9 @@ function frame(now) {
   try { runFrame(now); } catch (err) { console.error(err); }   // fixed 60 Hz steps; see tech.js
   requestAnimationFrame(frame);
 }
-(document.fonts && document.fonts.load ? document.fonts.load('8px "Press Start 2P"').catch(() => {}) : Promise.resolve())
-  .then(() => requestAnimationFrame(t => { last = t; frame(t); }));
+requestAnimationFrame(t => { last = t; frame(t); });
+// the page's own lettering (the game draws its own font): fetched after the game is running, so weak Wi-Fi never holds the game up
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap'; document.head.appendChild(l); }
 window.__game = G;
 
 </script>

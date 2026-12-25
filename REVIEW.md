@@ -104,3 +104,22 @@ Two of the four remaining gaps were things code could close, so they were worked
 | **Average** | **86** | **87** | |
 
 These are one reviewer's numbers, not outlets'. What is left is not code. Owen's chapters 4 and 5 and the ending. A session of Owen playing while someone watches where he gets stuck. And the iPad work above has been checked in an emulated iPad only: Chromium with touch, not Safari. Sound unlocking, the home-screen app and the offline copy are built to Safari's documented behaviour and have not been seen on the device. The first ten minutes on Owen's iPad are the test. One more thing found on the way: the free host behind Owen's link (raw.githack.com) now shows its own notice page with an advertisement before the game, about once a day. The repo is ready for GitHub Pages, which has no such page; switching it on is a setting only the repo's owner can change.
+
+## Going gold (Christmas 2026): seven reviewers and builders, two release candidates
+
+Seven agents worked the build: a design director, a story editor, a QA lead, a device tester, an outside evaluator who was told not to read the scores above, and two programmers. The evaluator scored the first candidate **74 and would not ship it**. The scores earlier in this file (78 to 87) were mine, on my own work; treat them as too kind.
+
+| Category | RC0 | RC1 | What moved it |
+|---|---|---|---|
+| Fun | 78 | 82 | Every quick SWING press answers; SWING calls Jon back mid-throw; the Arena can be won |
+| Clarity | 62 | 80 | Jon's fight comments moved off the fight; touch screens name the touch buttons; the arrow and the quest line always agree |
+| Art | 80 | 86 | The palace is a glacier hotel with a ruby runner; the Barrow is a drowned, mossy tomb. They used to be the same room |
+| Sound | 66 | 75 | Hits went from 18.7 dB under the loudest song to 3.3 dB over it; nothing clips. Measured, not heard |
+| Story | 85 | 90 | Page 3, how Owen died, is told at the beach sign in his words; pages 1, 2, 4, 6, 9 and 10 match his transcript; "dead Chilly" and the giant are staged so nothing hides them |
+| Polish | 62 | 80 | No text is cut off or runs off the screen; four things that only said "..." now speak |
+| Robustness | 86 | 89 | See below |
+| **Overall** | **74, no ship** | **83, ship** | |
+
+What would have spoiled Christmas morning, now fixed: no sound on the first tap; a double tap on NEW GAME erasing the save; everything since the last save lost when the app closed; Chapter 4 writing vanishing; a blank page on weak Wi-Fi; Arena upgrades leaking into the next run; a mashing thumb buying Arena cards; an early save never reaching pages 6 to 10. And the worst, found by the device tester on the second pass and present since the Arena was added: losing in the Arena, then tapping MODE on the title, replaced the whole story save with an empty one.
+
+What the evaluator says would raise it most from here: Owen's Chapter 4 as a playable place; more life in the bosses; and a person's ear on the mix, on a real iPad.

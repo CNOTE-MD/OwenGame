@@ -2,7 +2,7 @@
 // Jon is based on Owen's real best friend, so he grows alongside Owen as the game goes on.
 
 // ---------------- talking ----------------
-const JT = { cd: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null };
+const JT = { cd: {}, last: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null };
 function resetJon() { Object.assign(JT, { cd: {}, line: '', t: 0, idle: 0, asleep: false, streak: 0, streakT: 0, face: 'happy', faceT: 0, lastArea: '', queued: null }); }
 function jonSay(cat, opts = {}) {
   if (G.mode === 'arena' && !opts.arena) return false;
@@ -10,9 +10,10 @@ function jonSay(cat, opts = {}) {
   if (!opts.force && (JT.cd[cat] || 0) > now) return false;
   if (!opts.force && JT.t > 0.6 && !opts.interrupt) return false;   // don't talk over himself
   const pool = typeof cat === 'string' && JON[cat] ? JON[cat] : null;
-  const line = opts.line || (Array.isArray(pool) ? pick(pool) : null);
+  const last = pool && JT.last[cat], fresh = Array.isArray(pool) && pool.length > 1 ? pool.filter(l => l !== last) : pool;   // never the same line twice running
+  const line = opts.line || (Array.isArray(fresh) ? pick(fresh) : null);
   if (!line) return false;
-  JT.line = line; JT.t = Math.min(4, 1.6 + line.length * 0.05);
+  JT.last[cat] = line; JT.line = line; JT.t = Math.min(6.5, 1.8 + line.length * 0.06);
   JT.cd[cat] = now + (opts.cooldown || 10);
   if (opts.face) setJonFace(opts.face, 2);
   return true;
@@ -27,8 +28,10 @@ function updateJonTalk(dt) {
   if (G.state !== 'play' || G.mode === 'arena') return;
   // a line queued during a cutscene (boss cheer) plays once we're back in control
   if (JT.queued) { const q = JT.queued; JT.queued = null; jonSay(q, { force: true, face: 'excited' }); }
-  // idling: he gets chatty, then bored, then falls asleep
-  if (p.moving || G.jon.mode !== 'follow') {
+  // idling: he gets chatty, then bored, then falls asleep. Never through a boss: then he only talks about the fight
+  const boss = bossUp();
+  if (boss) { JT.idle = 0; JT.asleep = false; }
+  else if (p.moving || G.jon.mode !== 'follow') {
     if (JT.asleep) { JT.asleep = false; jonSay('wake', { force: true }); setJonFace('excited', 1.5); }
     JT.idle = 0;
   } else {
@@ -42,22 +45,22 @@ function updateJonTalk(dt) {
   if (p.hp <= 2 && s.maxHp > 2) { if (JT.faceT <= 0) setJonFace('worried', 0.5); jonSay('lowhp', { cooldown: 25, face: 'worried' }); }
   // first time in each area
   const area = G.map.dungeon || G.map.interior || G.map.dark ? G.mapId : (G.scr.y === 1 && G.scr.x <= 1 ? 'village' : G.scr.y === 0 && G.scr.x === 1 ? 'forest' : G.scr.y === 0 && G.scr.x >= 2 ? 'frozen' : 'overworld');
-  if (area !== JT.lastArea) {
+  if (area !== JT.lastArea && !boss) {
     JT.lastArea = area;
     const line = JON.area[area];
     if (line && !flag('jonarea:' + area)) { setFlag('jonarea:' + area); jonSay('area', { line, force: true, face: 'excited' }); }
   }
   // near water or a penguin
-  if (G.mapId === 'overworld' && tileAt(p.x + p.fx * 20, p.y + p.fy * 20) === '~') jonSay('water', { cooldown: 40, face: 'worried' });
+  if (!boss && G.mapId === 'overworld' && tileAt(p.x + p.fx * 20, p.y + p.fy * 20) === '~') jonSay('water', { cooldown: 40, face: 'worried' });
   if (G.ents.some(e => e.type === 'penguin' && e.alive && dist(e, p) < 70)) jonSay('penguin', { cooldown: 45 });
   for (const t of ['beetle', 'slime', 'varg', 'spider', 'guard', 'snowpeng', 'wombat', 'squirrel', 'cdog']) if (G.ents.some(e => e.type === t && e.alive && dist(e, p) < 80)) jonSay(t, { cooldown: 70 });
   // the weather and the hour
-  if (G.map.outdoor) {
+  if (G.map.outdoor && !boss) {
     if (typeof isNight === 'function' && isNight()) jonSay('night', { cooldown: 150 });
     else if (typeof phaseOfDay === 'function' && phaseOfDay() === 'dawn') jonSay('dawn', { cooldown: 200 });
     if (typeof AMB !== 'undefined' && AMB.flakes.length) jonSay('snow', { cooldown: 120 });
   }
-  if (G.map.dark) jonSay('dark', { cooldown: 90 });
+  if (G.map.dark && !boss) jonSay('dark', { cooldown: 90 });
 }
 // event hooks used by the rest of the game
 function jonOnKill(e) {
@@ -80,6 +83,7 @@ function jonFaceNow() {
 const JCAP = { el: document.getElementById('jonline'), mq: typeof matchMedia === 'function' ? matchMedia('(max-aspect-ratio: 3/4)') : null, x: 128, line: null, tail: -1, on: false };
 const jonCaptionMode = () => !!(JCAP.el && JCAP.mq && JCAP.mq.matches && document.body.classList.contains('theater'));
 function syncJonCaption() {
+  const talking = G.state === 'talk'; if (talking !== JCAP.talking) { JCAP.talking = talking; document.body.classList.toggle('talking', talking); }
   const el = JCAP.el; if (!el) return;
   const show = jonCaptionMode() && JT.t > 0 && !!JT.line && G.state === 'play';
   if (show !== JCAP.on) { JCAP.on = show; el.classList.toggle('on', show); if (!show) JCAP.line = null; }
@@ -94,6 +98,8 @@ function drawJonBubble(x, y) {
   JCAP.x = x;
   if (JT.t <= 0 || !JT.line || G.state !== 'play') return;
   if (jonCaptionMode()) return;                       // shown above the screen instead (syncJonCaption)
+  if (JT.strip !== JT.line && inFight()) JT.strip = JT.line;   // once a line moves to the strip it stays there
+  if (JT.strip === JT.line) return;
   const lines = wrap(JT.line, 150).slice(0, 3);
   const w = Math.max(...lines.map(l => textWidth(l))) + 10, h = lines.length * 10 + 5;
   const bx = clamp(Math.round(x - w / 2), 2, VW - w - 2), by = clamp(Math.round(y - 22 - h), 24, VH - h - 4);
@@ -102,6 +108,34 @@ function drawJonBubble(x, y) {
   const tx = clamp(Math.round(x), bx + 4, bx + w - 6);
   R(tx, by + h, 4, 2, '#fffbe8'); R(tx + 1, by + h + 2, 2, 2, '#fffbe8'); R(tx - 1, by + h, 1, 2, OUTLINE); R(tx + 4, by + h, 1, 2, OUTLINE);
   lines.forEach((l, i) => text(l, bx + 5, by + 10 + i * 10, '#2a1a10', 'left', false));
+  ctx.globalAlpha = 1;
+}
+
+// In a fight his line goes on a slim strip at the bottom edge instead, or wherever else it covers neither Owen nor the boss.
+const bossUp = () => G.ents.find(e => e.boss && e.alive && e.st !== 'sleep');
+const inFight = () => !!bossUp() || G.ents.some(e => e.enemy && e.alive && (dist(e, G.player) < 80 || dist(e, G.jon) < 50));
+const STRIP_SPOTS = [['c', 1, 210], ['l', 1, 130], ['r', 1, 130], ['c', 0, 210], ['l', 0, 130], ['r', 0, 130]];   // side, bottom or top, text width
+function stripBoxes() {
+  return STRIP_SPOTS.map(([side, low, room]) => {
+    const rows = wrap(JT.line, room), w = Math.max(...rows.map(r => textWidth(r))) + 28, h = Math.max(20, rows.length * 10 + 5);
+    return { rows, w, h, x: side === 'l' ? 2 : side === 'r' ? VW - w - 2 : Math.round((VW - w) / 2), y: low ? VH - h - 2 : 27 };
+  });
+}
+function drawJonStrip() {
+  if (JT.t <= 0 || !JT.line || JT.strip !== JT.line || G.state !== 'play' || jonCaptionMode()) return;
+  const boxes = stripBoxes(), keep = [], add = (e, half, w) => { const [up, down] = roomOf(e), x = e.x - G.cam.x, y = e.y - G.cam.y; keep.push([x - half, y - up, x + half, y + down, w]); };
+  add(G.player, 10, 3);
+  for (const e of G.ents) if (e.enemy && e.alive && !e.hiding) add(e, e.boss ? 34 : 9, e.boss ? 3 : 1);
+  if (G.hintBox && G.t - G.hintBox.t < 0.1) keep.push([G.hintBox.x, 196, G.hintBox.x + G.hintBox.w, 215, 3]);
+  const cost = b => keep.reduce((n, [l, t, r, d, w]) => n + w * Math.max(0, Math.min(r, b.x + b.w) - Math.max(l, b.x)) * Math.max(0, Math.min(d, b.y + b.h) - Math.max(t, b.y)), 0);
+  let i = JT.spotOf === JT.line ? JT.spot : 0;
+  if (cost(boxes[i])) for (let k = boxes.length - 1; k >= 0; k--) if (cost(boxes[k]) < cost(boxes[i]) || (k < i && cost(boxes[k]) === cost(boxes[i]))) i = k;
+  JT.spot = i; JT.spotOf = JT.line;
+  const { rows, w, h, x, y } = JT.box = boxes[i];
+  ctx.globalAlpha = Math.min(1, JT.t * 3);
+  R(x - 1, y - 1, w + 2, h + 2, OUTLINE); R(x, y, w, h, '#fffbe8'); R(x, y, 20, h, '#f0e2b8');
+  const face = SPR['jon_' + jonFaceNow()] || SPR.jon; ctx.drawImage(face, x + 1, y + ((h - face.height) >> 1));
+  rows.forEach((l, k) => text(l, x + 24, y + ((h - rows.length * 10) >> 1) + 8 + k * 10, '#2a1a10', 'left', false));
   ctx.globalAlpha = 1;
 }
 
@@ -163,7 +197,8 @@ function updateJonLevel() {
   const n = G.jonChoices.length;
   if (just('up')) { G.menuSel = (G.menuSel + n - 1) % n; Sound.play('menu'); }
   if (just('down')) { G.menuSel = (G.menuSel + 1) % n; Sound.play('menu'); }
-  if (just('a') || just('tap')) {
+  const tapped = tappedRow(72 + (G.jonMilestone ? 28 : 0) + 8, 26, n); if (tapped >= 0) G.menuSel = tapped;
+  if (just('a') || tapped >= 0) {
     const pk = G.jonChoices[G.menuSel], d = jonData();
     d.perks[pk.id] = (d.perks[pk.id] || 0) + 1;
     applyJonPerks(); Sound.play('secret');
@@ -180,7 +215,7 @@ function drawJonLevel() {
   text('JON LEVEL UP!', 64, 36, '#ffd84a');
   text('Jon is now level ' + d.lvl, 64, 50, '#fff', 'left', false);
   let y = 72;
-  if (G.jonMilestone) { text('NEW: ' + G.jonMilestone.name, 22, y, '#9be08a'); text(G.jonMilestone.desc, 22, y + 11, '#cfe', 'left', false); y += 28; }
+  if (G.jonMilestone) { text('NEW: ' + G.jonMilestone.name, 22, y, '#9be08a'); text(forTouch(G.jonMilestone.desc), 22, y + 11, '#cfe', 'left', false); y += 28; }
   text('Pick a perk:', 22, y, '#ffe64d'); y += 8;
   G.jonChoices.forEach((pk, i) => {
     const yy = y + i * 26, sel = i === G.menuSel, have = d.perks[pk.id] || 0;

@@ -7,7 +7,7 @@ const SONG_OF = { fire: 'aero', frost: 'cold', thunder: 'zep', mend: 'journey', 
 const SONG_LINES = {
   fire: 'Walk This Fjord! Da na na na! I KNEW I knew that one.',
   frost: 'Cold as fjooord... I remember this! It was carved right next to the frost.',
-  thunder: 'Stairway to Valhalla. All of it. Every note. Astrid was right: I remember who I am.',
+  thunder: 'Stairway to Valhalla. All of it. Every note. I remember who I AM.',
   mend: 'Don\'t stop choppin\'... hold on to that feeling. That one makes me feel better. Literally.',
   leaf: 'We will, we will, CHOP you! Stomp stomp clap. The plants are stomping along.',
 };
@@ -17,6 +17,9 @@ function songsKnown() { const s = G.save; return s && G.mode !== 'arena' ? Objec
 // 0 songs: bass and kick, Jon's humming over a quiet world. 1: the full drum kit. 2: rhythm guitar
 // and piano. 3: the lead melody. 4 and up: everything, choir and bells included.
 const LAYERED = new Set(['overworld', 'cold', 'journey']);
+// ...but one instrument alone is far quieter than the band, so the first songs start a little louder
+const LAYER_LIFT = { journey: [1.6, 1.4], cold: [1.3, 1.2] };
+function layerLift(id) { return LAYER_LIFT[id] && G.mode !== 'arena' && G.save && G.state !== 'title' ? LAYER_LIFT[id][songsKnown()] || 1 : 1; }
 function layerOn(e) {
   if (!LAYERED.has(Music.name) || G.mode === 'arena' || !G.save || G.state === 'title') return true;
   const n = songsKnown();
@@ -45,7 +48,7 @@ function beatHit(e) {
   floatText(e.x, e.y - 22, 'ON BEAT!', '#ffd84a');
   G.beatFlash = 0.12;
   Sound.tone([[1320, 0.04, 'square'], [1760, 0.06, 'square']], 0.035);
-  if (G.save.items.thunder) G.save.rune = Math.min(RUNE_MAX, G.save.rune + 1);
+  if (anySpell()) G.save.rune = Math.min(RUNE_MAX, G.save.rune + 1);
 }
 // the HUD's beat marker: a note that pops on every beat once Jon knows a song
 function drawBeatMarker() {
@@ -76,4 +79,4 @@ giveItem = function (id, after) {
   return _giveItem(id, after);
 };
 MEMORIES.push({ id: 'songs', ok: () => songsKnown() >= 2 && songsKnown() < 5, line: () => `I remember ${songsKnown()} songs now. There are more runes out there. I can feel the gaps.` });
-MEMORIES.push({ id: 'allsongs', ok: () => songsKnown() >= 5, line: () => 'All five songs. I remember EVERYTHING. Walter, the forge, the lake... mostly the lake.' });
+MEMORIES.push({ id: 'allsongs', ok: () => songsKnown() >= 5, line: () => 'All five songs. I remember EVERYTHING. The forge, the lake... mostly the lake.' });

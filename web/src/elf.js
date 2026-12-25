@@ -195,7 +195,7 @@ function updateElfWorld(dt) {
     const [tx, ty] = e.path[0], dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy), step = 70 * dt;
     if (d <= step) {
       e.x = tx; e.y = ty; e.path.shift();
-      if (!e.path.length) { e.solid = true; if (e.showing && !flag('dead_chilly')) { e.showing = false; setFlag('dead_chilly'); say(STORY.dead_chilly, writeSave); } }
+      if (!e.path.length) { e.solid = true; if (e.showing && !flag('dead_chilly')) { e.showing = false; setFlag('dead_chilly'); say(STORY.dead_chilly, writeSave, 'deadchilly'); } }
     } else { e.x += dx / d * step; e.y += dy / d * step; }
   }
   if (G.mapId === 'cavern') updateIceBlocks(dt);
@@ -216,7 +216,7 @@ makeEnt = function (d, x, y) {
   return _makeEntE(d, x, y);
 };
 const _interactE = interact;
-interact = function (e) { if (e.kind === 'elf') return talkElf(e); if (e.kind === 'deadchilly') { G.player.cd = 0.2; return say(STORY.dead_chilly_look); } return _interactE(e); };
+interact = function (e) { if (e.kind === 'elf') return talkElf(e); if (e.kind === 'deadchilly') { G.player.cd = 0.2; return say(STORY.dead_chilly_look, null, 'deadchilly'); } return _interactE(e); };
 const _drawThingE = drawThing;
 drawThing = function (e) {
   switch (e.kind) { case 'elf': return drawElf(e); case 'iceblock': return drawIceBlock(e); case 'plate': return; case 'deadchilly': return drawDeadChilly(e); }

@@ -112,6 +112,8 @@ function fixture() {
   await ev(() => { G.state = 'play'; });
   await pg.click('#scriptbtn'); await wait(100); await pg.click('#tab-music'); await wait(100);
   await pg.click('.mym-rm'); await wait(100);
+  await check('one tap on Remove only asks', await ev(() => MYM.songs.length === 8 && /Tap again/.test(document.querySelector('.mym-rm').textContent)));
+  await pg.click('.mym-rm'); await wait(100);
   await check('Remove takes a song away for good, and "play everywhere" goes with it', await ev(id => MYM.songs.length === 7 && !MYM.songs.some(s => s.id === id) && MYM.keep === null && !Music.cache[id] && !SCORE[id] && JSON.parse(localStorage.getItem('jontuka-mymusic')).songs.length === 7 && musicFor() !== id, id));
   await check('the game\'s own songs and their order are untouched', await ev(() => JSON.stringify(jukeList().slice(7)) === JSON.stringify(JUKE_ORDER.filter(i => SCORE[i]))));
 

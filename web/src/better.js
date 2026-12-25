@@ -6,11 +6,14 @@
 function objectiveTarget() {
   const s = G.save;
   if (G.mode === 'arena' || G.mapId !== 'overworld') return null;
-  if (!flag('met_astrid')) return { x: 4, y: 19, label: 'Astrid' };
-  if (!flag('exchanged') && !flag('d1done')) return { x: 19, y: 38, label: 'Subway' };
+  // these conditions match objective() in ui.js, so the arrow and the quest line always name the same place
+  if (!flag('met_astrid') && (!flag('exchanged') || flag('d1done'))) return { x: 4, y: 19, label: 'Astrid' };
+  if (!flag('forest_arrival') && !flag('giant_woke') && !flag('log_chopped') && !flag('d1done')) return { x: 19, y: 38, label: 'Subway' };   // the exchange machine, then the taxi beside it
   if (!flag('log_chopped') && !flag('d1done')) return { x: 31, y: 6, label: 'The log' };
   if (!flag('d1done')) return { x: 39, y: 3, label: 'Jjorvic Palace' };
+  if (!flag('d2done') && !s.items.mend && !s.items.dash) return { x: 4, y: 19, label: 'Astrid' };   // the healing rune in Astrid's house
   if (!flag('d2done')) return { x: 7, y: 2, label: 'Drowned Barrow' };
+  if (flag('credits_seen') && !SCRIPT.ch4.length) return null;   // Owen hasn't written the next page yet: nowhere to send you
   if (!flag('ch4_read')) return { x: 61, y: 18, label: "Walter's Forge" };
   return null;
 }
@@ -88,7 +91,7 @@ const Ambience = {
       const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
       src.buffer = buf; src.loop = true; f.type = id === 'wind' ? 'bandpass' : 'lowpass'; f.frequency.value = id === 'wind' ? 500 : 110; f.Q.value = id === 'wind' ? 0.6 : 2;
       g.gain.value = id === 'wind' ? 0.05 : 0.07; lfo.frequency.value = id === 'wind' ? 0.18 : 0.5; lg.gain.value = id === 'wind' ? 300 : 30;
-      lfo.connect(lg); lg.connect(f.frequency); src.connect(f).connect(g).connect(ac.destination); src.start(); lfo.start();
+      lfo.connect(lg); lg.connect(f.frequency); src.connect(f).connect(g).connect(Sound.out()); src.start(); lfo.start();
       this.nodes = [src, lfo, g];
     }
   },
@@ -100,9 +103,9 @@ const Ambience = {
     this.timer -= dt;
     if (this.timer > 0) return;
     // one-shot sounds that recur at random
-    if (id === 'birds') { this.timer = rnd(2.5, 7); const base = pick([1800, 2200, 2600]); Sound.tone([[base, 0.06, 'sine', base * 1.3], [base * 1.2, 0.08, 'sine', base * 0.9], [base * 1.05, 0.05, 'sine', base * 1.4]], 0.025); }
-    else if (id === 'crickets') { this.timer = rnd(0.4, 1.2); Sound.tone([[4200, 0.03, 'square'], [4200, 0.03, 'square'], [4200, 0.03, 'square']], 0.008); }
-    else if (id === 'drips') { this.timer = rnd(2, 6); const f = pick([900, 1200, 1500]); Sound.tone([[f, 0.05, 'sine', f * 0.5]], 0.03); }
+    if (id === 'birds') { this.timer = rnd(2.5, 7); const base = pick([1800, 2200, 2600]); Sound.tone([[base, 0.06, 'sine', base * 1.3], [base * 1.2, 0.08, 'sine', base * 0.9], [base * 1.05, 0.05, 'sine', base * 1.4]], 0.014); }
+    else if (id === 'crickets') { this.timer = rnd(0.4, 1.2); Sound.tone([[4200, 0.03, 'square'], [4200, 0.03, 'square'], [4200, 0.03, 'square']], 0.004); }
+    else if (id === 'drips') { this.timer = rnd(2, 6); const f = pick([900, 1200, 1500]); Sound.tone([[f, 0.05, 'sine', f * 0.5]], 0.016); }
     else if (id === 'wind') { this.timer = rnd(4, 9); }
     else this.timer = 1;
   },
@@ -126,5 +129,5 @@ function deed(k, n = 1) { if (!G.save || G.mode === 'arena') return; const d = G
 function drawDeeds() {
   const d = (G.save && G.save.deeds) || {};
   const mins = Math.floor((d.seconds || 0) / 60);
-  text(`Chops ${d.kills || 0}   Best combo x${d.combo || 0}   Naps ${d.deaths || 0}   ${mins} min`, 20, 206, '#8a8ab0', 'left', false);
+  text(`Chops ${d.kills || 0}  Combo x${d.combo || 0}  Naps ${d.deaths || 0}  ${mins} min`, 20, 206, '#8a8ab0', 'left', false);
 }

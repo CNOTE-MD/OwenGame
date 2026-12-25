@@ -21,11 +21,29 @@ G.st = baseStats();
 function writeSave() {
   if (G.mode === 'arena') return;
   const s = G.save, p = G.player;
-  if (p) { s.x = p.x; s.y = p.y; s.hp = p.hp; s.map = G.mapId; }
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) { /* storage blocked: progress lives for this visit only */ }
+  // never mark the spot in mid-air: over a pit or on a dash, the last safe spot stands
+  if (p && !(s.x && (p.falling > 0 || p.launching || p.dashing > 0))) { s.x = p.x; s.y = p.y; s.hp = p.hp; s.map = G.mapId; }
+  storeSave(s);
 }
+function storeSave(s) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); }
+  catch (e) { if (!G.noStore) { G.noStore = true; G.banner = 'THIS DEVICE IS NOT SAVING'; G.bannerT = 6; } }   // storage full or blocked: say so once
+}
+// everything earned since the last save, but back at that save's spot, so nobody returns in the middle of a fight
+function quickSave() {
+  if (G.mode === 'story' && G.save && G.save.x && (G.state === 'play' || G.state === 'menu')) storeSave(G.save);
+}
+// a damaged save should cost as little as possible: anything of the wrong kind goes back to its starting value
 function readSave() {
-  try { const s = localStorage.getItem(SAVE_KEY); return s ? Object.assign(newSave(), JSON.parse(s)) : null; } catch (e) { return null; }
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!raw || typeof raw !== 'object') return null;
+    const d = newSave(), s = Object.assign({}, d, raw);
+    for (const k in d) if (d[k] !== null && (typeof s[k] !== typeof d[k] || s[k] === null || (typeof d[k] === 'number' && !isFinite(s[k])))) s[k] = d[k];
+    if (!s.jon.perks || typeof s.jon.perks !== 'object') s.jon.perks = {};
+    const M = MAPS[s.map];
+    if (!M || M.arena || s.x < 0 || s.y < 0 || s.x >= M.rows[0].length * T || s.y >= M.rows.length * T) { s.map = 'overworld'; s.x = 20 * T + 8; s.y = 36 * T + 8; }   // the airstrip
+    return s;
+  } catch (e) { return null; }
 }
 const flag = k => !!G.save.flags[k];
 const setFlag = k => { G.save.flags[k] = true; };

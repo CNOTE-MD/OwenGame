@@ -158,6 +158,41 @@ const MAPS = {
 ]
 },
 {
+"t": "roadblock",
+"at": [
+15,
+9
+]
+},
+{
+"t": "roadblock",
+"at": [
+22,
+14
+]
+},
+{
+"t": "roadblock",
+"at": [
+23,
+14
+]
+},
+{
+"t": "roadblock",
+"at": [
+24,
+14
+]
+},
+{
+"t": "roadblock",
+"at": [
+25,
+14
+]
+},
+{
 "t": "sign",
 "at": [
 60,
@@ -334,7 +369,7 @@ const MAPS = {
 "id": "tab_volcano",
 "at": [
 49,
-15
+17
 ]
 },
 {
@@ -1020,7 +1055,7 @@ const MAPS = {
 "t": "switch",
 "id": "cv_gate",
 "at": [
-18,
+20,
 15
 ]
 },
@@ -1180,7 +1215,7 @@ const MAPS = {
 2,
 10
 ],
-"text": "sign_poster"
+"text": "poster"
 },
 {
 "t": "flight",
@@ -1257,14 +1292,14 @@ const MAPS = {
 "t": "sign",
 "at": [
 10,
-0
+1
 ],
 "text": "tapestry"
 },
 {
 "t": "sign",
 "at": [
-2,
+12,
 1
 ],
 "text": "bookshelf"
@@ -1346,7 +1381,7 @@ const MAPS = {
 "t": "sign",
 "at": [
 10,
-0
+1
 ],
 "text": "rush_poster"
 },

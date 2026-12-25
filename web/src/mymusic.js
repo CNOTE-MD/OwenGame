@@ -217,13 +217,16 @@ updateJukebox = function () {
   if (just('a')) { if (mymIs(id) || songFound(id)) { G.jukebox = G.jukebox === id ? null : id; Sound.play('coin'); } else Sound.play('clank'); }
   if (just('c') && mymIs(id)) { mymKeep(id); Sound.play('coin'); }
 };
+// the list stays put under a finger: it only scrolls when the picked song would be off screen
+const JUKE_ROWS = 14;
+function jukeTop(n) { const sel = G.jukeSel || 0; return (G.jukeTop = clamp(clamp(G.jukeTop || 0, sel - JUKE_ROWS + 1, sel), 0, Math.max(0, n - JUKE_ROWS))); }
 drawJukebox = function () {
-  const list = jukeList(), mine = MYM.songs.length, sel = G.jukeSel || 0, ROWS = 14;
+  const list = jukeList(), mine = MYM.songs.length, sel = G.jukeSel || 0, ROWS = JUKE_ROWS;
   R(0, 0, VW, VH, 'rgba(5,5,20,.92)'); drawPanel(8, 8, 240, 208);
   text('◀ MAP', 20, 26, '#8a8ab0', 'left', false); text('JUKEBOX', 128, 26, '#ffe64d', 'center'); text('GEAR ▶', 236, 26, '#8a8ab0', 'right', false);
   const game = list.slice(mine), heard = game.filter(id => songFound(id)).length;
   text(`${heard} of ${game.length} songs found` + (mine ? ` · ${mine} of yours` : ''), 128, 44, '#a79fc4', 'center', false);
-  const top = clamp(sel - Math.floor(ROWS / 2), 0, Math.max(0, list.length - ROWS));
+  const top = jukeTop(list.length);
   list.slice(top, top + ROWS).forEach((id, k) => {
     const i = top + k, y = 57 + k * 10, on = i === sel, my = mymIs(id), got = my || songFound(id), playing = G.jukebox === id;
     const nm = my ? SCORE[id].name : got ? SCORE[id].name.replace(/ \(.*\)$/, '') : '???';
@@ -232,11 +235,11 @@ drawJukebox = function () {
     if (playing) { const b = Math.floor(G.t * 8) % 4; text('♪'.repeat(1 + b), 230, y, '#9be08a', 'right', false); }
     else if (my && MYM.keep === id) text('EVERYWHERE', 230, y, '#7fd4ff', 'right', false);
   });
-  if (top > 0) text('▲', 240, 52, '#8a8ab0', 'right', false);
-  if (top + ROWS < list.length) text('▼', 240, 57 + (ROWS - 1) * 10, '#8a8ab0', 'right', false);
-  const c = TOUCH ? 'RUNE' : 'C';
+  if (top > 0) text('more ▲', 236, 47, '#c8e8ff', 'right', false);
+  if (top + ROWS < list.length) text('more ▼', 236, 199, '#c8e8ff', 'right', false);
+  const c = TOUCH ? btnName('RUNE') : 'C';
   const cur = SCORE[list[sel]], known = cur && cur.by && songFound(list[sel]);
-  text(mymIs(list[sel]) ? `${BTN.a} plays · ${c} plays it everywhere` : known ? `by ${cur.by} · played by Jon's band` : mine ? `${BTN.a} plays` : 'Find songs in the world · Z plays', 128, 210, known ? '#c8e8ff' : '#8a8ab0', 'center', false);
+  text(mymIs(list[sel]) ? `${BTN.a} plays · ${c} plays it everywhere` : known ? `by ${cur.by} · played by Jon's band` : mine ? `${BTN.a} plays` : forTouch('Find songs in the world · Z plays'), 128, 210, known ? '#c8e8ff' : '#8a8ab0', 'center', false);
 };
 
 // ---------------- the "My music" tab under the game ----------------
@@ -253,6 +256,6 @@ function renderMusicTab(body) {
   f.onchange = () => { const files = f.files; if (files && files.length) mymAddFiles(files); };
   body.querySelectorAll('.mym-play').forEach(b => b.onclick = () => { Sound.unlock(); MYM.preview = MYM.preview === b.dataset.id ? null : b.dataset.id; renderScript(); });
   body.querySelectorAll('.mym-keep').forEach(b => b.onclick = () => { mymKeep(b.dataset.id); renderScript(); });
-  body.querySelectorAll('.mym-rm').forEach(b => b.onclick = () => { mymRemove(b.dataset.id); renderScript(); });
+  body.querySelectorAll('.mym-rm').forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Remove it? Tap again'; return; } mymRemove(b.dataset.id); renderScript(); });
 }
 mymLoad();

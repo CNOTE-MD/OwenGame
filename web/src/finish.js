@@ -19,14 +19,22 @@ const OPTION_ROWS = [
   { name: 'Sound', get: () => (Sound.muted ? 'OFF' : 'ON'), set: () => { Sound.muted = !Sound.muted; }, help: 'Everything. (M)' },
   { name: 'Music', get: () => (Music.on ? 'ON' : 'OFF'), set: () => { Music.on = !Music.on; }, help: 'Just the music. (N)' },
   { name: 'Old TV look', get: () => (G.crt ? 'ON' : 'OFF'), set: () => { G.crt = !G.crt; try { localStorage.setItem('jontuka-crt', G.crt ? '1' : '0'); } catch (e) {} }, help: 'Scan lines, like a 90s TV. (Y)' },
+  { name: 'Save and quit', get: () => '', act: () => quitToTitle(), help: 'Saves, then goes to the title screen.' },
 ];
+function quitToTitle() {
+  if (G.mode === 'story' && G.save && G.save.x) writeSave();
+  G.opt = null; G.jukebox = null; G.menuPage = 0; G.state = 'title'; G.menuSel = 0; G.titleOpts = null; G.confirmErase = false; G.creditsDue = false; Sound.play('save');
+  G.save = null; G.player = null;   // the title screen owns nobody's progress, so nothing done there can change it
+}
+const OPT_H = 14;   // height of a row
+function setOption(i, side) { const r = OPTION_ROWS[i]; if (r.act) { if (!side) r.act(); return; } r.set(); saveOptions(); Sound.play('menu'); }
 function openOptions() { G.opt = { sel: 0 }; Sound.play('menu'); }
 function updateOptions() {
   const o = G.opt, n = OPTION_ROWS.length;
   if (just('down')) { o.sel = (o.sel + 1) % n; Sound.play('menu'); }
   if (just('up')) { o.sel = (o.sel + n - 1) % n; Sound.play('menu'); }
-  if (just('a') || just('left') || just('right')) { OPTION_ROWS[o.sel].set(); saveOptions(); Sound.play('menu'); }
-  if (just('tap') && G.tapY !== undefined) { const row = Math.floor((G.tapY * VH - 50) / 15); if (row >= 0 && row < n) { o.sel = row; OPTION_ROWS[row].set(); saveOptions(); Sound.play('menu'); } else if (G.tapY * VH > 190) G.opt = null; }
+  if (just('a') || just('left') || just('right')) { setOption(o.sel, !just('a')); if (!G.opt) return; }
+  if (just('tap') && G.tapY !== undefined) { const row = Math.floor((G.tapY * VH - 47) / OPT_H); if (row >= 0 && row < n) { o.sel = row; setOption(row); if (!G.opt) return; } else if (G.tapY * VH > 190) G.opt = null; }
   if (just('c') || just('b') || just('menu')) { G.opt = null; Sound.play('menu'); }
 }
 function drawOptions() {
@@ -35,15 +43,15 @@ function drawOptions() {
   text('OPTIONS', 128, 28, '#ffd84a', 'center', 'outline', 2);
   R(16, 38, 224, 1, '#3a3f80');
   OPTION_ROWS.forEach((r, i) => {
-    const y = 60 + i * 15, on = i === G.opt.sel;
-    if (on) { R(16, y - 10, 224, 14, 'rgba(255,216,74,.16)'); text('▶', 20, y, '#ffd84a', 'left', false); }
+    const y = 57 + i * OPT_H, on = i === G.opt.sel;
+    if (on) { R(16, y - 10, 224, OPT_H, 'rgba(255,216,74,.16)'); text('▶', 20, y, '#ffd84a', 'left', false); }
     text(r.name, 34, y, on ? '#ffd84a' : '#f6f0dc', 'left', true);
     text(r.get(), 232, y, on ? '#ffd84a' : '#9be08a', 'right', true);
   });
   R(16, 178, 224, 1, '#3a3f80');
-  wrap(OPTION_ROWS[G.opt.sel].help, 216).slice(0, 1).forEach(l => text(l, 128, 190, '#c8e8ff', 'center', false));
-  text('In a talk, hold THROW (X) to fast-forward.', 128, 201, '#8a8ab0', 'center', false);
-  text('Z: change    C: back', 128, 212, '#8a8ab0', 'center', false);
+  wrap(forTouch(OPTION_ROWS[G.opt.sel].help), 216).slice(0, 1).forEach(l => text(l, 128, 190, '#c8e8ff', 'center', false));
+  text(forTouch('In a talk, hold THROW (X) to fast-forward.'), 128, 201, '#8a8ab0', 'center', false);
+  text(forTouch('Z: change    C: back'), 128, 212, '#8a8ab0', 'center', false);
 }
 
 // ---------------- fast-forward a conversation ----------------
@@ -65,7 +73,7 @@ function drawSkipHint() { if (G.state === 'talk' && G.skipT > 0.45) text('▶▶
 const freedTotal = () => { const f = (G.save && G.save.freed) || {}; return (f.wombat || 0) + (f.squirrel || 0) + (f.cdog || 0); };
 const heartPieces = () => ['hp_forest', 'hp_grave', 'c_cave', 'hp_bjarne', 'hp_squirrels', 'hp_lion', 'hp_riddle', 'hp_baron'].filter(k => flag('got:' + k) || flag('chest:' + k)).length;
 const TROPHIES = [
-  { id: 'norway', name: 'Unfinished Business', short: 'Hello, Norway', desc: 'Land in Norway.', ok: () => flag('met_astrid') },
+  { id: 'norway', name: 'Unfinished Business', short: 'Hello, Norway', desc: 'Land in Norway.', ok: () => flag('seen:1,2') },
   { id: 'doohickey', name: 'Exchangy Doohickey', short: 'The Doohickey', desc: 'Work the exchange machine in the subway.', ok: () => flag('exchanged') },
   { id: 'peace', name: 'Peace-Giving Speech', short: 'Peace Speech', desc: 'Talk your way past the Forest Giant.', ok: () => flag('giant_peace') },
   { id: 'timber', name: 'TIMBER!', desc: 'Beat the Forest Giant the hard way.', ok: () => flag('giant_done') && !flag('giant_peace'), secret: true },
@@ -107,6 +115,7 @@ function updateTrophies(dt) {
 function drawToasts() {
   const a = TOASTS[0]; if (!a) return;
   if (G.state !== 'play' || G.bossCard || G.chapterCard || G.bannerT > 0 || G.trans) return;   // wait for a quiet moment
+  if (a.t === 0 && JT.t > 0 && JT.line && JT.strip === JT.line) return;                          // ...and for Jon's strip, which may be at the top
   if (a.t === 0) { Sound.play('secret'); jonSay('trophy', { face: 'excited' }); }
   a.t += 1 / 60;
   const life = 3.2, k = Math.min(1, a.t / 0.25), out = Math.max(0, (a.t - (life - 0.3)) / 0.3);
@@ -132,15 +141,15 @@ function drawWall() {
   text("JON'S TROPHY WALL", 20, 46, '#ffd84a'); text(`${have}/${n}  ${Math.round(100 * have / n)}%`, 236, 46, have === n ? '#9be08a' : '#c8e8ff', 'right');
   const rows = Math.ceil(n / 2);
   TROPHIES.forEach((t, i) => {
-    const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 18 + col * 114, y = 62 + row * 11, on = i === sel, h = !!got[t.id];
-    if (on) R(x - 3, y - 9, 113, 11, 'rgba(255,216,74,.16)');
+    const col = i < rows ? 0 : 1, row = col ? i - rows : i, x = 18 + col * 114, y = 62 + row * 10, on = i === sel, h = !!got[t.id];
+    if (on) R(x - 3, y - 8, 113, 10, 'rgba(255,216,74,.16)');
     drawCup(x + 4, y - 3, h);
     text(h || !t.secret ? (t.short || t.name) : '???', x + 14, y, h ? '#f6f0dc' : '#6a6c94', 'left', false);
   });
-  R(16, 192, 224, 1, '#3a3f80');
+  R(16, 188, 224, 1, '#3a3f80');
   const s = TROPHIES[sel], known = got[s.id] || !s.secret;
-  text(known ? s.name : '???', 20, 203, got[s.id] ? '#ffd84a' : '#8a8ab0', 'left', false);
-  text(known ? s.desc : 'A secret. Keep exploring.', 20, 213, '#c8e8ff', 'left', false);
+  text(known ? s.name : '???', 20, 199, got[s.id] ? '#ffd84a' : '#8a8ab0', 'left', false);
+  text(known ? s.desc : 'A secret. Keep exploring.', 20, 210, '#c8e8ff', 'left', false);
 }
 
 // ---------------- the ending: credits, with what you did ----------------
@@ -152,7 +161,7 @@ function creditLines() {
   const d = (G.save && G.save.deeds) || {}, mins = Math.floor((d.seconds || 0) / 60);
   const L = [];
   const big = t => L.push({ t, big: true, h: 26 }), head = t => L.push({ t, head: true, h: 16 }), line = (t, c) => L.push({ t, c, h: 12 }), gap = (h = 14) => L.push({ t: '', h });
-  const who = (name, role, draw) => L.push({ t: name, role, draw, h: 26 });
+  const who = (name, role, draw) => L.push({ t: name, role: wrap(role, 164), draw, h: 16 + 10 * wrap(role, 164).length });
   gap(20); big('JÖNTUKA'); line('A VIKING TALE', '#ffd84a'); gap(22);
   head('WRITTEN BY'); big('OWEN'); line('in pencil, in a spiral notebook'); gap(22);
   head('STARRING');
@@ -170,8 +179,8 @@ function creditLines() {
   head('YOUR ADVENTURE');
   line(`Time played: ${mins} min`); line(`Chops: ${d.kills || 0}    Best combo: x${d.combo || 0}`); line(`Naps: ${d.deaths || 0}    Animals freed: ${freedTotal()}`);
   line(`Trophies: ${trophyCount()} of ${TROPHIES.length}`); gap(8);
-  line('Jon says you are a', '#8a8ab0'); line(jonRank().toUpperCase(), '#ffd84a'); gap(26);
-  head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And whoever said "How can I be of service?"'); gap(26);
+  line('Jon says you are a', '#8a8ab0'); wrap(jonRank().toUpperCase(), 236).forEach(l => line(l, '#ffd84a')); gap(26);
+  head('NEXT'); line("Walter's Forge. The Storm Peak."); line('And one very helpful elf.'); gap(26);
   big('TO BE CONTINUED...'); line('when Owen writes the next page', '#c8e8ff'); gap(40);
   return L;
 }
@@ -192,7 +201,7 @@ function drawCredits() {
   let y = VH - c.t * 22;
   for (const l of c.lines) {
     if (y > -30 && y < VH + 10) {
-      if (l.draw) { l.draw(64, Math.round(y + 8)); text(l.t, 84, Math.round(y + 8), '#f6f0dc', 'left', true); text(l.role, 84, Math.round(y + 18), '#8a8ab0', 'left', false); }
+      if (l.draw) { l.draw(64, Math.round(y + 8)); text(l.t, 84, Math.round(y + 8), '#f6f0dc', 'left', true); l.role.forEach((q, i) => text(q, 84, Math.round(y + 18 + i * 10), '#8a8ab0', 'left', false)); }
       else if (l.big) text(l.t, 128, Math.round(y + 16), '#ffd84a', 'center', 'outline', 2);
       else if (l.head) text(l.t, 128, Math.round(y + 10), '#7fd4ff', 'center', false);
       else if (l.t) text(l.t, 128, Math.round(y + 9), l.c || '#f6f0dc', 'center', true);
@@ -200,12 +209,41 @@ function drawCredits() {
     y += l.h;
   }
   R(0, 0, VW, 10, '#070818'); R(0, VH - 12, VW, 12, '#2b2459');
-  text('hold Z: faster', 250, VH - 3, '#55577a', 'right', false);
+  text(forTouch('hold Z: faster'), 250, VH - 3, '#55577a', 'right', false);
 }
 
 // ---------------- prompts: show the control where it is needed ----------------
 const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-const BTN = { a: TOUCH ? 'SWING' : 'Z', b: TOUCH ? 'THROW' : 'X', menu: TOUCH ? 'GEAR' : 'Enter', dash: TOUCH ? 'DASH' : 'Shift' };
+// The game's words are written for a keyboard. On a tablet or phone forTouch() swaps them for its buttons, from this one
+// table; with a controller connected to that tablet the on-screen buttons are hidden, so it names the controller's.
+const PAD_NAMES = { SWING: 'A', THROW: 'B', RUNE: 'X', HORN: 'Y', DASH: 'RB', GEAR: 'START' };
+const TOUCH_WORDS = [
+  // things people say
+  ['press Z to buy', 'press SWING to buy'], ['Throw Jon with X.', 'Throw Jon with THROW.'], ['press C,', 'press RUNE,'], ['Press C ', 'Press RUNE '],
+  ['Press Shift (or F) and', 'Press DASH and'], ['Blow it with V.', 'Blow it with HORN.'], ['Swing me! (Z)', 'Swing me! (SWING)'],
+  ['Equip it in the SPELLS page or cycle with Q.', 'To use it, press GEAR and tap it on the SPELLS page.'],
+  ['Cycle spells with Q or the left shoulder button. See them in the SPELLS page.', 'To switch spells, press GEAR and tap one on the SPELLS page.'],
+  ['Z swings me, X throws me. Enter pauses.', 'SWING swings me, THROW throws me. GEAR pauses.'],
+  ["Press OWEN'S SCRIPT under the screen.", "Tap the ✕ up top, then OWEN'S SCRIPT."], ["Open OWEN'S SCRIPT under the screen and", "Tap the ✕ up top, then OWEN'S SCRIPT, and"],
+  // menus
+  [' (swing Z)', ' (SWING)'], [' (throw X)', ' (THROW)'], ['Rune Spells (C)', 'Rune Spells (RUNE)'], ['Horn (V)', 'Horn (HORN)'], ['Dash (Shift/F)', 'Dash (DASH)'],
+  ['OPTIONS (C)', 'OPTIONS'], ['EASY (X)', 'EASY'], ['NORMAL (X)', 'NORMAL'], [' (M)', ''], [' (N)', ''], [' (Y)', ''],
+  ['hold THROW (X)', 'hold THROW'], ['Z: change    C: back', 'Tap to change    THROW: back'], ['hold Z: faster', 'hold SWING: faster'],
+  ['Hold Z after a swing', 'Hold SWING after a swing'], ['Cast with C. Cycle with Q.', 'Cast: RUNE button. Tap a rune to equip.'],
+  ['Z: equip     ★', 'Tap a rune to equip it     ★'], ['Z eat or wear · ★ worn · one charm at a time', 'Tap to eat or wear · ★ worn · one charm'],
+  ['· Z plays', '· tap to play'], ['◀  Z  ▶  on the beat', 'Tap the lane on the beat'], ['Z: play    X: not now', 'Tap: play    THROW: not now'],
+  ['Tap or press Z to continue', 'Tap to continue'],
+  // the arena
+  ['Shift/F: dash', 'DASH: dash'], ['C: strike', 'RUNE: strike'], ['Z: choose', 'Tap to choose'], ['Z buy · X reroll', 'Tap a card · THROW reroll'], ['Enter next wave', 'GEAR next'],
+  ['Enter: resume   X: quit', 'GEAR: resume   THROW: quit'], ['Press Z for the title', 'Tap for the title'],
+];
+const btnName = w => (TOUCH && PAD.on ? PAD_NAMES[w] : w);
+function forTouch(s) {
+  if (!TOUCH) return s;
+  for (const [key, words] of TOUCH_WORDS) if (s.includes(key)) s = s.replace(key, words.replace(/\b(SWING|THROW|RUNE|HORN|DASH|GEAR)\b/g, btnName));
+  return s;
+}
+const BTN = { get a() { return TOUCH ? btnName('SWING') : 'Z'; }, get b() { return TOUCH ? btnName('THROW') : 'X'; }, get menu() { return TOUCH ? btnName('GEAR') : 'Enter'; } };
 function interactTarget() {
   const p = G.player; if (!p || G.state !== 'play' || G.mode === 'arena') return null;
   const f = facing4(p), px = p.x + f.x * 13, py = p.y + f.y * 13;
@@ -231,7 +269,7 @@ function drawHints() {
     if (!h.when()) continue;
     h.t = (h.t || 0) + 1 / 60;
     if (h.done() || h.t > 9) { setHintDone(h.id); continue; }
-    const s = h.text(), w = textWidth(s) + 16, x = Math.round(128 - w / 2);
+    const s = h.text(), w = textWidth(s) + 16, x = Math.round(128 - w / 2); G.hintBox = { x, w, t: G.t };
     ctx.globalAlpha = Math.min(1, h.t * 4); R(x - 1, 197, w + 2, 17, '#0a0812'); R(x, 198, w, 15, '#232860'); R(x, 198, w, 1, '#e8dcb8'); R(x, 212, w, 1, '#e8dcb8');
     text(s, 128, 209, '#f6f0dc', 'center', true); ctx.globalAlpha = 1;
     return;
@@ -256,10 +294,18 @@ tryMove = function (n, mx, my, r, who) {
       if (!blocked(n.x + dx * d, n.y + dy * d, r, who, n)) { n.x += dx * d; n.y += dy * d; break search; }
     }
   }
-  return _tryMoveF(n, mx, my, r, who);
+  const hit = _tryMoveF(n, mx, my, r, who);
+  if (who === 'player' && (hit.hitX || hit.hitY) && n.moving && G.state === 'play') bumpMuck(n);
+  return hit;
 };
 // 2. Owen's page 5 is how you first reach the forest: subway, exchange machine, taxi. Until
-//    that ride, the walk from the Foothills is too deep in muck. Afterwards it is a shortcut.
+//    that ride, the walks from the Foothills and the Market are too deep in muck. Afterwards it is a shortcut.
+// Walk into the muck and Jon explains it, once per visit: at the top of the Market the SWING prompt would be off the screen.
+function bumpMuck(p) {
+  const e = G.ents.find(o => o.kind === 'roadblock' && Math.abs(o.x - p.x) < 16 && Math.abs(o.y - p.y) < 16);
+  if (!e || G.ents.some(o => o.told)) return;
+  e.told = true; interact(e);
+}
 function drawRoadblock(e) {
   const x = Math.round(e.x - G.cam.x), y = Math.round(e.y - G.cam.y);
   R(x - 8, y - 8, 16, 16, '#4a3a22'); R(x - 8, y - 8, 16, 2, '#5e4a2c');
@@ -268,7 +314,7 @@ function drawRoadblock(e) {
 }
 const _makeEntF = makeEnt;
 makeEnt = function (d, x, y) {
-  if (d.t === 'roadblock') return G.save.flags.forest_arrival ? null : { x, y, def: d, kind: 'roadblock', solid: true, talk: true };
+  if (d.t === 'roadblock') return reachedForest() ? null : { x, y, def: d, kind: 'roadblock', solid: true, talk: true };
   return _makeEntF(d, x, y);
 };
 const _interactF2 = interact;

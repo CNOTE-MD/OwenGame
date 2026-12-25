@@ -9,7 +9,7 @@ function makeEnt(d, x, y) {
     case 'runestone': return { ...base, solid: true, talk: true };
     case 'sign': case 'plaque': return { ...base, solid: true, talk: true };
     case 'sealed': if (d.opensWith && s.flags[d.opensWith]) return null; return { ...base, talk: true };
-    case 'cargo': return { ...base, talk: true };
+    case 'cargo': return s.flags.d1done ? { ...base, talk: true } : null;   // no bench until the palace has fallen
     case 'npc': return { ...base, solid: true, talk: true, id: d.id, bob: Math.random() * 6 };
     case 'shop': return { ...base, talk: true, item: d.item, price: d.price };
     case 'chest': if (d.needs && !s.flags[d.needs]) return null; return { ...base, solid: true, talk: true, open: !!s.flags['chest:' + d.id] };
@@ -43,7 +43,7 @@ const ENEMY = {
   imp: { hp: 2, r: 5, touch: 1, speed: 0 },
   attendant: { hp: 12, r: 8, touch: 2, speed: 0, boss: true },
   captain: { hp: 8, r: 10, touch: 2, speed: 30, shield: true, boss: true },
-  hank: { hp: 12, r: 14, touch: 2, speed: 0, boss: true, fly: true },
+  hank: { hp: 18, r: 14, touch: 2, speed: 0, boss: true, fly: true },
   spore: { hp: 2, r: 6, touch: 1, speed: 0 },
   snowpeng: { hp: 2, r: 6, touch: 1, speed: 66 },
   guard: { hp: 4, r: 7, touch: 1, speed: 30, shield: true },
@@ -94,8 +94,22 @@ function makePlayer() {
 }
 const facing4 = p => Math.abs(p.fx) > Math.abs(p.fy) ? { x: Math.sign(p.fx), y: 0 } : { x: 0, y: Math.sign(p.fy) || 1 };
 
+function swingJon(p) { p.swingBuf = 0; G.jon.swing(Math.atan2(p.fy, p.fx)); Sound.play('swing'); }
+// SWING while Jon is busy is never lost. Mid-swing, it is remembered for 0.15 s. Mid-throw, it calls him: he hurries
+// back and swings. (Not in his first moments of flight, and never off a crystal he is locked on to.)
+const SWING_BUFFER = 0.15;
+function swingLater(p) {
+  const j = G.jon;
+  p.swingBuf = SWING_BUFFER;
+  if (j.mode !== 'out' && j.mode !== 'back') return;
+  if (j.mode === 'out' && (j.trav < 40 || (j.target && j.target.hittable))) return;
+  if (j.mode === 'out') { j.mode = 'back'; j.hit = []; j.target = null; }
+  if (!j.called) { j.called = true; Sound.play('call'); puff(j.x, j.y, '#fff6c0', 4); }
+  p.swingBuf = 0.4;   // long enough for him to arrive
+}
 function updatePlayer(dt) {
   const p = G.player, s = G.save;
+  p.swingBuf = Math.max(0, (p.swingBuf || 0) - dt);
   p.inv = Math.max(0, p.inv - dt); p.cd = Math.max(0, p.cd - dt); p.bump = Math.max(0, p.bump - dt);
   if (p.falling > 0) {
     p.falling -= dt;
@@ -157,13 +171,15 @@ function updatePlayer(dt) {
 
   // actions
   updateSpinCharge(dt);
-  if (p.cd > 0) return;
+  if (p.cd > 0) { p.swingBuf = 0; return; }   // just talked, cast or picked: nothing is remembered
   if (just('a')) {
     const f = facing4(p), px = p.x + f.x * 13, py = p.y + f.y * 13;
     const target = G.ents.find(e => e.talk && Math.abs(e.x - px) < 11 && Math.abs(e.y - py) < 11);
     if (target) return interact(target);
     if (tileAt(px, py) === 'D' && G.mapId === 'overworld') return say(STORY.house);
-    if (G.jon.mode === 'follow') { G.jon.swing(Math.atan2(p.fy, p.fx)); Sound.play('swing'); }
+    if (G.jon.mode === 'follow') swingJon(p); else swingLater(p);
+  } else if (p.swingBuf > 0 && G.jon.mode === 'follow') {
+    swingJon(p);
   } else if (just('b') && G.jon.mode === 'follow') {
     G.jon.throw(p.x, p.y, p.fx, p.fy); Sound.play('throw');
   } else if (just('dash')) {
@@ -224,11 +240,14 @@ function finishDeath() {
   deed('deaths'); G.state = 'over'; G.menuSel = 0;
 }
 
+// Owen's page 3, how he died: told once, the first time he reads the sign on that beach
+function readBeachSign() { say(STORY.signs.sign_beach, () => say(STORY.beach_story, () => { setFlag('beach_story'); writeSave(); })); }
 function interact(e) {
   const s = G.save, p = G.player;
   p.cd = 0.2;
   switch (e.kind) {
-    case 'sign': return say(STORY.signs[e.def.text] || [['', '...']]);
+    case 'sign': if (e.def.text === 'sign_beach' && !flag('beach_story')) return readBeachSign();
+      return say(STORY.signs[e.def.text] || STORY[e.def.text] || [['', '...']]);
     case 'tablet': return readTablet(e);
     case 'owengrave': return owenGrave();
     case 'sleeplog': return say([['', 'The Forest Giant of the North, back to being a log. A snoring log.'], ['Jon', 'Shh. Let him sleep. He had a big boss fight scene.']]);
@@ -250,16 +269,14 @@ function interact(e) {
         Sound.play('secret'); G.shake = 0.3; puff(e.x, e.y, '#c8c8d8', 14); writeSave();
       });
     case 'cargo':
-      if (!flag('cargo')) { setFlag('cargo'); Sound.play('creep'); G.flash = 0.25; G.flashColor = '#5a0000'; return say(STORY.cargo); }
-      if (!flag('d1done')) return say(STORY.cargo_later);
       if (flag('redeye_done')) return say(STORY.cargo_done);
       Sound.play('creep');
       return say(STORY.cargo_open, () => startWarp('redeye', [2, 7]));
     case 'runestone':
-      if (G.lastRune === e && G.t - (G.lastRuneT || 0) < 6 && G.map.outdoor) { G.lastRune = null; return runestoneRest(); }
+      if (G.lastRune === e && G.t - (G.lastRuneT || 0) < 8 && G.map.outdoor) { G.lastRune = null; return runestoneRest(); }
       G.lastRune = e; G.lastRuneT = G.t;
       p.hp = s.maxHp; s.voodoo = true; s.voodoo2 = jonHas('bff'); s.cp = { map: G.mapId, x: p.x, y: p.y }; writeSave(); Sound.play('save'); puff(e.x, e.y - 6, '#7fd4ff', 12);
-      return say(G.map.outdoor ? [...STORY.saved, ['', isNight() ? 'Talk to it again to rest until morning.' : 'Talk to it again to rest until nightfall.']] : STORY.saved);
+      return say(G.map.outdoor ? [...STORY.saved, ['', isNight() ? 'Talk to it again to rest until morning.' : 'Talk to it again to rest until nightfall.']] : STORY.saved, () => { G.lastRuneT = G.t; });   // the wait starts when he has read it, however slowly
     case 'npc': { G.afterTalk = null; const lines = npcLines(e.id), after = G.afterTalk; G.afterTalk = null; return say(lines, after); }
     case 'shop': return buy(e);
     case 'chest':
@@ -269,20 +286,33 @@ function interact(e) {
   }
 }
 
+function astridAfterPalace() {
+  const has = G.save.items; let l = STORY.astrid_3;
+  if (!has.thunder) l = l.map(([w, t]) => [w, t.replace('The Thunder Rune!', 'I heard the thunder from here!')]);   // he left it in the chest
+  if (has.mend) l = l.filter(([, t]) => !/healing rune in the chest/.test(t));
+  return l;
+}
 function npcLines(id) {
   if (id === 'astrid') {
-    if (!flag('met_astrid')) { setFlag('met_astrid'); G.save.kr += 30; G.afterTalk = () => showChapter(2); return [...STORY.astrid_1, ['', 'Astrid gave you 30 kroner.']]; }
-    return flag('d2done') ? STORY.astrid_4 : flag('d1done') ? STORY.astrid_3 : STORY.astrid_2;
+    if (!flag('met_astrid')) {
+      setFlag('met_astrid'); G.save.kr += 30;
+      const gift = ['', 'Astrid gave you 30 kroner.'];
+      // Owen's page 5 goes straight to the subway, so he can beat the palace first; then she doesn't send him to find it
+      if (flag('d1done')) return [...STORY.astrid_late, ...STORY.astrid_1.filter(l => !/PALACE of ice|sits on a throne/.test(l[1])), gift];
+      G.afterTalk = () => showChapter(2); return [...STORY.astrid_1, gift];
+    }
+    return flag('d2done') ? STORY.astrid_4 : flag('d1done') ? astridAfterPalace() : STORY.astrid_2;
   }
   if (id === 'sven') {
-    if (!flag('met_astrid')) return flag('got:hp_forest') ? STORY.sven_2 : STORY.sven_1;
+    const sparkly = !flag('got:hp_forest') ? STORY.sven_1 : !flag('got:hp_grave') ? STORY.sven_2 : STORY.sven_3;
+    if (!flag('met_astrid')) return sparkly;
     if (!flag('quest_sven')) { setFlag('quest_sven'); return STORY.sven_quest; }
     if (flag('got:ship') && !flag('sven_done')) {
       setFlag('sven_done'); jonXP(20); G.save.kr += 30; G.save.potions = Math.min(3, G.save.potions + 1);
       return [...STORY.sven_thanks, ['', 'Sven gave you 30 kroner and a Lingonberry Juice!']];
     }
     if (!flag('sven_done')) return STORY.sven_waiting;
-    return flag('got:hp_forest') ? STORY.sven_2 : STORY.sven_1;
+    return sparkly;
   }
   if (id === 'fluffy') return flag('d2done') ? STORY.fluffy_after : flag('got:br_dash') || G.save.items.dash ? STORY.fluffy_2 : STORY.fluffy_1;
   if (id === 'bjarne') {
@@ -343,7 +373,7 @@ function makeJon() {
   const j = { x: 0, y: 0, mode: 'follow', vx: 0, vy: 0, trav: 0, hit: [], t: 0, st: 0, base: 0, spin: 0, quip: '', qt: 0, nq: 8 };
   j.swing = a => { j.mode = 'swing'; j.st = 0; j.base = a; j.hit = []; };
   j.throw = (x, y, fx, fy) => {
-    j.mode = 'out'; j.x = x; j.y = y; j.trav = 0; j.hit = []; j.rico = false;
+    j.mode = 'out'; j.x = x; j.y = y; j.trav = 0; j.hit = []; j.rico = false; j.called = false;
     if (Math.random() < 0.25) jonSay('thrown', { cooldown: 14 });
     const l = Math.hypot(fx, fy) || 1, sp = 200 * G.st.atk; j.vx = fx / l * sp; j.vy = fy / l * sp;
     j.target = G.save.items.homing ? findTarget(x, y, fx / l, fy / l) : null;
@@ -379,6 +409,8 @@ function updateJon(dt) {
     cutAt(j.x, j.y);
     if (k >= 1) j.mode = 'follow';
   } else if (j.mode === 'out') {
+    // Homing: he has hit what he locked on to, so he comes home. (A ricochet picks a new target first.)
+    if (j.target && j.hit.includes(j.target)) { j.mode = 'back'; j.hit = [j.target]; j.target = null; return; }
     if (j.target && (j.target.alive || j.target.hittable) && G.ents.includes(j.target)) {
       const dx = j.target.x - j.x, dy = j.target.y - j.y, d = Math.hypot(dx, dy) || 1, sp = 210 * G.st.atk;
       const k = Math.min(1, 9 * dt); j.vx += (dx / d * sp - j.vx) * k; j.vy += (dy / d * sp - j.vy) * k;
@@ -389,9 +421,9 @@ function updateJon(dt) {
     if (cutAt(j.x, j.y) || j.trav > range || solidAt(j.x, j.y, 'jon')) { j.mode = 'back'; j.hit = []; }
   } else if (j.mode === 'back') {
     const dx = p.x - j.x, dy = p.y - j.y, d = Math.hypot(dx, dy) || 1;
-    j.x += dx / d * 240 * G.st.atk * dt; j.y += dy / d * 240 * G.st.atk * dt; j.spin += dt * 22;
+    const sp = (j.called ? 480 : 240) * G.st.atk; j.x += dx / d * sp * dt; j.y += dy / d * sp * dt; j.spin += dt * 22;
     jonHits(1, 9, j, 'throw');
-    if (d < 9) j.mode = 'follow';
+    if (d < (j.called ? 12 : 9)) j.mode = 'follow';
   }
   if (j.mode === 'out' || j.mode === 'back') {
     j.trail = (j.trail || []).concat([{ x: j.x, y: j.y, spin: j.spin }]).slice(-4);
@@ -485,13 +517,13 @@ function killEnemy(e) {
   snesOnKill(e); awesomeOnKill(e); critterOnKill(e);
   if (G.mode !== 'arena') { hitStop(e.boss ? 0.28 : 0.05); deed('kills'); rumble(e.boss ? 400 : 60, e.boss ? 1 : 0.3, e.boss ? 0.6 : 0.2); }
   const s = G.save;
-  if (s.items.thunder) s.rune = Math.min(RUNE_MAX, s.rune + G.st.runeKill);
+  if (anySpell()) s.rune = Math.min(RUNE_MAX, s.rune + G.st.runeKill);
   if (G.mode === 'arena') return arenaKill(e);
   jonXP(e.boss ? 25 : e.shield ? 3 : 2); jonOnKill(e);
   if (e.boss) { JT.queued = 'boss'; bossDefeated(e); }
   if (!e.boss) maybeDrop(e.x, e.y, 0.65);
   if (e.type === 'giant') { giantOnKill(e); return; }
-  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, checkRoomClear); return; }
+  if (e.type === 'king') { G.shake = 0.6; ICICLES.length = 0; say(STORY.king_down, () => { setFlag('d1done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'hank') { G.shake = 0.6; HK.axes = []; for (const w of G.ents.filter(o => o.type === 'wisp')) killEnemy(w); say(STORY.hank_down, () => { setFlag('d2done'); checkRoomClear(); writeSave(); }); return; }
   if (e.type === 'attendant') { G.shake = 0.6; RE.shots = []; say(STORY.attendant_down, () => { setFlag('redeye_done'); checkRoomClear(); }); return; }
   checkRoomClear();

@@ -174,7 +174,7 @@ const Echo = {
     this.input = ac.createGain(); const delay = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter();
     this.wet = ac.createGain(); this.wet.gain.value = 0;
     delay.delayTime.value = 0.19; fb.gain.value = 0.38; lp.type = 'lowpass'; lp.frequency.value = 2600;
-    this.input.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(this.wet); this.wet.connect(ac.destination);
+    this.input.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(this.wet); this.wet.connect(Sound.out());
     return true;
   },
   attach(bus) { if (this.ensure()) bus.connect(this.input); },

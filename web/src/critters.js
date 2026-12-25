@@ -116,12 +116,13 @@ function updateWombat(e, dt, dx, dy, d, mr) {
 }
 
 // ---------------- Q41: the squirrel ----------------
-// Darts in quick zigzags, freezes for a moment, then flings an acorn.
+// Darts in quick zigzags, freezes for a moment, then flings an acorn and catches its breath.
 function updateSquirrel(e, dt, dx, dy, d, mr) {
+  if (e.rest > 0) { e.rest -= dt; return; }   // it stands still a moment after each throw: chop it now
   if (d > 170) return;
   if (e.st === 'aim') {
     e.fx = dx / d;
-    if (e.t > 0.45) { CR.shots.push({ kind: 'acorn', x: e.x, y: e.y - 4, vx: dx / d * 115, vy: dy / d * 115, life: 1.6, spin: 0 }); Sound.play('throw'); e.st = 'dart'; e.t = 0; e.burst = 0; }
+    if (e.t > 0.45) { CR.shots.push({ kind: 'acorn', x: e.x, y: e.y - 4, vx: dx / d * 115, vy: dy / d * 115, life: 1.6, spin: 0 }); Sound.play('throw'); e.st = 'dart'; e.t = 0; e.burst = 0; e.rest = 0.9; }
     return;
   }
   e.st = 'dart'; e.burst = (e.burst || 0) - dt;
@@ -385,6 +386,11 @@ function updateChoice(dt) {
   if (pickI === null) return;
   G.choice = null; G.state = 'play'; Sound.play('menu');
   c.cb(pickI);
+}
+// which row of a list a finger landed on: rows start at y0, h apart; -1 when it missed them all
+function tappedRow(y0, h, n) {
+  if (!just('tap') || G.tapY === undefined) return -1;
+  const i = Math.floor((G.tapY * VH - y0) / h); return i >= 0 && i < n && G.tapX * VW > 14 && G.tapX * VW < 242 ? i : -1;
 }
 // long answers wrap onto a second line, so each option is one or more rows of text
 const CHOICE_Y0 = 104;

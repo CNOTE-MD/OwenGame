@@ -1,13 +1,23 @@
 // Dialogue, HUD, gear menu, title screen, Flight 364 cutscene.
 
-function say(lines, done) {
+// about: what the scene shows (an entity's kind, or 'palace'), so the box keeps clear of it; see talkTop
+function say(lines, done, about) {
   if (!lines || !lines.length) { if (done) done(); return; }
   done = typeof noteAfter === 'function' ? noteAfter(lines, done) : done;
-  G.talk = { paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
+  G.talk = { about, paper: typeof isPaper === 'function' && isPaper(lines), queue: lines.slice(), done: done || null, cur: null, shown: 0, back: G.state === 'talk' ? 'play' : (G.state === 'hold' ? 'play' : G.state) };
   if (G.talk.back !== 'play' && G.talk.back !== 'cutscene') G.talk.back = 'play';
+  G.talk.queue = G.talk.queue.flatMap(l => fitTalk([l[0], forTouch(String(l[1]))], G.talk.paper));
   G.state = 'talk';
   nextLine();
 }
+// The box holds four rows. A longer line used to lose its last words; now it carries on in a second box.
+function fitTalk(line, paper) {
+  const [who, msg] = line, rows = wrap(String(msg), talkWidth(who, paper));
+  if (rows.length <= 4) return [line];
+  const out = []; for (let i = 0; i < rows.length; i += 4) out.push([who, rows.slice(i, i + 4).join(' ')]);
+  return out;
+}
+const talkWidth = (who, paper) => 244 - (paper ? 30 : who && HAS_PORTRAIT(who) ? 56 : 20);
 function nextLine() {
   const tk = G.talk;
   if (!tk.queue.length) {
@@ -18,7 +28,12 @@ function nextLine() {
   tk.cur = tk.queue.shift(); tk.shown = 0;
 }
 function updateTalk(dt) {
-  const tk = G.talk, before = Math.floor(tk.shown);
+  const tk = G.talk, before = Math.floor(tk.shown), card = G.bossCard;
+  if (card && tk.back !== 'cutscene') {   // a boss's title card has the screen to itself, then the talk starts; a press moves on
+    card.life = Math.min(card.life, 2.2);
+    if (card.t > 0.4 && (just('a') || just('b') || just('tap'))) card.t = Math.max(card.t, card.life - 0.3);
+    return;
+  }
   if (talkSkip(dt)) return;
   tk.shown += dt * 55 * textRate();
   if (Math.floor(tk.shown) !== before && Math.floor(tk.shown) % 3 === 0 && tk.shown < tk.cur[1].length) Sound.play('blip');
@@ -30,7 +45,7 @@ function drawPortrait(who, x, y) {
   // x, y: centre of a 30x30 window
   const blink = G.t % 3.4 < 0.12;
   ctx.save(); ctx.translate(x, y); ctx.scale(2, 2);
-  if (who === 'Jon') drawJonSprite(0, 1, 0, blink, typeof jonFaceNow === 'function' ? jonFaceNow() : null);
+  if (who === 'Jon') drawJonSprite(0, typeof YULE !== 'undefined' && YULE ? 5 : 1, 0, blink, typeof jonFaceNow === 'function' ? jonFaceNow() : null);
   else if (who === 'Owen') { const key = G.save && (G.save.voodoo || G.mode === 'arena') ? 'owen' : 'zombie'; spr(SPR[key + '_down_w0'], 0, 7); }
   else if (who === 'Penguin King') { spr(SPR.peng_down_0, 0, 6); spr(SPR.crown, 0, -6); }
   else if (who === 'Forest Giant') { ctx.scale(0.5, 0.5); spr(SPR.giant, 0, 16); }
@@ -40,13 +55,29 @@ function drawPortrait(who, x, y) {
   ctx.restore(); return true;
 }
 const HAS_PORTRAIT = who => who === 'Jon' || who === 'Owen' || who === 'Penguin King' || who === 'Forest Giant' || ['Hank', 'Draugr Captain', 'Fluffy', 'Driver', 'Announcer'].includes(who) || !!PORTRAIT_NPC[who];
+// How much room things take on screen, in pixels above and below where they stand (health bars included).
+const ROOM = { giant: [86, 12], king: [58, 20], hank: [66, 20], pblion: [54, 10], captain: [36, 14], knight: [44, 14], attendant: [44, 10], deadchilly: [28, 28] };
+const roomOf = e => ROOM[e.type || e.kind] || [20, 9];
+// Where the box goes. By habit the bottom, or the top when Owen is low; but it moves, even to a gap in the middle, rather than
+// cover Owen, a living boss, the people talking, or the thing the scene is about.
+function talkTop(tk) {
+  if (tk.by !== undefined) return tk.by;
+  const sy = e => e.y - G.cam.y, home = sy(G.player) > 140 ? 30 : 156, keep = [];
+  const add = (e, w) => { const [up, down] = roomOf(e); if (sy(e) > -8 && sy(e) < VH + 8) keep.push([sy(e) - up, sy(e) + down, w]); };
+  const who = new Set([tk.cur, ...tk.queue].map(l => String(l[0]).toLowerCase()));
+  add(G.player, 3);
+  for (const e of G.ents) if (e.kind === tk.about || (e.boss && e.alive && !e.hiding)) add(e, 5); else if (who.has(e.id || e.kind)) add(e, 2);
+  if (tk.about === 'palace') keep.push([0, 66, 2]);
+  const cost = by => keep.reduce((n, [a, b, w]) => n + w * Math.max(0, Math.min(b, by + 62) - Math.max(a, by - 9)), Math.abs(by - home) / 100);
+  tk.by = home; for (let by = 30; by <= 156; by += 2) if (cost(by) < cost(tk.by)) tk.by = by;
+  return tk.by;
+}
 function drawTalk() {
-  const tk = G.talk; if (!tk) return;
+  const tk = G.talk; if (!tk || (G.bossCard && tk.back !== 'cutscene')) return;
   const [who, msg] = tk.cur;
   const inCut = tk.back === 'cutscene';
   const ride = inCut && G.cutPages && G.cutPages[G.cut.i] && String(G.cutPages[G.cut.i].art).startsWith('taxi');
-  const top = ride || (!inCut && G.player && G.player.y - G.cam.y > 140);
-  const by = top ? 30 : 156, bx = 6, bw = 244, bh = 62, paper = tk.paper;
+  const by = ride ? 30 : inCut || !G.player ? 156 : talkTop(tk), bx = 6, bw = 244, bh = 62, paper = tk.paper;
   if (paper) drawPaper(bx, by, bw, bh); else drawPanel(bx, by, bw, bh);
   let tx = bx + 10, tw = bw - 20;
   if (paper) { tx = bx + 22; tw = bw - 30; }
@@ -83,8 +114,8 @@ function drawHud() {
   if (G.map && G.map.dungeon && !G.map.nokeys) { drawItemIcon('key', 46, 18); text('x' + (s.keys[G.mapId] || 0), 52, 22, '#ffffff', 'left', 'outline'); if (s.bigkeys[G.mapId]) drawItemIcon('bigkey', 74, 16); }
   if (s.potions) { drawItemIcon('juice', 86, 12); text('x' + s.potions, 92, 16, '#ffffff', 'left', 'outline'); }
   // life
-  text('- LIFE -', 191, 8, '#ff9a8a', 'center', 'outline');
   const n = s.maxHp / 2;
+  text('- LIFE -', 146 + Math.min(n, 10) * 9 / 2, 8, '#ff9a8a', 'center', 'outline');
   for (let i = 0; i < n; i++) {
     const v = clamp(p.hp - i * 2, 0, 2) / 2, row = Math.floor(i / 10), col = i % 10;
     const hx = 147 + col * 9, hy = 12 + row * 8;
@@ -94,23 +125,61 @@ function drawHud() {
 }
 
 // ---------- gear menu ----------
+// after Owen's last page: the first thing in Norway he hasn't done yet
+function whatIsLeft() {
+  const next = !flag('sven_done') ? (flag('got:ship') ? 'bring Sven his toy longship.' : flag('quest_sven') ? 'Sven lost a toy longship in the Muck Forest.' : 'Sven, at the market, lost something.')
+    : !flag('bjarne_done') ? (flag('got:sheet') ? 'bring Bjarne his sheet music.' : 'Bjarne in Fjordvik lost his sheet music.')
+    : !flag('lion_done') ? 'something huge is asleep on the beach.'
+    : !flag('riddle_done') ? 'look closer at the penguins\' throne.'
+    : !flag('baron_met') ? 'a NO PENGUINS sign on the volcano road.'
+    : tabletsFound() < TABLET_TOTAL ? 'more rune tablets. The MAP page counts them.' : null;
+  return next ? 'That\'s every page Owen has written so far! Next: ' + next : 'That\'s every page and every quest! Valhalla Arena is on the title screen. Owen has the next page.';
+}
 function objective() {
   const s = G.save;
   if (G.mapId === 'home') return 'Read what Jon carved, then leave through the door.';
-  if (!flag('met_astrid')) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
+  if (!flag('met_astrid') && (!flag('exchanged') || flag('d1done'))) return 'Find Elder Astrid in Fjordvik: west of the airstrip, then north.';
   if (!flag('exchanged') && !flag('d1done')) return 'Chapter 2: find the subway station south-west of the airstrip. Exchange your dollars for kroner.';
   if (flag('giant_woke') && !flag('log_chopped')) return 'Chapter 2: the log was the Forest Giant of the North. Dodge the club. When it sticks in the muck, chop him. Fire burns him.';
-  if (!flag('log_chopped') && !flag('d1done')) return 'Chapter 2: take a taxi (or walk) to the Muck Forest. Trudge east. Something is in the way.';
+  if (!flag('log_chopped') && !flag('d1done')) return flag('forest_arrival') ? 'Chapter 2: trudge east through the Muck Forest. Something is in the way. (The taxi goes there.)' : 'Chapter 2: take the taxi in the subway station to the Muck Forest. It costs 20 kroner.';
   if (!s.items.homing && !flag('d1done')) return 'Chapter 2: Jjorvic Palace is through the deep forest, east of the Muck Forest. Find the treasure behind the Penguin Knight.';
   if (!flag('d1done')) return 'Chapter 2: destroy Jjorvic Palace. Whatever rules it sits on the throne at the top.';
   if (!flag('d2done')) {
-    if (!s.items.dash) return 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.';
+    if (!s.items.dash) return s.items.mend ? 'Chapter 3: the Drowned Barrow has opened in the north-west foothills. Find what the Draugr Captain guards.' : 'Chapter 3: the Drowned Barrow has opened. First, get the healing rune in the chest in Astrid\'s house.';
     return 'Chapter 3: use the Voodoo Dash to cross the water and barriers. Find the big key and free Hank\'s ghost.';
   }
-  if (!SCRIPT.ch4.length) return 'Chapter 4: Walter\'s Forge is on the volcano road, and it opens when Owen writes it. Open OWEN\'S SCRIPT under the screen.';
+  if (flag(SCRIPT.ch4.length ? 'ch4_read' : 'credits_seen')) return whatIsLeft();
+  if (!SCRIPT.ch4.length) return 'Chapter 4: Walter\'s Forge. Owen writes it! Press OWEN\'S SCRIPT under the screen.';
   return 'Chapter 4: Walter\'s Forge, east on the volcano road. Read Owen\'s pages at the forge door.';
 }
 const MENU_TABS = ['GEAR', 'JON', 'MAP', 'MUSIC', 'SPELLS', 'BAG'];
+// a finger on the gear menu: a tab opens that page, a row picks it. Anywhere else still closes the menu.
+function tapMenu() {
+  const x = (G.tapX || 0) * VW, y = (G.tapY || 0) * VH, page = G.menuPage || 0;
+  if (y < 34) {
+    const gap = 7, ws = MENU_TABS.map(t => textWidth(t)); let at = 128 - (ws.reduce((a, b) => a + b, 0) + gap * (MENU_TABS.length - 1)) / 2, hit = -1;
+    if (x < 22) hit = (page + 6) % 7; else if (x > 234) hit = (page + 1) % 7;
+    else ws.forEach((w, i) => { if (x >= at - gap / 2 && x < at + w + gap / 2) hit = i; at += w + gap; });
+    if (hit < 0) return true;
+    G.menuPage = hit; Sound.play('menu'); return true;
+  }
+  if (page === 0 && x > 170 && y > 131 && y < 156) { if (y < 144) openOptions(); else toggleDifficulty(); return true; }
+  const pickRow = (y0, h, n) => { const i = Math.floor((y - y0) / h); return x > 14 && x < 242 && i >= 0 && i < n ? i : -1; };
+  if (page === 3) {
+    const n = jukeList().length, top = jukeTop(n);
+    if (y < 49 && x > 170 && top > 0) { G.jukeTop = Math.max(0, top - JUKE_ROWS); G.jukeSel = clamp(G.jukeSel, G.jukeTop, G.jukeTop + JUKE_ROWS - 1); Sound.play('menu'); return true; }                 // "more", up and down
+    if (y >= 189 && y < 203 && x > 170 && top + JUKE_ROWS < n) { G.jukeTop = Math.min(n - JUKE_ROWS, top + JUKE_ROWS); G.jukeSel = clamp(G.jukeSel, G.jukeTop, G.jukeTop + JUKE_ROWS - 1); Sound.play('menu'); return true; }
+    const k = pickRow(49, 10, Math.min(JUKE_ROWS, n)), i = k < 0 ? -1 : top + k; if (i < 0) return false; G.jukeSel = i; edge.a = true; updateJukebox(); edge.a = false; return true; }
+  if (page === 4) { const i = pickRow(75, 24, SPELL_ORDER.length); if (i < 0) return false; const k = knownSpells().indexOf(SPELL_ORDER[i]); if (k >= 0) { G.spellSel = k; edge.a = true; updateSpellsPage(); edge.a = false; } return true; }
+  if (page === 5) {
+    const n = bagEntries().length, top = bagTop(n);
+    if (top > 0 && y < 55 && x > 170) { G.bagTop = top - BAG_ROWS; G.bagSel = top - 1; Sound.play('menu'); return true; }              // "more", up and down
+    if (top + BAG_ROWS < n && y >= 175 && y < 200) { G.bagTop = G.bagSel = top + BAG_ROWS; Sound.play('menu'); return true; }
+    const i = pickRow(55, 24, Math.min(BAG_ROWS, n - top)); if (i < 0) return false; G.bagSel = top + i; edge.a = true; updateBagPage(); edge.a = false; return true;
+  }
+  if (page === 6 && y > 52 && y < 186) { const rows = Math.ceil(TROPHIES.length / 2), i = pickRow(54, 10, rows); if (i >= 0) { const t = i + (x > 130 ? rows : 0); if (t < TROPHIES.length) G.wallSel = t; } return true; }
+  return false;
+}
 function drawMenuTabs(active) {
   R(11, 11, 234, 22, '#14163a'); R(11, 11, 234, 10, '#1e2250'); R(14, 32, 228, 1, '#3a3f80');
   const gap = 7, ws = MENU_TABS.map(t => textWidth(t)), total = ws.reduce((a, b) => a + b, 0) + gap * (MENU_TABS.length - 1);
@@ -138,7 +207,7 @@ function drawMenu() {
   slots.forEach(([label, icon, have, custom], i) => {
     const y = 46 + i * 15;
     R(19, y - 9, 20, 17, '#0a0812'); R(20, y - 8, 18, 15, '#232860');
-    if (have) { if (custom) custom(); else drawItemIcon(icon, 29, y); text(label, 44, y + 4, '#f6f0dc'); }
+    if (have) { if (custom) custom(); else drawItemIcon(icon, 29, y); text(forTouch(label), 44, y + 4, '#f6f0dc'); }
     else text('???', 44, y + 4, '#55577a');
   });
   const sq = (n, start, done) => flag(start) ? n + (flag(done) ? ' ✓' : ' …') : null;
@@ -146,11 +215,11 @@ function drawMenu() {
   text('Next heart: ' + s.pieces + '/4 pieces', 20, 140, '#f2ebcc');
   text('Voodoo bond ' + (s.voodoo ? 'ready' : 'used'), 20, 151, s.voodoo ? '#9be08a' : '#c9a0f0');
   if (side.length) text('Side quests ' + side.join('  '), 20, 162, '#c8e8ff', 'left', false);
-  text('OPTIONS (C)', 236, 140, '#ffd84a', 'right', false);
-  text((isEasy() ? 'EASY' : 'NORMAL') + ' (X)', 236, 151, isEasy() ? '#9be08a' : '#8a8ab0', 'right', false);
+  text(forTouch('OPTIONS (C)'), 236, 140, '#ffd84a', 'right', false);
+  text(forTouch((isEasy() ? 'EASY' : 'NORMAL') + ' (X)'), 236, 151, isEasy() ? '#9be08a' : '#8a8ab0', 'right', false);
   R(16, 169, 224, 1, '#3a3f80');
   text('QUEST', 20, 180, '#ffd84a');
-  wrap(objective(), 216).slice(0, 3).forEach((l, i) => text(l, 20, 191 + i * 10, '#f6f0dc', 'left', false));
+  wrap(forTouch(objective()), 216).slice(0, 3).forEach((l, i) => text(l, 20, 191 + i * 10, '#f6f0dc', 'left', false));
 }
 
 // ---------- title ----------
@@ -207,7 +276,7 @@ function drawTitle() {
     if (sel) text('▶', VW / 2 - 52, y, '#ffd84a', 'left', false);
     text(o.label, VW / 2 - 42, y, o.disabled ? '#55577a' : sel ? '#ffd84a' : '#f6f0dc', 'left', true);
   });
-  if (G.confirmErase) text('Press Z again to erase your save', VW / 2, 220, '#ff8a8a', 'center', 'outline');
+  if (G.confirmErase) { R(20, 104, 216, 34, '#0a0812'); drawPanel(22, 106, 212, 30, { plain: true, field: '#5a1420', top: '#7a2030' }); text('This ERASES your saved game!', VW / 2, 119, '#ffffff', 'center', false); text('Pick NEW GAME again if you are sure.', VW / 2, 130, '#ffd0d0', 'center', false); }
   else { const best = G.titleBest || 0; if (best) text('Arena best: wave ' + best, VW - 6, 220, '#a79fc4', 'right', true); }
 }
 function titleOptions() {

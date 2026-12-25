@@ -1,7 +1,6 @@
 <title>Jöntuka</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
   /* Layout: one centered 8:7 game screen, a short key legend under it, touch pad only on touch devices. */
   :root {
@@ -57,6 +56,10 @@
   body.theater .stick, body.theater .ab .btn { opacity: 0.55; }
   body.theater .stick.on, body.theater .ab .btn.on { opacity: 0.95; }
   body.theater #exitfs { display: block; position: fixed; top: max(8px, env(safe-area-inset-top, 0px)); right: 8px; opacity: 0.6; z-index: 2; }
+  body.theater #exitfs { min-width: 44px; min-height: 44px; }
+  /* while people talk, the buttons that do nothing then step back so they don't cover the words */
+  body.theater.talking .ab .btn:not([data-a="a"]):not([data-a="b"]) { opacity: 0.12; }
+  canvas:focus { outline: none; }
   #exitfs { display: none; }
   /* Jon's pop-up lines. With the device upright in the full-window layout there is empty space above
      the game screen, so his bubble goes there instead of over the game. */
@@ -97,6 +100,7 @@
   .row.wrap { flex-wrap: wrap; }
   .grow { flex: 1; }
   .line { display: grid; grid-template-columns: minmax(84px, 130px) 1fr auto; gap: 6px; align-items: start; }
+  .script input, .script textarea { font-size: 16px !important; }   /* under 16px an iPhone zooms the page in */
   .line input, .line textarea, .ptitle { background: #0f0d1e; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 7px 8px; font: inherit; min-width: 0; }
   .line textarea { resize: vertical; }
   .line input { color: var(--gold); font-weight: 700; }

@@ -3,7 +3,7 @@
 // only used when the network fails. Nothing is ever served stale while online.
 const CACHE = 'jontuka-v1';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-const KEEP = ['index.html', 'icon-180.png', 'icon-512.png', 'manifest.json'];
+const KEEP = ['./', 'index.html', 'icon-180.png', 'icon-512.png', 'manifest.json'];
 const MARK = '<canvas id="g"';                      // only the game's own page has this
 // Some hosts put a notice page in front of the game now and then. A web page is only kept if it
 // really is the game, so a notice can never replace the offline copy.
@@ -21,8 +21,9 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || !(url.origin === self.location.origin || FONT_HOSTS.includes(url.hostname))) return;
-  e.respondWith(
-    fetch(req).then(res => { keep(req, res); return res; })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || Response.error()))
-  );
+  const kept = () => caches.match(req, { ignoreSearch: true });
+  const net = fetch(req).then(res => { keep(req, res); return res; });
+  // Wi-Fi that connects but never answers: after 4 seconds, play the kept copy if there is one
+  const slow = new Promise(ok => setTimeout(() => kept().then(hit => { if (hit) ok(hit); }), 4000));
+  e.respondWith(Promise.race([net, slow]).catch(() => kept().then(hit => hit || Response.error())));
 });

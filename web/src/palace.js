@@ -68,8 +68,8 @@ function starPts(cx, cy, r) { const p = []; for (let i = 0; i < 10; i++) { const
 function palaceScene() {
   setFlag('page9');
   const done = () => { writeSave(); elfArrives(false); };
-  if (G.state === 'talk' && G.talk) { G.talk.queue.push(...STORY.palace_view); const d = G.talk.done; G.talk.done = () => { if (d) d(); done(); }; return; }
-  say(STORY.palace_view, done);
+  if (G.state === 'talk' && G.talk) { G.talk.queue.push(...STORY.palace_view); G.talk.about = 'palace'; G.talk.by = undefined; const d = G.talk.done; G.talk.done = () => { if (d) d(); done(); }; return; }
+  say(STORY.palace_view, done, 'palace');
 }
 const _onEnterScreen = onEnterScreen;
 onEnterScreen = function () {
@@ -81,4 +81,4 @@ const _drawDecorGroundP = drawDecorGround;
 drawDecorGround = function () { _drawDecorGroundP(); drawPalace(); };
 // Jon brings it up later, like his other memories
 MEMORIES.push({ id: 'catch', ok: () => flag('page9'), line: () => 'For the record, I am NOT bad at catch. I am being NICE. There is a difference.' });
-MEMORIES.push({ id: 'ruby', ok: () => flag('page9'), line: () => 'Imperial Ruby is the SECOND sharpest. Second. Who\'s first? Me. Just making sure you remember.' });
+MEMORIES.push({ id: 'ruby', ok: () => flag('page9'), line: () => 'Imperial Ruby is the SECOND sharpest. Who\'s first? Me. Just checking you remember.' });
