@@ -11,7 +11,7 @@ function newGame() {
 }
 function continueGame(fromCheckpoint) {
   G.mode = 'story'; resetJon();
-  G.save = forestReached(palaceDone(readSave() || newSave())); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
+  G.save = forestReached(palaceDone((fromCheckpoint && G.noStore && G.mode === 'story' && G.save) || readSave() || newSave())); if (!G.save.diff) G.save.diff = defaultDiff(); applyJonPerks();
   G.player = makePlayer(); G.jon = makeJon();
   G.player.hp = G.save.maxHp;
   G.state = 'play';
@@ -181,7 +181,7 @@ function render() {
   drawMap(); drawDecorGround();
   drawIceGlints();
   const p = G.player;
-  const list = G.ents.filter(e => e.kind !== 'warp' || e.portal).map(e => ({ y: e.y, f: () => drawThing(e) }));
+  const list = G.ents.filter(e => e.kind !== 'warp' || (e.portal && !prizeLeft())).map(e => ({ y: e.y, f: () => drawThing(e) }));
   const inScene = G.state === 'talk' && !!bossUp();   // while they talk, Owen is never hidden behind the giant
   list.push({ y: inScene ? 1e6 : p.y, f: () => drawOwen(p.x - G.cam.x, p.y - G.cam.y) });
   list.push(...bigDrawList(), ...decorSorted());

@@ -174,12 +174,13 @@ function jonXP(n) {
   if (d.lvl >= JON_MAX) return;
   d.xp += n;
   floatText(G.jon.x, G.jon.y - 10, '+' + n + ' XP', '#9be08a');
-  if (d.xp >= jonNeed(d.lvl)) { d.pending = (d.pending || 0) + 1; }
+  if (d.xp >= jonNeed(d.lvl)) { d.pending = 1; }
 }
 function maybeJonLevelUp() {
   const d = jonData();
   if (!d.pending || G.state !== 'play') return;
-  d.pending--; d.xp -= jonNeed(d.lvl); d.lvl++;
+  d.pending = 0; d.xp = Math.max(0, d.xp - jonNeed(d.lvl)); d.lvl++;
+  if (d.lvl < JON_MAX && d.xp >= jonNeed(d.lvl)) d.pending = 1;   // enough for the next one too
   if (d.lvl >= JON_MAX) d.xp = 0;
   Sound.play('item'); G.jon.spin = 0;
   setJonFace('excited', 3);
